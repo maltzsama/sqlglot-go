@@ -1652,6 +1652,7 @@ func Boolean(args Args) Expression     { return newNode(KindBoolean, args) }
 func Var(args Args) Expression         { return newNode(KindVar, args) }
 func Paren(args Args) Expression       { return newNode(KindParen, args) }
 func Neg(args Args) Expression         { return newNode(KindNeg, args) }
+func Pos(args Args) Expression         { return newNode(KindPos, args) }
 func Not(args Args) Expression         { return newNode(KindNot, args) }
 func Add(args Args) Expression         { return newNode(KindAdd, args) }
 func Sub(args Args) Expression         { return newNode(KindSub, args) }

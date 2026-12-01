@@ -95,6 +95,56 @@ func TestSQLiteUpdateOr(t *testing.T) {
 	}
 }
 
+// TestSQLiteUnaryPlus ports test_unary_plus from tests/dialects/test_sqlite.py.
+func TestSQLiteUnaryPlus(t *testing.T) {
+	for _, sql := range []string{
+		"SELECT +x FROM t",
+		"SELECT +t.x FROM t",
+		"SELECT +(x + 1) FROM t",
+		"SELECT ++x, +-x, -+x FROM t",
+		"SELECT +x COLLATE NOCASE FROM t",
+		"SELECT 5 IS +TRUE, 5 IS NOT +TRUE, 0 IS +FALSE",
+	} {
+		t.Run(sql, func(t *testing.T) { assertRoundTrip(t, "sqlite", sql, sql) })
+	}
+}
+
+// TestSQLiteIsPredicate ports the null-safe comparison and precedence tests.
+func TestSQLiteIsPredicate(t *testing.T) {
+	for _, tc := range []struct {
+		sql  string
+		want string
+	}{
+		{"SELECT 2 IS ((FALSE))", "SELECT 2 IS FALSE"},
+		{"SELECT 2 IS NOT ((NULL))", "SELECT NOT 2 IS NULL"},
+		{"SELECT NULL IS NULL < FALSE", "SELECT NULL IS (NULL < FALSE)"},
+		{"SELECT FALSE IS DISTINCT FROM NULL = NULL", "SELECT (FALSE IS NOT NULL) = NULL"},
+		{"SELECT FALSE IS DISTINCT FROM TRUE IS DISTINCT FROM FALSE", "SELECT (FALSE IS NOT TRUE) IS NOT FALSE"},
+		{"SELECT a IS b, a IS NOT b FROM t", "SELECT a IS b, a IS NOT b FROM t"},
+	} {
+		t.Run(tc.sql, func(t *testing.T) { assertRoundTrip(t, "sqlite", tc.sql, tc.want) })
+	}
+	expr, err := sqlglot.ParseOne("SELECT a IS b, a IS NOT b FROM t", "sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if expr.Expressions()[0].Kind() != expressions.KindNullSafeEQ || expr.Expressions()[1].Kind() != expressions.KindNullSafeNEQ {
+		t.Fatalf("expected null-safe comparison nodes: %s", expr.ToS())
+	}
+	for _, dialect := range []string{"postgres", "duckdb"} {
+		t.Run(dialect, func(t *testing.T) {
+			got, err := sqlglot.Generate(expr, dialect, generator.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "SELECT a IS NOT DISTINCT FROM b, a IS DISTINCT FROM b FROM t"
+			if got != want {
+				t.Errorf("got %q, want %q", got, want)
+			}
+		})
+	}
+}
+
 // TestSQLiteJSONArrowPrecedence ports test_json_arrow_precedence
 // (tests/dialects/test_sqlite.py:255-290): ||, -> and ->> form a single left-associative
 // tier that binds tighter than multiplication and looser than COLLATE.

@@ -277,7 +277,7 @@ const (
 	minPassTranspileDatabricks  = 291
 	minPassTranspileDoris       = 104
 	minPassTranspileDremio      = 31
-	minPassTranspileDuckDB      = 1508
+	minPassTranspileDuckDB      = 1527
 	minPassTranspileHive        = 508
 	minPassTranspileMaterialize = 32
 	minPassTranspileMySQL       = 382
@@ -289,7 +289,7 @@ const (
 	minPassTranspileSnowflake   = 1023
 	minPassTranspileSpark       = 850
 	minPassTranspileSpark2      = 91
-	minPassTranspileSQLite      = 227
+	minPassTranspileSQLite      = 258
 	minPassTranspileStarrocks   = 102
 	minPassTranspileTeradata    = 136
 	minPassTranspileTrino       = 163

@@ -518,47 +518,20 @@
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"INSERT INTO foo AS f (x, y) VALUES (1, 2) ON CONFLICT(x) DO UPDATE SET y = f.y + 1"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"REINDEX tbl"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT \"IIF\"(0, 1, 1, 2)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT * FROM station WHERE city IS NOT ''"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT * FROM t WHERE NULL IS NOT y"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT * FROM t WHERE a REGEXP 'x'"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT +(x + 1) FROM t"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT ++x, +-x, -+x FROM t"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT +t.x FROM t"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT +x COLLATE NOCASE FROM t"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT +x FROM t"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT .5_5"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 1_000"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS ((FALSE))"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS ((NULL))"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS ((TRUE))"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS (FALSE)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS (NULL)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS (TRUE)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS NOT ((FALSE))"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS NOT ((NULL))"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS NOT ((TRUE))"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS NOT (FALSE)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS NOT (NULL)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 2 IS NOT (TRUE)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 5 IS +TRUE, 5 IS NOT +TRUE, 0 IS +FALSE"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT CONCAT(a, b) FROM t"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT DATE('nOw'), STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT DATE_SUB(d, '1'') ; SELECT 1; --')"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT FALSE IS DISTINCT FROM NULL = NULL"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT FALSE IS DISTINCT FROM TRUE IS DISTINCT FROM FALSE"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT GROUP_CONCAT(DISTINCT x ORDER BY y DESC)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT GROUP_CONCAT(x ORDER BY y)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT IIF(a, b, c, d)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT IIF(a, b, c, d, e)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT DISTINCT FROM NULL BETWEEN 0 AND 0"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT DISTINCT FROM NULL GLOB '0'"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT DISTINCT FROM NULL IN (0)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT DISTINCT FROM NULL LIKE '0'"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT NULL BETWEEN 0 AND 1"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT NULL IN (0, 1)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT NULL NOT IN (0, 1)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NULL < FALSE"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NULL < FALSE IN (0)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NULL BETWEEN 0 AND 0"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL NOTNULL BETWEEN 0 AND 1"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL NOTNULL IN (0, 1)"}
@@ -566,7 +539,6 @@
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT STRFTIME('%f')"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT STRFTIME('%s')"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT SUM(z) OVER (PARTITION BY GROUP_CONCAT(x ORDER BY y)) FROM t GROUP BY z"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT a IS b, a IS NOT b FROM t"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT x FROM t LIMIT -1"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT x FROM t LIMIT 5, -2"}
 {"dialect":"sqlite","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT) STRICT"}

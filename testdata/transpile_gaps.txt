@@ -871,28 +871,11 @@
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CURRENT_TIMESTAMP - INTERVAL '7 days'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT FALSE IS DISTINCT FROM NULL = NULL"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT GREATEST(NULL, 1)"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT GREATEST(a, b) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT LEAST(3, NULL, 1)"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT LEAST(a, b) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT LEAST(a, b, c) FROM t"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL BETWEEN 2 AND 3"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL IN (0)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL LIKE '0' ESCAPE '!'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL LIKE 'x'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL NOT BETWEEN 2 AND 3"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL NOT IN (0)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL NOT LIKE '0' ESCAPE '!'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS DISTINCT FROM NULL NOT LIKE 'x'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL BETWEEN 2 AND 3"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL IN (0)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL LIKE '0' ESCAPE '!'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL LIKE 'x'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL NOT BETWEEN 2 AND 3"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL NOT IN (0)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL NOT LIKE '0' ESCAPE '!'"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT NULL IS NOT DISTINCT FROM NULL NOT LIKE 'x'"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT STRING_AGG(DISTINCT x, ',' ORDER BY x) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT STRING_AGG(DISTINCT x, ',') FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT d + INTERVAL '1 day' FROM t"}
@@ -1379,18 +1362,6 @@
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"ROUND(123.45, -1)"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"ROUND(123.45, -2)"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"ROUND(NULL, -1)"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS ((FALSE))"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS ((NULL))"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS ((TRUE))"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS (FALSE)"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS (NULL)"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS (TRUE)"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT ((FALSE))"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT ((NULL))"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT ((TRUE))"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT (FALSE)"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT (NULL)"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT (TRUE)"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
@@ -1442,23 +1413,9 @@
 {"read":"sqlite","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"sqlite","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"sqlite","write":"spark","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS ((FALSE))"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS ((NULL))"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS ((TRUE))"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS (FALSE)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS (NULL)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS (TRUE)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT ((FALSE))"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT ((NULL))"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT ((TRUE))"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT (FALSE)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT (NULL)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 IS NOT (TRUE)"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE('nOw'), STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, '1'') ; SELECT 1; --')"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT FALSE IS DISTINCT FROM NULL = NULL"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT FALSE IS DISTINCT FROM TRUE IS DISTINCT FROM FALSE"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT IIF(a, b, c, d)"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT IIF(a, b, c, d, e)"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT STRFTIME('%f')"}

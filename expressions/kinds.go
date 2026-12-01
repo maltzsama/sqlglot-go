@@ -1223,6 +1223,7 @@ const (
 	// KindIcebergProperty ports exp.IcebergProperty (properties.py:200-201, arg_types {}),
 	// the base PROPERTY_PARSERS entry ICEBERG (parser.py:1347) rendered as "ICEBERG"
 	// POST_CREATE. Appended so existing Kind values stay stable.
+	KindPos
 	KindIcebergProperty
 )
 
@@ -1296,6 +1297,7 @@ var argTypes = map[Kind][]argSpec{
 	KindVar:        defaultArgTypes,
 	KindParen:      defaultArgTypes,
 	KindNeg:        defaultArgTypes,
+	KindPos:        defaultArgTypes,
 	KindNot:        defaultArgTypes,
 	KindAdd:        {{"this", true}, {"expression", true}},
 	KindSub:        {{"this", true}, {"expression", true}},
@@ -2301,6 +2303,7 @@ var traitsOf = map[Kind]Trait{
 	KindDPipe:                 TraitCondition | TraitBinary,
 	KindParen:                 TraitCondition | TraitUnary,
 	KindNeg:                   TraitCondition | TraitUnary,
+	KindPos:                   TraitCondition | TraitUnary,
 	KindNot:                   TraitCondition | TraitUnary,
 	KindSelect:                TraitQuery,
 	KindUnion:                 TraitQuery | TraitSetOperation,
@@ -2888,6 +2891,7 @@ var className = map[Kind]string{
 	KindVar:                                 "Var",
 	KindParen:                               "Paren",
 	KindNeg:                                 "Neg",
+	KindPos:                                 "Pos",
 	KindNot:                                 "Not",
 	KindAdd:                                 "Add",
 	KindSub:                                 "Sub",

@@ -254,7 +254,7 @@ const (
 	minPassDatabricks  = 208
 	minPassDuckDB      = 736
 	minPassSnowflake   = 1590
-	minPassSQLite      = 253
+	minPassSQLite      = 281
 	minPassDremio      = 46
 	minPassTeradata    = 307
 	minPassKsqlDB      = 57

@@ -198,6 +198,8 @@ func (g *Generator) negSQL(e expressions.Expression) string {
 	return "-" + sep + thisSQL
 }
 
+func (g *Generator) posSQL(e expressions.Expression) string { return "+" + g.sqlKey(e, "this") }
+
 func (g *Generator) notSQL(e expressions.Expression) string { return "NOT " + g.sqlKey(e, "this") }
 
 func (g *Generator) dotSQL(e expressions.Expression) string {
@@ -612,9 +614,15 @@ func (g *Generator) bitwiseOrSQL(e expressions.Expression) string  { return g.bi
 func (g *Generator) bitwiseXorSQL(e expressions.Expression) string { return g.binary(e, "^") }
 func (g *Generator) dpipeSQL(e expressions.Expression) string      { return g.binary(e, "||") }
 func (g *Generator) nullSafeEQSQL(e expressions.Expression) string {
+	if g.dialect.Name == "sqlite" {
+		return g.binary(e, "IS")
+	}
 	return g.binary(e, "IS NOT DISTINCT FROM")
 }
 func (g *Generator) nullSafeNEQSQL(e expressions.Expression) string {
+	if g.dialect.Name == "sqlite" {
+		return g.binary(e, "IS NOT")
+	}
 	return g.binary(e, "IS DISTINCT FROM")
 }
 func (g *Generator) isSQL(e expressions.Expression) string {
