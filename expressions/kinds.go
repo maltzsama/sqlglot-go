@@ -1886,7 +1886,7 @@ var argTypes = map[Kind][]argSpec{
 	KindTimeToUnix:                       defaultArgTypes,                                                                                                                      // temporal.py:484 (pass)
 	KindUnixToTime:                       {{"this", true}, {"scale", false}, {"zone", false}, {"hours", false}, {"minutes", false}, {"format", false}, {"target_type", false}}, // temporal.py:532
 	KindUnhex:                            {{"this", true}, {"expression", false}},                                                                                              // string.py:405
-	KindArraySlice:                       {{"this", true}, {"start", true}, {"end", false}, {"step", false}, {"zero_based", false}},                                            // array.py:85
+	KindArraySlice:                       {{"this", true}, {"start", true}, {"end", false}, {"step", false}, {"zero_based", false}, {"is_length", false}},                      // array.py:85
 	KindCurrentTimestamp:                 {{"this", false}, {"sysdate", false}},                                                                                                // temporal.py:37
 	KindCurrentUser:                      {{"this", false}},                                                                                                                    // functions.py:309
 	KindCurrentRole:                      {},                                                                                                                                   // functions.py:277 (empty arg_types)
@@ -1930,7 +1930,7 @@ var argTypes = map[Kind][]argSpec{
 	KindTimestampTrunc:         {{"this", true}, {"unit", true}, {"zone", false}, {"input_type_preserved", false}},
 	KindDateTrunc:              {{"unit", true}, {"this", true}, {"zone", false}, {"input_type_preserved", false}},
 	KindUnixToStr:              {{"this", true}, {"format", false}},
-	KindTimeToStr:              {{"this", true}, {"format", true}, {"culture", false}, {"zone", false}},
+	KindTimeToStr:              {{"this", true}, {"format", true}, {"culture", false}, {"zone", false}, {"joda", false}},
 	KindStarMap:                {{"this", false}, {"expressions", false}},
 	KindVarMap:                 {{"keys", true}, {"values", true}},
 	// TSQL cluster.
