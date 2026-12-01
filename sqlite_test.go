@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	sqlglot "github.com/maltzsama/sqlglot-go"
+	sqlerrors "github.com/maltzsama/sqlglot-go/errors"
 	"github.com/maltzsama/sqlglot-go/expressions"
 	"github.com/maltzsama/sqlglot-go/generator"
 )
@@ -56,6 +57,40 @@ func TestSQLitePragmaQuotedNames(t *testing.T) {
 	} {
 		t.Run(tc.source, func(t *testing.T) {
 			assertRoundTrip(t, "sqlite", tc.source, tc.want)
+		})
+	}
+}
+
+// TestSQLiteUpdateOr ports test_update_or from tests/dialects/test_sqlite.py.
+func TestSQLiteUpdateOr(t *testing.T) {
+	for _, action := range []string{"ABORT", "FAIL", "IGNORE", "REPLACE", "ROLLBACK"} {
+		t.Run(action, func(t *testing.T) {
+			sql := "UPDATE OR " + action + " t SET b = 'x' WHERE id = 1"
+			assertRoundTrip(t, "sqlite", sql, sql)
+			update, err := sqlglot.ParseOne(sql, "sqlite")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if update.Kind() != expressions.KindUpdate || update.Arg("alternative") != action {
+				t.Fatalf("unexpected update AST: %s", update.ToS())
+			}
+		})
+	}
+	assertRoundTrip(t, "sqlite", "update or ignore t set b = 'x'", "UPDATE OR IGNORE t SET b = 'x'")
+	assertRoundTrip(t, "", "UPDATE OR IGNORE t SET b = 'x'", "UPDATE OR IGNORE t SET b = 'x'")
+	if _, err := sqlglot.ParseOne("UPDATE OR t SET b = 'x'", "sqlite"); err == nil {
+		t.Fatal("expected an error for a missing conflict algorithm")
+	}
+	update, err := sqlglot.ParseOne("UPDATE OR IGNORE t SET b = 'x'", "sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dialect := range []string{"postgres", "teradata"} {
+		t.Run(dialect, func(t *testing.T) {
+			level := sqlerrors.RAISE
+			if _, err := sqlglot.Generate(update, dialect, generator.Options{UnsupportedLevel: &level}); err == nil {
+				t.Fatal("expected unsupported UPDATE OR error")
+			}
 		})
 	}
 }

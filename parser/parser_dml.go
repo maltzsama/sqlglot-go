@@ -165,7 +165,15 @@ func (p *Parser) parseInsertTable() exp.Expression {
 
 func (p *Parser) parseUpdate() exp.Expression {
 	hint := p.parseHint()
-	kwargs := exp.Args{"hint": hint, "this": p.parseTable(false, true, updateAliasTokens, false, false, false, false)}
+	kwargs := exp.Args{"hint": hint}
+	if (p.dialect.Name == "base" || p.dialect.Name == "sqlite") && p.match(tokens.OR) {
+		if p.matchTexts(insertAlternatives) {
+			kwargs["alternative"] = strings.ToUpper(p.prev.Text)
+		} else {
+			p.raiseError("Expected conflict resolution algorithm after UPDATE OR")
+		}
+	}
+	kwargs["this"] = p.parseTable(false, true, updateAliasTokens, false, false, false, false)
 	for p.curr.IsValid() {
 		switch {
 		case p.match(tokens.SET):

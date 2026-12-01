@@ -570,11 +570,6 @@
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT x FROM t LIMIT -1"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT x FROM t LIMIT 5, -2"}
 {"dialect":"sqlite","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT) STRICT"}
-{"dialect":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR ABORT t SET b = 'x' WHERE id = 1"}
-{"dialect":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR FAIL t SET b = 'x' WHERE id = 1"}
-{"dialect":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR IGNORE t SET b = 'x' WHERE id = 1"}
-{"dialect":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR REPLACE t SET b = 'x' WHERE id = 1"}
-{"dialect":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR ROLLBACK t SET b = 'x' WHERE id = 1"}
 {"dialect":"sqlite","category":"parse: Invalid expression / Unexpected token","sql":"REINDEX schma.idx"}
 {"dialect":"sqlite","category":"parse: Invalid expression / Unexpected token","sql":"SELECT 1_0.2_5"}
 {"dialect":"sqlite","category":"parse: Invalid expression / Unexpected token","sql":"SELECT 1_000_000 AS x"}

@@ -1376,6 +1376,15 @@ func (g *Generator) updateFromJoinsSQL(e expressions.Expression) (string, string
 
 func (g *Generator) updateSQL(e expressions.Expression) string {
 	hint := g.sqlKey(e, "hint")
+	alternative := g.sqlKey(e, "alternative")
+	if alternative != "" {
+		if g.dialect.Name == "base" || g.dialect.Name == "sqlite" {
+			alternative = " OR " + alternative
+		} else {
+			g.unsupported("UPDATE OR " + alternative + " is not supported")
+			alternative = ""
+		}
+	}
 	this := g.sqlKey(e, "this")
 	joinSQL, fromSQL := g.updateFromJoinsSQL(e)
 	setSQL := g.expressions(exprsOptions{expression: e, flat: true})
@@ -1391,7 +1400,7 @@ func (g *Generator) updateSQL(e expressions.Expression) string {
 	if options != "" {
 		options = " OPTION(" + options + ")"
 	}
-	sql := "UPDATE" + hint + " " + this + joinSQL + " SET " + setSQL + expressionSQL + order + limit + options
+	sql := "UPDATE" + hint + alternative + " " + this + joinSQL + " SET " + setSQL + expressionSQL + order + limit + options
 	return g.prependCtes(e, sql)
 }
 

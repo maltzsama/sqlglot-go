@@ -270,7 +270,7 @@ func writeTranspileGaps(fails map[transpileGapKey]string) error {
 // A pin bump re-measures them (the pairs that drop out or change expectation are then gone from the
 // corpus); see the pin-bump commits in git history.
 const (
-	minPassTranspileBase        = 957
+	minPassTranspileBase        = 958
 	minPassTranspileAthena      = 12
 	minPassTranspileBigQuery    = 749
 	minPassTranspileClickhouse  = 256
@@ -289,7 +289,7 @@ const (
 	minPassTranspileSnowflake   = 1023
 	minPassTranspileSpark       = 850
 	minPassTranspileSpark2      = 91
-	minPassTranspileSQLite      = 225
+	minPassTranspileSQLite      = 227
 	minPassTranspileStarrocks   = 102
 	minPassTranspileTeradata    = 136
 	minPassTranspileTrino       = 163

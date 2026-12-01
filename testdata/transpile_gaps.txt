@@ -143,7 +143,6 @@
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIME)"}
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIMESTAMP)"}
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIMESTAMPNTZ)"}
-{"read":"","write":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR IGNORE t SET b = 'x'"}
 {"read":"","write":"trino","category":"gen: transpile mismatch","sql":"SELECT ADD_MONTHS(d, 1)"}
 {"read":"","write":"trino","category":"parse: Invalid expression / Unexpected token","sql":"MERGE INTO target AS t USING source AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET a = s.x OR s.y, b = s.x AND s.y WHEN NOT MATCHED THEN INSERT (id) VALUES (s.id)"}
 {"read":"","write":"trino","category":"parse: Invalid expression / Unexpected token","sql":"UPDATE t SET a = b AND c WHERE id = 1"}
@@ -1349,7 +1348,6 @@
 {"read":"spark2","write":"spark","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INT) USING parquet OPTIONS (path = 's3://b/t')"}
 {"read":"spark2","write":"spark","category":"gen: transpile mismatch","sql":"'\\U0001F600'"}
 {"read":"sqlite","write":"","category":"gen: transpile mismatch","sql":"SELECT 1 UNION SELECT 2 INTERSECT SELECT 3"}
-{"read":"sqlite","write":"","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR IGNORE t SET b = 'x'"}
 {"read":"sqlite","write":"bigquery","category":"gen: cast/type","sql":"SELECT CAST(a AS INTEGER) / CAST(b AS INTEGER) FROM t"}
 {"read":"sqlite","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
 {"read":"sqlite","write":"duckdb","category":"gen: cast/type","sql":"ROUND(123.45, NULL)"}
@@ -1466,7 +1464,6 @@
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT STRFTIME('%f')"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT x FROM t LIMIT -1"}
 {"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT x FROM t LIMIT 5, -2"}
-{"read":"sqlite","write":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"update or ignore t set b = 'x'"}
 {"read":"sqlite","write":"sqlite","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d)"}
 {"read":"sqlite","write":"sqlite","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d, e)"}
 {"read":"sqlite","write":"trino","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
