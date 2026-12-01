@@ -1449,7 +1449,7 @@ var argTypes = map[Kind][]argSpec{
 	KindCeil:                  {{"this", true}, {"decimals", false}, {"to", false}},
 	KindFloor:                 {{"this", true}, {"decimals", false}, {"to", false}},
 	KindGroupConcat:           {{"this", true}, {"separator", false}, {"on_overflow", false}, {"within_group", false}},
-	KindUnnest:                {{"expressions", true}, {"alias", false}, {"offset", false}, {"explode_array", false}},
+	KindUnnest:                {{"expressions", true}, {"alias", false}, {"offset", false}, {"offset_base", false}, {"explode_array", false}},
 	KindArray:                 {{"expressions", false}, {"bracket_notation", false}, {"struct_name_inheritance", false}, {"value_constructor", false}},
 	KindArrayAppend:           {{"this", true}, {"expression", true}, {"null_propagation", false}},
 	KindArrayConstructCompact: {{"expressions", false}},

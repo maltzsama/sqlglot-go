@@ -881,11 +881,15 @@ func (p *Parser) parseSetOperations(this exp.Expression) exp.Expression {
 	// EXCEPT group with its right operand first (`a UNION b INTERSECT c` -> `a UNION (b INTERSECT c)`);
 	// otherwise an INTERSECT whose left side is a UNION/EXCEPT is wrapped as a subquery.
 	intersectBindsTighter := p.dialect.IntersectBindsTighterThanUnionAndExcept
+	// last_setop (parser.py:6289) is the set operation whose right operand the trailing
+	// modifiers belong to; they are lifted onto the outermost node below.
+	var lastSetop exp.Expression
 	for this != nil {
 		setop := p.parseSetOperation(this, false, false)
 		if setop == nil {
 			break
 		}
+		lastSetop = setop
 		if left := setop.Arg("this").(exp.Expression); setop.Kind() == exp.KindIntersect && (left.Kind() == exp.KindUnion || left.Kind() == exp.KindExcept) && !intersectBindsTighter {
 			setop.Set("this", setop.Arg("this").(*exp.Node).Subquery("", false))
 		} else if setop.Kind() != exp.KindIntersect && intersectBindsTighter {
@@ -895,6 +899,7 @@ func (p *Parser) parseSetOperations(this exp.Expression) exp.Expression {
 				if intersect == nil {
 					break
 				}
+				lastSetop = intersect
 				operand = intersect
 			}
 			if operand != setop.Expr() {
@@ -904,7 +909,10 @@ func (p *Parser) parseSetOperations(this exp.Expression) exp.Expression {
 		this = setop
 	}
 	if this != nil && isSetOperation(this.Kind()) {
-		expression := this.Expr()
+		var expression exp.Expression
+		if lastSetop != nil {
+			expression = lastSetop.Expr()
+		}
 		if expression != nil {
 			for arg := range p.dialect.SetOpModifiers {
 				if e := asExpr(expression.Arg(arg)); e != nil {
