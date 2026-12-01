@@ -36,11 +36,11 @@ func bigQueryEscapeSQL(g *Generator, e expressions.Expression) string {
 	// Escaped %, _ and backslash, and unescaped backslash, get a backslash (bigquery.py:974-980).
 	escapeRE := regexp.MustCompile(escaped + "[%_" + escaped + "]|\\\\")
 	rewritten := escapeRE.ReplaceAllStringFunc(pattern.Name(), func(match string) string {
-		last := match[len(match)-1:]
-		if strings.Contains("%_\\", last) {
-			return "\\" + last
+		last, _ := utf8.DecodeLastRuneInString(match)
+		if strings.ContainsRune("%_\\", last) {
+			return "\\" + string(last)
 		}
-		return last
+		return string(last)
 	})
 	pattern.Set("this", rewritten)
 	return g.gen(like)

@@ -49,12 +49,12 @@ func noFilterSQL(g *Generator, e expressions.Expression) string {
 	// COUNT_IF's predicate takes the condition directly (dialect.py:1611-1613).
 	if agg != nil && agg.Kind() == expressions.KindCountIf && (aggArg == nil || aggArg.Kind() != expressions.KindDistinct) {
 		return g.gen(expressions.CountIf(expressions.Args{
-			"this": expressions.And(expressions.Args{"this": cond, "expression": aggArg}),
+			"this": expressions.And_(cond, aggArg),
 		}))
 	}
 
 	// COUNT(*) FILTER (WHERE cond) counts qualifying rows (dialect.py:1617-1619).
-	if agg != nil && agg.Kind() == expressions.KindCount && (aggArg == nil || aggArg.Kind() == expressions.KindStar) {
+	if agg != nil && agg.Kind() == expressions.KindCount && (aggArg == nil || aggArg.IsStar()) {
 		return g.gen(expressions.CountIf(expressions.Args{"this": cond}))
 	}
 
@@ -77,7 +77,7 @@ func noFilterSQL(g *Generator, e expressions.Expression) string {
 
 	// Where ARRAY_AGG keeps NULLs, IGNORE NULLS drops the rows the condition rejected
 	// (dialect.py:1629-1636).
-	if agg != nil && agg.Kind() == expressions.KindArrayAgg && g.dialect.ArrayAggIncludesNulls != nil && *g.dialect.ArrayAggIncludesNulls {
+	if agg != nil && agg.Kind() == expressions.KindArrayAgg && (g.dialect.ArrayAggIncludesNulls == nil || *g.dialect.ArrayAggIncludesNulls) {
 		agg.Set("nulls_excluded", nil)
 		if agg == asExpression(e.This()) {
 			return g.gen(expressions.IgnoreNulls(expressions.Args{"this": agg}))

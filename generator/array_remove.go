@@ -33,21 +33,23 @@ func removeFromArrayUsingFilter(
 		"this":       e.This(),
 		"expression": expressions.Lambda(expressions.Args{"this": cond, "expressions": []expressions.Expression{lambdaID}}),
 	})
-	filterSQL := g.gen(filter)
+	// The filter is rendered only on the path that returns it, so a NULL-guarded call renders its
+	// subtree once (rendering it eagerly here doubled the work at each nested ARRAY_REMOVE).
+	filterSQL := func() string { return g.gen(filter) }
 	if !truthy(e.Arg("null_propagation")) {
-		return filterSQL
+		return filterSQL()
 	}
 	operand := duckDBUnnestOperand(removal)
 	if operand != nil {
 		switch operand.Kind() {
 		case expressions.KindLiteral, expressions.KindBoolean, expressions.KindArray:
-			return filterSQL
+			return filterSQL()
 		}
 		for operand != nil && operand.Kind() == expressions.KindNeg {
 			operand = duckDBUnnestOperand(asExpression(operand.This()))
 		}
 		if operand != nil && operand.IsNumber() {
-			return filterSQL
+			return filterSQL()
 		}
 	}
 	if supportsNullableArrays {
@@ -58,5 +60,5 @@ func removeFromArrayUsingFilter(
 		}))
 	}
 	g.unsupported("ClickHouse cannot return a NULL array when the ARRAY_REMOVE target is NULL")
-	return filterSQL
+	return filterSQL()
 }

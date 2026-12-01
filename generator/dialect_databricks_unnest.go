@@ -30,7 +30,7 @@ func databricksUnnestSQL(g *Generator, e expressions.Expression) string {
 	}
 
 	var table expressions.Expression
-	if offset != nil {
+	if truthy(offset) {
 		offsetID, ok := offset.(expressions.Expression)
 		if !ok || offsetID == nil || offsetID.Kind() != expressions.KindIdentifier {
 			offsetID = expressions.ToIdentifier("ordinality")

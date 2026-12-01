@@ -28,7 +28,8 @@ func bigQueryApproxQuantileSQL(g *Generator, e expressions.Expression) string {
 	quantile := asExpression(e.Arg("quantile"))
 	weight := asExpression(e.Arg("weight"))
 	var value *big.Rat
-	if quantile != nil && quantile.IsNumber() {
+	// Only a bare numeric literal qualifies: `-0.5` is a Neg node, which upstream's is_number rejects.
+	if quantile != nil && quantile.Kind() == expressions.KindLiteral && quantile.IsNumber() {
 		if f, err := strconv.ParseFloat(quantile.Text("this"), 64); err == nil {
 			value = new(big.Rat).SetFloat64(f)
 		}
@@ -39,7 +40,8 @@ func bigQueryApproxQuantileSQL(g *Generator, e expressions.Expression) string {
 		ok = scaled.IsInt()
 	}
 	if weight != nil {
-		ok = ok && weight.IsNumber() && weight.Text("this") == "1"
+		w, err := strconv.ParseFloat(weight.Text("this"), 64)
+		ok = ok && weight.Kind() == expressions.KindLiteral && weight.IsNumber() && err == nil && w == 1
 	}
 	if !ok {
 		g.unsupported("APPROX_QUANTILE needs a literal quantile and no weight")

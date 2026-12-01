@@ -72,6 +72,9 @@ func bigQueryShiftsAsTimestamp(node expressions.Expression) bool {
 	if bigQueryTimestampTyped(node) {
 		return true
 	}
+	if node.IsType(expressions.DTypeTimestampTz) {
+		return true
+	}
 	if node.Kind() == expressions.KindCast {
 		return expressions.DataTypeIsType(asExpression(node.Arg("to")), false, expressions.DTypeTimestampTz)
 	}
