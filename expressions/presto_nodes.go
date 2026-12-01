@@ -49,7 +49,14 @@ func SHA2Digest(args Args) Expression { return newNode(KindSHA2Digest, args) }
 // DateTrunc ports exp.DateTrunc (expressions/temporal.py:165-186), including the constructor's
 // unit unabbreviation to an uppercase string literal.
 func DateTrunc(args Args) Expression {
-	if unit, ok := args["unit"].(Expression); ok && unit != nil {
+	// temporal.py:174-187 DateTrunc.__init__: unabbreviate is popped (default True) and only
+	// expands the unit name when it is set.
+	unabbreviate := true
+	if v, ok := args["unabbreviate"]; ok {
+		unabbreviate = truthyFlag(v)
+		delete(args, "unabbreviate")
+	}
+	if unit, ok := args["unit"].(Expression); ok && unit != nil && unabbreviate {
 		switch unit.Kind() {
 		case KindColumn, KindLiteral, KindVar:
 			if unit.Kind() != KindColumn || len(unit.Parts()) == 1 {
@@ -124,4 +131,12 @@ func MatchRecognize(args Args) Expression {
 }
 func MatchRecognizeMeasure(args Args) Expression {
 	return newNode(KindMatchRecognizeMeasure, args)
+}
+
+// truthyFlag reports whether an argument value is set: a true boolean, or any non-false value.
+func truthyFlag(v any) bool {
+	if b, ok := v.(bool); ok {
+		return b
+	}
+	return v != nil
 }

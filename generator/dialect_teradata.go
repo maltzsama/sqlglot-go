@@ -15,7 +15,9 @@ func init() {
 	registerDialectTypeMapping("teradata", map[exp.DType]string{
 		exp.DTypeGeometry:    "ST_GEOMETRY",
 		exp.DTypeDouble:      "DOUBLE PRECISION",
+		exp.DTypeTinyInt:     "BYTEINT",
 		exp.DTypeTimestampTz: "TIMESTAMP",
+		exp.DTypeTimeTz:      "TIME",
 	})
 	registerDialectPropertyLocations("teradata", map[exp.Kind]propertyLocation{
 		exp.KindOnCommitProperty:      propertyLocationPostIndex,
@@ -28,6 +30,11 @@ func teradataDispatch() map[exp.Kind]func(*Generator, exp.Expression) string {
 	return map[exp.Kind]func(*Generator, exp.Expression) string{
 		exp.KindArgMax:             clickhouseRename("MAX_BY"),
 		exp.KindHexString:          teradataHexStringSQL,
+		exp.KindDayOfWeek:          renameFunc("DAYOFWEEK"),
+		exp.KindCurrentTime:        teradataCurrentTimeSQL,
+		exp.KindWindow:             teradataWindowSQL,
+		exp.KindMod:                teradataModSQL,
+		exp.KindDateTrunc:          dateTruncToTruncSQL,
 		exp.KindExecute:            teradataExecuteSQL,
 		exp.KindTeradataConversion: teradataConversionSQL,
 		exp.KindTeradataTitle:      teradataTitleSQL,
@@ -60,7 +67,6 @@ func teradataDispatch() map[exp.Kind]func(*Generator, exp.Expression) string {
 		exp.KindQuarter:          teradataQuarterSQL,
 		exp.KindExtract:          teradataExtractSQL,
 		exp.KindInterval:         teradataIntervalSQL,
-		exp.KindMod:              func(g *Generator, e exp.Expression) string { return g.binary(e, "MOD") },
 		exp.KindCast:             teradataCastSQL,
 		exp.KindTryCast:          func(g *Generator, e exp.Expression) string { return g.castSQLWithPrefix(e, "TRY") },
 		exp.KindCurrentTimestamp: teradataCurrentTimestampSQL,
@@ -374,4 +380,81 @@ func teradataExecuteSQL(g *Generator, e exp.Expression) string {
 		arguments = "(" + g.expressions(exprsOptions{expression: e, flat: true}) + ")"
 	}
 	return "EXECUTE " + this + arguments
+}
+
+// teradataCurrentTimeSQL ports currenttime_sql (generators/teradata.py:124-126): the parentheses
+// appear only when a precision is given.
+func teradataCurrentTimeSQL(g *Generator, e exp.Expression) string {
+	if this := g.sqlKey(e, "this"); this != "" {
+		return "CURRENT_TIME(" + this + ")"
+	}
+	return "CURRENT_TIME"
+}
+
+// teradataModSQL renders MOD infix and parenthesizes it under POWER (generator.py:4975-4980, with
+// MOD_PAREN_PARENT_TYPES extended by Pow for Teradata).
+func teradataModSQL(g *Generator, e exp.Expression) string {
+	sql := g.binary(e, "MOD")
+	if parent := e.Parent(); parent != nil && parent.Kind() == exp.KindPow && parent.Arg("expression") == e {
+		return "(" + sql + ")"
+	}
+	return sql
+}
+
+// teradataWindowSQL ports window_sql (generators/teradata.py:200-217): an aggregate with ORDER BY
+// and the explicit default frame renders without the frame.
+func teradataWindowSQL(g *Generator, e exp.Expression) string {
+	if spec := asExpression(e.Arg("spec")); spec != nil && asExpression(e.Arg("order")) != nil &&
+		teradataIsWindowAggregate(e) &&
+		strings.EqualFold(spec.Text("kind"), "ROWS") &&
+		strings.EqualFold(spec.Text("start"), "UNBOUNDED") && strings.EqualFold(spec.Text("start_side"), "PRECEDING") &&
+		strings.EqualFold(spec.Text("end"), "UNBOUNDED") && strings.EqualFold(spec.Text("end_side"), "FOLLOWING") {
+		e.Set("spec", nil)
+	}
+	return g.windowSQL(e)
+}
+
+// teradataIsWindowAggregate ports is_window_aggregate (parsers/teradata.py:50-57): an aggregate
+// that is not a ranking or offset window function.
+func teradataIsWindowAggregate(e exp.Expression) bool {
+	fn := asExpression(e.This())
+	if fn == nil || !fn.Is(exp.TraitAggFunc) {
+		return false
+	}
+	switch fn.Kind() {
+	case exp.KindCumeDist, exp.KindDenseRank, exp.KindFirstValue, exp.KindLag, exp.KindLastValue,
+		exp.KindLead, exp.KindNthValue, exp.KindNtile, exp.KindPercentRank, exp.KindRank:
+		return false
+	}
+	return true
+}
+
+// dateTruncToTruncSQL ports date_trunc_to_trunc_sql (dialects/dialect.py): the unit
+// is written as the TRUNC format, and a non-literal unit is reported as unsupported.
+func dateTruncToTruncSQL(g *Generator, e exp.Expression) string {
+	unit := asExpression(e.Arg("unit"))
+	if unit != nil && unit.Kind() == exp.KindWeekStart {
+		if strings.EqualFold(unit.Name(), "MONDAY") {
+			unit = exp.LiteralString("IW")
+		} else {
+			unit = exp.LiteralString("DAY")
+		}
+	} else if unit != nil && (unit.Kind() == exp.KindLiteral || unit.Kind() == exp.KindVar) {
+		name := strings.ToUpper(unit.Name())
+		if mapped := teradataUnitToTruncFormat[name]; mapped != "" {
+			unit = exp.LiteralString(mapped)
+		} else {
+			g.unsupported("Unexpected interval unit: " + name)
+		}
+	}
+	return g.funcCall("TRUNC", []any{e.This(), unit}, "(", ")", true)
+}
+
+// teradataUnitToTruncFormat ports UNIT_TO_TRUNC_FORMAT (dialects/dialect.py).
+var teradataUnitToTruncFormat = map[string]string{
+	"CENTURY": "CC", "YEAR": "YEAR", "YY": "YEAR", "YYYY": "YEAR",
+	"ISOYEAR": "IYYY", "QUARTER": "Q",
+	"MONTH": "MONTH", "MM": "MONTH", "MON": "MONTH",
+	"WEEK": "IW", "WEEK_OF_MONTH": "W", "WEEK_OF_YEAR": "WW", "ISOWEEK": "IW",
+	"DAY": "DD", "HOUR": "HH", "MINUTE": "MI",
 }

@@ -43,9 +43,7 @@ func oracleDispatch() map[exp.Kind]func(*Generator, exp.Expression) string {
 		exp.KindDateStrToDate: func(g *Generator, e exp.Expression) string {
 			return clickhouseCall(g, "TO_DATE", e.This(), exp.LiteralString("YYYY-MM-DD"))
 		},
-		exp.KindDateTrunc: func(g *Generator, e exp.Expression) string {
-			return clickhouseCall(g, "TRUNC", e.This(), asExpression(e.Arg("unit")))
-		},
+		exp.KindDateTrunc:         dateTruncToTruncSQL,
 		exp.KindEuclideanDistance: clickhouseRename("L2_DISTANCE"),
 		exp.KindILike: func(g *Generator, e exp.Expression) string {
 			return "LOWER(" + g.sqlKey(e, "this") + ") LIKE LOWER(" + g.sqlKey(e, "expression") + ")"

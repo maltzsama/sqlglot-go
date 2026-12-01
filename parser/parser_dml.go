@@ -8,6 +8,14 @@ import (
 )
 
 func (p *Parser) parseInsert() exp.Expression {
+	expression := p.parseInsertBase()
+	if p.dialect.Name == "teradata" {
+		return p.teradataInsertValues(expression)
+	}
+	return expression
+}
+
+func (p *Parser) parseInsertBase() exp.Expression {
 	keywordTok := p.prev
 	hint := p.parseHint()
 	overwrite := p.match(tokens.OVERWRITE)

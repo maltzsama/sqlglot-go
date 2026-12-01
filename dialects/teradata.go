@@ -46,7 +46,7 @@ func Teradata() *Dialect {
 	for keyword, tokenType := range map[string]tokens.TokenType{
 		"**":          tokens.DSTAR,
 		"^=":          tokens.NEQ,
-		"BYTEINT":     tokens.SMALLINT,
+		"BYTEINT":     tokens.TINYINT,
 		"COLLECT":     tokens.COMMAND,
 		"DEL":         tokens.DELETE,
 		"EXEC":        tokens.EXECUTE,
@@ -90,7 +90,15 @@ func Teradata() *Dialect {
 	merged["RANDOM"] = func(args []exp.Expression) exp.Expression {
 		return exp.Rand(exp.Args{"lower": dremioSeqGet(args, 0), "upper": dremioSeqGet(args, 1)})
 	}
+	// parsers/teradata.py:157-166 FUNCTIONS: CHARACTERS is LENGTH, CURDATE/CURTIME are the
+	// current date and time, and TRUNC is the formatted builder.
+	merged["CHARACTERS"] = exp.FromArgListFunc(exp.KindLength)
+	merged["CURDATE"] = exp.FromArgListFunc(exp.KindCurrentDate)
+	merged["CURTIME"] = exp.FromArgListFunc(exp.KindCurrentTime)
+	merged["TRUNC"] = teradataBuildFormattedTrunc
 	d.Functions = merged
+	// parsers/teradata.py:152-155 FUNC_TOKENS adds BEGIN, END and MOD, so they can be called.
+	d.ExtraFuncTokens = map[tokens.TokenType]bool{tokens.BEGIN: true, tokens.END: true, tokens.MOD: true}
 
 	return d
 }

@@ -212,9 +212,17 @@ func (p *Parser) teradataProjections(projections []exp.Expression) []exp.Express
 		for node != nil && (node.Kind() == exp.KindFormatPhrase || node.Kind() == exp.KindTeradataTitle || node.Kind() == exp.KindTeradataNamed) {
 			child := asExpr(node.Arg("this"))
 			if node.Kind() == exp.KindTeradataNamed {
-				if namedAlias == nil {
-					namedAlias = asExpr(node.Arg("alias"))
+				// parsers/teradata.py:537-546: comments on the alias move to the child expression.
+				aliasNode := asExpr(node.Arg("alias"))
+				if alias != nil || namedAlias != nil {
+					if aliasNode != nil {
+						child.AddComments(aliasNode.PopComments(), false)
+					}
 				}
+				if namedAlias == nil {
+					namedAlias = aliasNode
+				}
+				child.AddComments(node.PopComments(), false)
 				if node == this {
 					this = child
 				}
@@ -334,4 +342,49 @@ func (p *Parser) parseTeradataExecute() exp.Expression {
 		return p.parseAsCommand(start)
 	}
 	return p.expression(exp.Execute(exp.Args{"this": this, "expressions": expressions}), nil, nil)
+}
+
+// teradataInsertValues ports TeradataParser._parse_insert (parsers/teradata.py:284-302): an
+// INSERT with a parenthesized list of literals, functions or NULLs and no source is a single-row
+// VALUES insert.
+func (p *Parser) teradataInsertValues(expression exp.Expression) exp.Expression {
+	if expression == nil || expression.Kind() != exp.KindInsert {
+		return expression
+	}
+	target := asExpr(expression.Arg("this"))
+	if asExpr(expression.Arg("expression")) != nil || truthyArg(expression.Arg("default")) || truthyArg(expression.Arg("source")) {
+		return expression
+	}
+	if target == nil || target.Kind() != exp.KindSchema {
+		return expression
+	}
+	values := target.Expressions()
+	if len(values) == 0 {
+		return expression
+	}
+	for _, v := range values {
+		k := v.Kind()
+		if k != exp.KindLiteral && k != exp.KindNull && !v.Is(exp.TraitFunc) {
+			return expression
+		}
+	}
+	expression.Set("this", target.Arg("this"))
+	row := exp.Tuple(exp.Args{"expressions": values})
+	expression.Set("expression", p.expression(exp.Values(exp.Args{"expressions": []exp.Expression{row}}), nil, nil))
+	return expression
+}
+
+// truthyArg is Python's truthiness for an argument value: a set boolean, node or list counts.
+func truthyArg(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return false
+	case bool:
+		return x
+	case []exp.Expression:
+		return len(x) > 0
+	case exp.Expression:
+		return x != nil
+	}
+	return true
 }

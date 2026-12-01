@@ -189,6 +189,7 @@ func init() {
 		exp.DTypeInt:           "INTEGER",
 		exp.DTypeRowVersion:    "ROWVERSION",
 		exp.DTypeText:          "VARCHAR(MAX)",
+		exp.DTypeTinyInt:       "SMALLINT",
 		exp.DTypeTimestamp:     "DATETIME2",
 		exp.DTypeTimestampNtz:  "DATETIME2",
 		exp.DTypeTimestampTz:   "DATETIMEOFFSET",

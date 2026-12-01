@@ -281,7 +281,7 @@ const (
 	minPassTranspileHive        = 508
 	minPassTranspileMaterialize = 32
 	minPassTranspileMySQL       = 382
-	minPassTranspileOracle      = 202
+	minPassTranspileOracle      = 203
 	minPassTranspilePostgres    = 473
 	minPassTranspilePresto      = 622
 	minPassTranspileRedshift    = 204
@@ -291,7 +291,7 @@ const (
 	minPassTranspileSpark2      = 91
 	minPassTranspileSQLite      = 225
 	minPassTranspileStarrocks   = 102
-	minPassTranspileTeradata    = 100
+	minPassTranspileTeradata    = 136
 	minPassTranspileTrino       = 163
 	minPassTranspileTSQL        = 405
 )
