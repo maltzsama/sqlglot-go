@@ -847,6 +847,18 @@ func (p *Parser) parseStatement() exp.Expression {
 	return p.parseExpressionStatement()
 }
 
+// parseStatementAfterCTE parses a statement in a WITH construct (the statement after the CTE
+// list, parser.py:4199, or a CTE body, parser.py:4218ff) with stmtAfterCTE set, so the
+// leading-TABLE dispatch applies there the way upstream's depth-agnostic _is_table_query does.
+// The flag is restored with defer because a parse error unwinds through panic/recover
+// (raiseError, tryParse) and would otherwise leak it into a later statement or parse.
+func (p *Parser) parseStatementAfterCTE() exp.Expression {
+	prev := p.stmtAfterCTE
+	p.stmtAfterCTE = true
+	defer func() { p.stmtAfterCTE = prev }()
+	return p.parseStatement()
+}
+
 // parseExpressionStatement is the ordinary (non-statement-parser, non-Command) tail of
 // parseStatement: a top-level expression or SELECT with query modifiers. Extracted so a
 // dialect-gated statement parser can fall back to it (see parseEndTransaction).
@@ -1024,10 +1036,7 @@ func (p *Parser) parseSelect(opts ...bool) exp.Expression {
 	if cte != nil {
 		// parser.py:4199 routes the CTE body through _parse_statement, where the leading-TABLE
 		// dispatch (parser.py:2505) is not depth-gated — see Parser.stmtAfterCTE.
-		prevStmtAfterCTE := p.stmtAfterCTE
-		p.stmtAfterCTE = true
-		this := p.parseStatement()
-		p.stmtAfterCTE = prevStmtAfterCTE
+		this := p.parseStatementAfterCTE()
 		if this == nil {
 			p.raiseError("Failed to parse any statement following CTE")
 			return cte
@@ -3592,13 +3601,7 @@ func (p *Parser) parseCTEBase() exp.Expression {
 	cte := p.expression(exp.CTE(exp.Args{
 		// parsers parse the CTE body through _parse_statement (parser.py:4218ff), so the
 		// leading-TABLE dispatch applies here too — see Parser.stmtAfterCTE.
-		"this": p.parseWrapped(func() exp.Expression {
-			prevStmtAfterCTE := p.stmtAfterCTE
-			p.stmtAfterCTE = true
-			body := p.parseStatement()
-			p.stmtAfterCTE = prevStmtAfterCTE
-			return body
-		}, false),
+		"this":            p.parseWrapped(p.parseStatementAfterCTE, false),
 		"alias":           alias,
 		"materialized":    materialized,
 		"key_expressions": keyExpressions,
