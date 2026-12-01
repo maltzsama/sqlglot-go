@@ -10,7 +10,10 @@ import (
 // generators/trino.py:22-53.
 func init() {
 	registerDialectDispatch("trino", map[exp.Kind]func(*Generator, exp.Expression) string{
-		exp.KindCurrentVersion:   prestoRename("VERSION"),
+		exp.KindCurrentVersion: prestoRename("VERSION"),
+		// generators/trino.py:16 SUPPORTS_TEMPORAL_PRECISION=True: keep temporal precision
+		// where Presto's datatype_sql would drop it.
+		exp.KindDataType:         (*Generator).trinoDataTypeSQL,
 		exp.KindGroupConcat:      (*Generator).trinoGroupConcatSQL,
 		exp.KindTrim:             (*Generator).trimSQLStandard,
 		exp.KindLocationProperty: func(g *Generator, e exp.Expression) string { return "LOCATION=" + g.sqlKey(e, "this") },

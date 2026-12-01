@@ -89,16 +89,23 @@ func TestPrestoParserDrift(t *testing.T) {
 }
 
 func TestPrestoVersionDrift(t *testing.T) {
-	cases := []struct{ sql, want, alias string }{
-		{"SELECT * FROM t FOR TIMESTAMP AS OF CAST('2020-01-01' AS TIMESTAMP)", "SELECT * FROM t FOR TIMESTAMP AS OF CAST('2020-01-01' AS TIMESTAMP)", ""},
-		{"SELECT * FROM t FOR VERSION AS OF 123", "SELECT * FROM t FOR VERSION AS OF 123", ""},
-		{"SELECT * FROM t FOR VERSION AS OF 123 AS bar", "SELECT * FROM t FOR VERSION AS OF 123 AS bar", "bar"},
-		{"SELECT * FROM t FOR VERSION AS OF 123 bar", "SELECT * FROM t FOR VERSION AS OF 123 AS bar", "bar"},
-		{"SELECT * FROM t FOR SYSTEM_TIME AS OF TIMESTAMP '2020-01-01'", "SELECT * FROM t FOR TIMESTAMP AS OF CAST('2020-01-01' AS TIMESTAMP)", ""},
+	// wantTrino overrides want for the Trino/Athena dialects: since TrinoParser
+	// _parse_temporal_literal (parsers/trino.py:311-319) a TIMESTAMP constructor literal
+	// keeps its fractional-seconds precision, so it renders as TIMESTAMP(0) there.
+	cases := []struct{ sql, want, wantTrino, alias string }{
+		{"SELECT * FROM t FOR TIMESTAMP AS OF CAST('2020-01-01' AS TIMESTAMP)", "SELECT * FROM t FOR TIMESTAMP AS OF CAST('2020-01-01' AS TIMESTAMP)", "", ""},
+		{"SELECT * FROM t FOR VERSION AS OF 123", "SELECT * FROM t FOR VERSION AS OF 123", "", ""},
+		{"SELECT * FROM t FOR VERSION AS OF 123 AS bar", "SELECT * FROM t FOR VERSION AS OF 123 AS bar", "", "bar"},
+		{"SELECT * FROM t FOR VERSION AS OF 123 bar", "SELECT * FROM t FOR VERSION AS OF 123 AS bar", "", "bar"},
+		{"SELECT * FROM t FOR SYSTEM_TIME AS OF TIMESTAMP '2020-01-01'", "SELECT * FROM t FOR TIMESTAMP AS OF CAST('2020-01-01' AS TIMESTAMP)", "SELECT * FROM t FOR TIMESTAMP AS OF CAST('2020-01-01' AS TIMESTAMP(0))", ""},
 	}
 	for _, dialect := range []string{"presto", "trino", "athena"} {
 		for _, tc := range cases {
 			t.Run(dialect+"/"+tc.sql, func(t *testing.T) {
+				want := tc.want
+				if dialect != "presto" && tc.wantTrino != "" {
+					want = tc.wantTrino
+				}
 				e, err := sqlglot.ParseOne(tc.sql, dialect)
 				if err != nil {
 					t.Fatal(err)
@@ -112,8 +119,8 @@ func TestPrestoVersionDrift(t *testing.T) {
 					t.Fatalf("alias: %s", table.ToS())
 				}
 				got, err := sqlglot.Generate(e, dialect, generator.Options{})
-				if err != nil || got != tc.want {
-					t.Fatalf("got %q, %v; want %q", got, err, tc.want)
+				if err != nil || got != want {
+					t.Fatalf("got %q, %v; want %q", got, err, want)
 				}
 			})
 		}

@@ -55,6 +55,13 @@ type Parser struct {
 	// FUNCTION body, …). Statement-start dispatches that would otherwise mis-fire on a bare
 	// identifier in those nested positions gate on ==1 (see parseStatement).
 	statementDepth int
+
+	// stmtAfterCTE marks the parseStatement call that parses a CTE's body (parseSelect's
+	// parseWith branch). Upstream routes that call through _parse_statement, where the
+	// _is_table_query check (parser.py:2505, SUPPORTS_TABLE_QUERY) applies at any depth, so
+	// `WITH … TABLE t` must reach the TABLE value-constructor dispatch there even though
+	// nested statement entries are otherwise gated to statementDepth == 1.
+	stmtAfterCTE bool
 }
 
 func New(d *dialects.Dialect) *Parser {
@@ -826,8 +833,13 @@ func (p *Parser) parseStatement() exp.Expression {
 		if stmt := p.parseMysqlCommandStatement(); stmt != nil {
 			return stmt
 		}
-		// `TABLE tbl` (= SELECT * FROM tbl): dispatched by the leading TABLE token so
-		// it becomes a real Select instead of upstream's Alias mis-parse. Returns nil otherwise.
+	}
+	// `TABLE tbl` (= SELECT * FROM tbl): dispatched by the leading TABLE token so
+	// it becomes a real Select instead of upstream's Alias mis-parse. Returns nil otherwise.
+	// Upstream's _is_table_query (parser.py:2505) also fires for a CTE body's statement
+	// (parser.py:4199), so that one entry is allowed past the statementDepth == 1 gate —
+	// a SET assignment RHS still stays on the identifier path (see stmtAfterCTE).
+	if p.statementDepth == 1 || p.stmtAfterCTE {
 		if stmt := p.parseTableStatement(); stmt != nil {
 			return stmt
 		}
@@ -1010,7 +1022,12 @@ func (p *Parser) parseSelect(opts ...bool) exp.Expression {
 
 	cte := p.parseWith(false)
 	if cte != nil {
+		// parser.py:4199 routes the CTE body through _parse_statement, where the leading-TABLE
+		// dispatch (parser.py:2505) is not depth-gated — see Parser.stmtAfterCTE.
+		prevStmtAfterCTE := p.stmtAfterCTE
+		p.stmtAfterCTE = true
 		this := p.parseStatement()
+		p.stmtAfterCTE = prevStmtAfterCTE
 		if this == nil {
 			p.raiseError("Failed to parse any statement following CTE")
 			return cte
@@ -2319,6 +2336,15 @@ func (p *Parser) parseTypeBase(parseInterval, fallbackToIdentifier bool) exp.Exp
 			// flag; base/mysql/postgres leave it false, so this branch is a no-op for them.
 			if p.dialect.ZoneAwareTimestampConstructor && exp.DataTypeIsType(dataType, false, exp.DTypeTimestamp) && timeZoneRE.MatchString(literal) {
 				dataType = exp.DataType(exp.Args{"this": exp.DTypeTimestampTz})
+			} else if p.dialect.Name == "trino" && exp.DataTypeIsType(dataType, false, exp.DTypeTime) && timeZoneRE.MatchString(literal) {
+				dataType = exp.DataType(exp.Args{"this": exp.DTypeTimeTz})
+			}
+			if p.dialect.Name == "trino" && exp.DataTypeIsType(dataType, false, exp.DTypeTime, exp.DTypeTimeTz, exp.DTypeTimestamp, exp.DTypeTimestampTz) && len(dataType.Expressions()) == 0 {
+				precision := 0
+				if match := trinoFractionalSecondsRE.FindStringSubmatch(literal); len(match) > 1 {
+					precision = len(match[1])
+				}
+				dataType.Set("expressions", []exp.Expression{exp.DataTypeParam(exp.Args{"this": exp.LiteralNumber(precision)})})
 			}
 
 			return p.expression(exp.Cast(exp.Args{"this": this, "to": dataType}), nil, nil)
@@ -3564,7 +3590,15 @@ func (p *Parser) parseCTEBase() exp.Expression {
 		materialized = true
 	}
 	cte := p.expression(exp.CTE(exp.Args{
-		"this":            p.parseWrapped(func() exp.Expression { return p.parseStatement() }, false),
+		// parsers parse the CTE body through _parse_statement (parser.py:4218ff), so the
+		// leading-TABLE dispatch applies here too — see Parser.stmtAfterCTE.
+		"this": p.parseWrapped(func() exp.Expression {
+			prevStmtAfterCTE := p.stmtAfterCTE
+			p.stmtAfterCTE = true
+			body := p.parseStatement()
+			p.stmtAfterCTE = prevStmtAfterCTE
+			return body
+		}, false),
 		"alias":           alias,
 		"materialized":    materialized,
 		"key_expressions": keyExpressions,
@@ -4323,7 +4357,12 @@ func (p *Parser) parseLimit(this exp.Expression, top bool, skipLimitToken bool) 
 		if p.matchSet(map[tokens.TokenType]bool{tokens.FIRST: true, tokens.NEXT: true}) {
 			direction = stringsUpper(p.prev.Text)
 		}
-		count := p.parseField(false, fetchTokens, false)
+		// parser.py:6102-6106: `FETCH FIRST ROW ONLY` has no count; ROW/ROWS is matched by
+		// text because the Presto-family tokenizer maps ROW to the STRUCT token.
+		var count exp.Expression
+		if !p.matchTexts(map[string]bool{"ROW": true, "ROWS": true}, false) {
+			count = p.parseField(false, fetchTokens, false)
+		}
 		return p.expression(exp.Fetch(exp.Args{"direction": direction, "count": count, "limit_options": p.parseLimitOptions()}), nil, nil)
 	}
 	return this
@@ -4331,7 +4370,7 @@ func (p *Parser) parseLimit(this exp.Expression, top bool, skipLimitToken bool) 
 
 func (p *Parser) parseLimitOptions() exp.Expression {
 	percent := p.matchSet(map[tokens.TokenType]bool{tokens.PERCENT: true, tokens.MOD: true})
-	rows := p.matchSet(map[tokens.TokenType]bool{tokens.ROW: true, tokens.ROWS: true})
+	rows := p.matchTexts(map[string]bool{"ROW": true, "ROWS": true})
 	p.matchTextSeq("ONLY")
 	withTies := p.matchTextSeq("WITH", "TIES")
 	if !percent && !rows && !withTies {
@@ -4352,7 +4391,7 @@ func (p *Parser) parseOffset(this exp.Expression) exp.Expression {
 		return this
 	}
 	count := p.parseTerm()
-	p.matchSet(map[tokens.TokenType]bool{tokens.ROW: true, tokens.ROWS: true})
+	p.matchTexts(map[string]bool{"ROW": true, "ROWS": true})
 	return p.expression(exp.Offset(exp.Args{"this": this, "expression": count, "expressions": p.parseLimitBy()}), nil, nil)
 }
 

@@ -503,7 +503,6 @@
 {"read":"mysql","write":"","category":"parse: Invalid expression / Unexpected token","sql":"UPDATE t SET a = x OR y AND z, b = x = y WHERE id = 1"}
 {"read":"mysql","write":"","category":"parse: Invalid expression / Unexpected token","sql":"UPDATE t SET flag = COALESCE(id IN (SELECT id FROM s), FALSE) OR COALESCE(sid IN (SELECT sid FROM u), FALSE)"}
 {"read":"mysql","write":"","category":"parse: Required keyword","sql":"SELECT 1 EXCEPT TABLE t"}
-{"read":"mysql","write":"","category":"parse: does not support CTE","sql":"WITH t AS (TABLE u) TABLE t"}
 {"read":"mysql","write":"bigquery","category":"gen: cast/type","sql":"DAYOFWEEK(x)"}
 {"read":"mysql","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 DAY), INTERVAL 1 MONTH)"}
 {"read":"mysql","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(TIMESTAMPADD(HOUR, 1, CURRENT_TIMESTAMP), INTERVAL 1 MONTH)"}
@@ -919,8 +918,6 @@
 {"read":"presto","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT SLICE(ARRAY[10, 20, 30, 40, 50], 3, 3)"}
 {"read":"presto","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT IF(a, 1)"}
 {"read":"presto","write":"postgres","category":"gen: transpile mismatch","sql":"CARDINALITY(arr)"}
-{"read":"presto","write":"presto","category":"gen: cast/type","sql":"CAST(x AS TIME(5) WITH TIME ZONE)"}
-{"read":"presto","write":"presto","category":"gen: cast/type","sql":"CAST(x AS TIMESTAMP(9) WITH TIME ZONE)"}
 {"read":"redshift","write":"databricks","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INTEGER) DISTSTYLE KEY DISTKEY(a) SORTKEY(a)"}
 {"read":"redshift","write":"duckdb","category":"gen: transpile mismatch","sql":"x SIMILAR TO 'a_c%'"}
 {"read":"redshift","write":"postgres","category":"gen: cast/type","sql":"SELECT DATE_PART(minute, timestamp '2023-01-04 04:05:06.789')"}
@@ -1452,7 +1449,6 @@
 {"read":"trino","write":"","category":"parse: Invalid expression / Unexpected token","sql":"UPDATE t SET a = x OR y AND z, b = x = y WHERE id = 1"}
 {"read":"trino","write":"","category":"parse: Invalid expression / Unexpected token","sql":"UPDATE t SET flag = COALESCE(id IN (SELECT id FROM s), FALSE) OR COALESCE(sid IN (SELECT sid FROM u), FALSE)"}
 {"read":"trino","write":"","category":"parse: Required keyword","sql":"SELECT 1 EXCEPT TABLE t"}
-{"read":"trino","write":"","category":"parse: does not support CTE","sql":"WITH t AS (TABLE u) TABLE t"}
 {"read":"trino","write":"bigquery","category":"gen: cast/type","sql":"CAST(FROM_BASE(SUBSTR(TO_HEX(MD5(CAST(CAST(col AS VARCHAR) AS VARBINARY))),1,14),16) AS DECIMAL(38, 0))"}
 {"read":"trino","write":"bigquery","category":"gen: cast/type","sql":"CAST(x AS DECIMAL(20, 10))"}
 {"read":"trino","write":"bigquery","category":"gen: cast/type","sql":"CAST(x AS DECIMAL(30, 0))"}
@@ -1504,33 +1500,10 @@
 {"read":"trino","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT a.k, t.x FROM a LEFT JOIN UNNEST(a.arr) AS t(x) ON TRUE"}
 {"read":"trino","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT b.name, t.id FROM a CROSS JOIN UNNEST(a.ids) AS t(id) JOIN b ON b.id = t.id"}
 {"read":"trino","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT s.x FROM a CROSS JOIN UNNEST(a.arrays) AS t(arr) CROSS JOIN UNNEST(t.arr) AS s(x)"}
-{"read":"trino","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME '01:02:03.456 -08:00'"}
 {"read":"trino","write":"duckdb","category":"gen: transpile mismatch","sql":"ARRAY_REMOVE(ARRAY[1, 2, NULL, 2], NULL)"}
 {"read":"trino","write":"duckdb","category":"gen: transpile mismatch","sql":"ARRAY_REMOVE(the_array, target)"}
 {"read":"trino","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT SLICE(ARRAY[10, 20, 30, 40, 50], 3, 3)"}
 {"read":"trino","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT x AS v, ARRAY_AGG(v ORDER BY v) AS w FROM t GROUP BY x"}
-{"read":"trino","write":"presto","category":"gen: cast/type","sql":"SELECT TIME '12:00:00 +02:00'"}
-{"read":"trino","write":"presto","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.1 +02:00'"}
-{"read":"trino","write":"presto","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.10 +02:00'"}
-{"read":"trino","write":"presto","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.100 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '01:02:03.456 -08:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.1 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.1'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.10 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.10'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.100 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.100'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2012-10-31 01:00:00 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.1 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.1'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.10 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.10'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.100 +02:00'"}
-{"read":"trino","write":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.100'"}
 {"read":"tsql","write":"","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT TOP 1 a FROM y ORDER BY a OFFSET 1 ROWS"}
 {"read":"tsql","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
