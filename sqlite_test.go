@@ -30,6 +30,36 @@ func TestSQLiteCanonicalizations(t *testing.T) {
 	assertRoundTrip(t, "sqlite", "ALTER TABLE t RENAME a TO b", "ALTER TABLE t RENAME COLUMN a TO b")
 }
 
+// TestSQLitePragmaQuotedNames ports the quoted PRAGMA tests from test_sqlite.py.
+func TestSQLitePragmaQuotedNames(t *testing.T) {
+	for _, tc := range []struct {
+		source string
+		want   string
+	}{
+		{`PRAGMA "a b"`, `PRAGMA "a b"`},
+		{`PRAGMA "a.b"`, `PRAGMA "a.b"`},
+		{`PRAGMA "select"`, `PRAGMA "select"`},
+		{`PRAGMA "a""b"`, `PRAGMA "a""b"`},
+		{`PRAGMA [a b]`, `PRAGMA "a b"`},
+		{"PRAGMA `a b`", `PRAGMA "a b"`},
+		{`PRAGMA 'a b'`, `PRAGMA "a b"`},
+		{`PRAGMA "x; SELECT 123"`, `PRAGMA "x; SELECT 123"`},
+		{`PRAGMA "x--comment"`, `PRAGMA "x--comment"`},
+		{`PRAGMA main."table_info"(items)`, `PRAGMA main."table_info" = items`},
+		{`PRAGMA "aux db".table_info(items)`, `PRAGMA "aux db".table_info = items`},
+		{`PRAGMA "aux.db".table_info(items)`, `PRAGMA "aux.db".table_info = items`},
+		{`PRAGMA "aux""db".table_info(items)`, `PRAGMA "aux""db".table_info = items`},
+		{`PRAGMA [aux db].table_info(items)`, `PRAGMA "aux db".table_info = items`},
+		{"PRAGMA `aux db`.table_info(items)", `PRAGMA "aux db".table_info = items`},
+		{`PRAGMA 'aux db'.table_info(items)`, `PRAGMA "aux db".table_info = items`},
+		{`PRAGMA "aux db".table_info = 'items'`, `PRAGMA "aux db".table_info = 'items'`},
+	} {
+		t.Run(tc.source, func(t *testing.T) {
+			assertRoundTrip(t, "sqlite", tc.source, tc.want)
+		})
+	}
+}
+
 // TestSQLiteJSONArrowPrecedence ports test_json_arrow_precedence
 // (tests/dialects/test_sqlite.py:255-290): ||, -> and ->> form a single left-associative
 // tier that binds tighter than multiplication and looser than COLLATE.

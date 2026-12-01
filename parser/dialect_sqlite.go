@@ -64,13 +64,13 @@ func (p *Parser) parseSQLiteModuleProperty() exp.Expression {
 	return p.expression(exp.ModuleProperty(exp.Args{"this": name, "expressions": expressions}), nil, nil)
 }
 
-// parseSQLitePragma ports _parse_pragma (parsers/sqlite.py:153-168): the base form is
+// parseSQLitePragma ports _parse_pragma (parsers/sqlite.py:376-391): the base form is
 // `PRAGMA <expression>`, but SQLite additionally accepts a dotted name and both `= value`
 // and `(value)` value forms, with the value parsed as an expression before a var.
 func (p *Parser) parseSQLitePragma() exp.Expression {
-	name := p.parseVar(true, nil, false)
+	name := p.parseIdVar(true, nil)
 	if p.match(tokens.DOT) {
-		name = p.expression(exp.Dot(exp.Args{"this": name, "expression": p.parseVar(true, nil, false)}), nil, nil)
+		name = p.expression(exp.Dot(exp.Args{"this": name, "expression": p.parseIdVar(true, nil)}), nil, nil)
 	}
 	p.match(tokens.EQ)
 	value := p.parseWrapped(func() exp.Expression {
