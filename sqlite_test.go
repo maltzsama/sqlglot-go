@@ -1,6 +1,7 @@
 package sqlglot_test
 
 import (
+	"os/exec"
 	"testing"
 
 	sqlglot "github.com/maltzsama/sqlglot-go"
@@ -140,6 +141,87 @@ func TestSQLiteIsPredicate(t *testing.T) {
 			want := "SELECT a IS NOT DISTINCT FROM b, a IS DISTINCT FROM b FROM t"
 			if got != want {
 				t.Errorf("got %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestSQLiteReviewRegressions(t *testing.T) {
+	for _, tc := range []struct {
+		name, sql, read, write, want string
+	}{
+		{"positive boolean", "SELECT +TRUE", "sqlite", "postgres", "SELECT TRUE"},
+		{"null safe before in", "SELECT a IS b IN (FALSE) FROM t", "sqlite", "postgres", "SELECT (a IS NOT DISTINCT FROM b) IN (FALSE) FROM t"},
+		{"regexp nested right", "SELECT 1 = REGEXP_LIKE(a, b)", "", "sqlite", "SELECT 1 = (a REGEXP b)"},
+		{"regexp top level", "SELECT REGEXP_LIKE(a, b)", "", "sqlite", "SELECT a REGEXP b"},
+		{"dynamic date", "SELECT DATE_SUB(d, n, DAY)", "", "sqlite", "SELECT DATE(d, (-n) || ' DAY')"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, err := sqlglot.ParseOne(tc.sql, tc.read)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := sqlglot.Generate(e, tc.write, generator.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+	e, err := sqlglot.ParseOne("SELECT +1", "sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := e.Expressions()[0]
+	if !value.IsNumber() {
+		t.Fatal("positive literal is not numeric")
+	}
+	if got := value.ToPy(); got != int64(1) {
+		t.Errorf("ToPy() = %v, want 1", got)
+	}
+	flagged, err := sqlglot.ParseOne("SELECT REGEXP_LIKE(a, b, 'i')", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	level := sqlerrors.RAISE
+	if _, err := sqlglot.Generate(flagged, "sqlite", generator.Options{UnsupportedLevel: &level}); err == nil {
+		t.Fatal("expected unsupported error for REGEXP flag")
+	}
+}
+
+func TestSQLiteReviewGeneratedSQLExecutes(t *testing.T) {
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("python3 with sqlite3 is required")
+	}
+	for _, tc := range []struct {
+		name, sql string
+	}{
+		{"regexp precedence", "SELECT 1 = REGEXP_LIKE('a', 'a')"},
+		{"dynamic date modifier", "SELECT DATE_SUB(d, n, DAY) FROM t"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, err := sqlglot.ParseOne(tc.sql, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			sql, err := sqlglot.Generate(e, "sqlite", generator.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			script := `import sqlite3, sys
+c = sqlite3.connect(":memory:")
+c.create_function("regexp", 2, lambda pattern, value: int(pattern == value))
+c.execute("CREATE TABLE t(d TEXT, n INTEGER)")
+c.execute("INSERT INTO t VALUES ('2024-01-10', 2)")
+got = c.execute(sys.argv[1]).fetchone()[0]
+expected = 1 if sys.argv[2] == "regexp precedence" else "2024-01-08"
+assert got == expected, (got, expected, sys.argv[1])
+`
+			if output, err := exec.Command(python, "-c", script, sql, tc.name).CombinedOutput(); err != nil {
+				t.Fatalf("SQLite execution failed: %v\n%s", err, output)
 			}
 		})
 	}

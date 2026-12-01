@@ -198,7 +198,13 @@ func (g *Generator) negSQL(e expressions.Expression) string {
 	return "-" + sep + thisSQL
 }
 
-func (g *Generator) posSQL(e expressions.Expression) string { return "+" + g.sqlKey(e, "this") }
+func (g *Generator) posSQL(e expressions.Expression) string {
+	// divergence: SQLite's unary plus is not portable to nonnumeric operands.
+	if g.dialect.Name != "sqlite" {
+		return g.sqlKey(e, "this")
+	}
+	return "+" + g.sqlKey(e, "this")
+}
 
 func (g *Generator) notSQL(e expressions.Expression) string { return "NOT " + g.sqlKey(e, "this") }
 
@@ -617,13 +623,26 @@ func (g *Generator) nullSafeEQSQL(e expressions.Expression) string {
 	if g.dialect.Name == "sqlite" {
 		return g.binary(e, "IS")
 	}
-	return g.binary(e, "IS NOT DISTINCT FROM")
+	return g.nullSafePredicateSQL(e, "IS NOT DISTINCT FROM")
 }
 func (g *Generator) nullSafeNEQSQL(e expressions.Expression) string {
 	if g.dialect.Name == "sqlite" {
 		return g.binary(e, "IS NOT")
 	}
-	return g.binary(e, "IS DISTINCT FROM")
+	return g.nullSafePredicateSQL(e, "IS DISTINCT FROM")
+}
+
+func (g *Generator) nullSafePredicateSQL(e expressions.Expression, op string) string {
+	sql := g.binary(e, op)
+	// divergence: IN binds tighter than IS DISTINCT FROM in PostgreSQL.
+	if e.Parent() != nil && e.ArgKey() == "this" {
+		switch e.Parent().Kind() {
+		case expressions.KindIn, expressions.KindBetween, expressions.KindLike, expressions.KindILike,
+			expressions.KindGlob, expressions.KindRegexpLike:
+			return "(" + sql + ")"
+		}
+	}
+	return sql
 }
 func (g *Generator) isSQL(e expressions.Expression) string {
 	// is_sql (generator.py:4514-4519, v30.17.0): Is(negate=True) renders `IS NOT`

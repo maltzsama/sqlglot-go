@@ -90,7 +90,7 @@ func sqliteDispatch() map[exp.Kind]func(*Generator, exp.Expression) string {
 			return g.atTimeZoneSQL(e)
 		},
 		exp.KindChr:              sqliteRename("CHAR"),
-		exp.KindRegexpLike:       func(g *Generator, e exp.Expression) string { return g.binary(e, "REGEXP") },
+		exp.KindRegexpLike:       sqliteRegexpLikeSQL,
 		exp.KindCountIf:          sqliteCountIfSQL,
 		exp.KindCreate:           func(g *Generator, e exp.Expression) string { return g.createSQL(sqliteTransformCreate(e)) },
 		exp.KindCurrentDate:      func(*Generator, exp.Expression) string { return "CURRENT_DATE" },
@@ -313,6 +313,18 @@ func sqliteTimeToStrSQL(g *Generator, e exp.Expression) string {
 	return g.funcCall("STRFTIME", []any{e.Arg("format"), e.This()}, "(", ")", true)
 }
 
+func sqliteRegexpLikeSQL(g *Generator, e exp.Expression) string {
+	if e.Arg("flag") != nil {
+		g.unsupported("SQLite REGEXP does not support flags")
+	}
+	sql := g.binary(e, "REGEXP")
+	// divergence: SQLite's REGEXP is a comparison operator, not a function call.
+	if e.Parent() != nil && e.Parent().Is(exp.TraitBinary) {
+		return "(" + sql + ")"
+	}
+	return sql
+}
+
 // sqliteStrPositionSQL ports strposition_sql with func_name="INSTR"
 // (dialects/dialect.py:1321-1367, generators/sqlite.py:184).
 func sqliteStrPositionSQL(g *Generator, e exp.Expression) string {
@@ -394,6 +406,11 @@ func sqliteDateAddSQL(g *Generator, e exp.Expression) string {
 			unit = asExpression(modifier.Arg("unit"))
 		}
 		modifier = modifier.This()
+	}
+	if unit != nil && modifier != nil && modifier.Kind() != exp.KindLiteral &&
+		(modifier.Kind() != exp.KindNeg || modifier.This() == nil || !modifier.This().IsNumber()) {
+		dynamic := g.gen(modifier)
+		return "DATE(" + g.sqlKey(e, "this") + ", (" + dynamic + ") || " + g.gen(exp.LiteralString(" "+unit.Name())) + ")"
 	}
 	var modifierText string
 	if modifier != nil && modifier.Kind() == exp.KindLiteral {
