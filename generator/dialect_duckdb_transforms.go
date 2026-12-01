@@ -665,30 +665,67 @@ func duckDBArrayToStringSQL(g *Generator, e expressions.Expression) string {
 	return g.funcCall("ARRAY_TO_STRING", []any{this, delim}, "(", ")", true)
 }
 
-// duckDBArraySliceSQL ports arrayslice_sql (generators/duckdb.py:3565-3595).
+// duckDBArraySliceSQL ports arrayslice_sql (generators/duckdb.py:3779-3815). A zero-based slice
+// (Snowflake ARRAY_SLICE) shifts a non-negative start and a negative end; a length-based slice
+// (Spark/Trino SLICE, is_length) normalizes a negative start against the array size and turns
+// the length into the inclusive end `start + length - 1`.
 func duckDBArraySliceSQL(g *Generator, e expressions.Expression) string {
 	start := asExpression(e.Arg("start"))
 	end := asExpression(e.Arg("end"))
-	if !truthy(e.Arg("zero_based")) {
-		return g.funcCall("ARRAY_SLICE", []any{e.This(), start, end, e.Arg("step")}, "(", ")", true)
+	isLength := truthy(e.Arg("is_length"))
+	if truthy(e.Arg("zero_based")) {
+		if start != nil {
+			start = expressions.Case(expressions.Args{
+				"ifs": []expressions.Expression{expressions.If(expressions.Args{
+					"this": expressions.GTE(expressions.Args{"this": start.Copy(), "expression": expressions.LiteralNumber("0")}),
+					"true": expressions.Add(expressions.Args{"this": start.Copy(), "expression": expressions.LiteralNumber("1")}),
+				})},
+				"default": start,
+			})
+		}
+		if end != nil && !isLength {
+			end = expressions.Case(expressions.Args{
+				"ifs": []expressions.Expression{expressions.If(expressions.Args{
+					"this": expressions.LT(expressions.Args{"this": end.Copy(), "expression": expressions.LiteralNumber("0")}),
+					"true": expressions.Sub(expressions.Args{"this": end.Copy(), "expression": expressions.LiteralNumber("1")}),
+				})},
+				"default": end,
+			})
+		}
 	}
-	if start != nil {
-		start = expressions.Case(expressions.Args{
-			"ifs": []expressions.Expression{expressions.If(expressions.Args{
-				"this": expressions.GTE(expressions.Args{"this": start, "expression": expressions.LiteralNumber("0")}),
-				"true": expressions.Add(expressions.Args{"this": start, "expression": expressions.LiteralNumber("1")}),
-			})},
-			"default": start,
-		})
-	}
-	if end != nil {
-		end = expressions.Case(expressions.Args{
-			"ifs": []expressions.Expression{expressions.If(expressions.Args{
-				"this": expressions.LT(expressions.Args{"this": end, "expression": expressions.LiteralNumber("0")}),
-				"true": expressions.Sub(expressions.Args{"this": end, "expression": expressions.LiteralNumber("1")}),
-			})},
-			"default": end,
-		})
+	if isLength && start != nil && end != nil {
+		if !start.IsInt() || start.ToPy().(int64) < 0 {
+			size := func() expressions.Expression {
+				return expressions.ArraySize(expressions.Args{"this": e.This().Copy()})
+			}
+			start = expressions.Case(expressions.Args{
+				"ifs": []expressions.Expression{
+					expressions.If(expressions.Args{
+						"this": expressions.LT(expressions.Args{"this": start.Copy(), "expression": expressions.Neg(expressions.Args{"this": size()})}),
+						"true": expressions.Add(expressions.Args{"this": size(), "expression": expressions.LiteralNumber("1")}),
+					}),
+					expressions.If(expressions.Args{
+						"this": expressions.LT(expressions.Args{"this": start.Copy(), "expression": expressions.LiteralNumber("0")}),
+						"true": expressions.Add(expressions.Args{
+							"this":       expressions.Add(expressions.Args{"this": size(), "expression": start.Copy()}),
+							"expression": expressions.LiteralNumber("1"),
+						}),
+					}),
+				},
+				"default": start,
+			})
+		}
+		if start.IsInt() && end.IsInt() {
+			end = expressions.LiteralNumber(start.ToPy().(int64) + end.ToPy().(int64) - 1)
+		} else {
+			end = expressions.Sub(expressions.Args{
+				"this": expressions.Add(expressions.Args{
+					"this":       start.Copy(),
+					"expression": expressions.Cast(expressions.Args{"this": end.Copy(), "to": expressions.DTypeBigInt.IntoExpr(nil)}),
+				}),
+				"expression": expressions.LiteralNumber("1"),
+			})
+		}
 	}
 	return g.funcCall("ARRAY_SLICE", []any{e.This(), start, end, e.Arg("step")}, "(", ")", true)
 }

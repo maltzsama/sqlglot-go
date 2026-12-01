@@ -14,6 +14,9 @@ import (
 // generator/dialect_dremio.go.
 func Dremio() *Dialect {
 	d := Base()
+	// parsers/dremio.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
 	d.Name = "dremio"
 	// parsers/dremio.py:87 IS_PREDICATE_PRECEDENCE = COMPARISON.
 	d.IsPredicatePrecedence = IsPredicatePrecedenceComparison

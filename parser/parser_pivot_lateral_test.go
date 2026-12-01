@@ -168,7 +168,6 @@ func TestPivotAsIdentifier(t *testing.T) {
 // (upstream rejects these; parseTableParts parses pivots for every caller as upstream does).
 func TestPivotClauseRejectedOnRestrictedTargets(t *testing.T) {
 	for _, tc := range []struct{ dialect, sql string }{
-		{"mysql", "TABLE t PIVOT(SUM(a) FOR b IN (1))"},
 		{"mysql", "DROP INDEX i ON t PIVOT(SUM(a) FOR b IN (1))"},
 		{"postgres", "DROP INDEX i ON t PIVOT(SUM(a) FOR b IN (1))"},
 	} {

@@ -33,6 +33,8 @@ func Redshift() *Dialect {
 	d.IndexOffset = 0
 	d.CoalesceComparisonNonStandard = true
 	d.ArrayFuncsPropagatesNulls = true
+	// redshift.py:26 ARRAY_REMOVE_PROPAGATES_NULLS = True.
+	d.ArrayRemovePropagatesNulls = true
 	d.ArrayConcatIsVarLen = false
 	d.HasDistinctArrayConstructors = true
 	d.StarExcludeRequiresDerivedTable = false

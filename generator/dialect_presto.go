@@ -864,6 +864,14 @@ func prestoFormatTime(e exp.Expression) any {
 }
 
 func (g *Generator) prestoTimeToStrSQL(e exp.Expression) string {
+	// generators/presto.py:617-626: a Joda-parsed TimeToStr is rendered back as FORMAT_DATETIME
+	// through the inverse Joda mapping.
+	if truthy(e.Arg("joda")) {
+		if format := asExpression(e.Arg("format")); format != nil && format.IsString() {
+			converted, _ := dialects.FormatTime(format.Name(), dialects.PrestoJodaInverseMapping())
+			return g.funcCall("FORMAT_DATETIME", []any{e.Arg("this"), exp.LiteralString(converted)}, "(", ")", true)
+		}
+	}
 	return g.funcCall("DATE_FORMAT", []any{e.Arg("this"), prestoFormatTime(e)}, "(", ")", true)
 }
 

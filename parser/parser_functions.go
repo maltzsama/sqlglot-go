@@ -55,6 +55,17 @@ func dialectFunction(d *dialects.Dialect, name string) func([]exp.Expression) ex
 	if d.RemovedFunctions[name] {
 		return nil
 	}
+	// parser.py:275-280 build_array_remove: ARRAY_REMOVE(a, x) with null_propagation taken from
+	// the dialect's ARRAY_REMOVE_PROPAGATES_NULLS.
+	if name == "ARRAY_REMOVE" {
+		return func(args []exp.Expression) exp.Expression {
+			return exp.ArrayRemove(exp.Args{
+				"this":             seqGet(args, 0),
+				"expression":       seqGet(args, 1),
+				"null_propagation": d.ArrayRemovePropagatesNulls,
+			})
+		}
+	}
 	if name == "LOG" {
 		return func(args []exp.Expression) exp.Expression {
 			this := seqGet(args, 0)

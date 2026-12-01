@@ -121,14 +121,16 @@ func (p *Parser) parseUnnest(withAlias bool) exp.Expression {
 	}
 	// divergence: PostgreSQL has no WITH OFFSET (BigQuery-only); upstream's shared grammar
 	// accepts it in every dialect. See DEVIATIONS §1.21.
+	var offsetBase any
 	if offset == nil && !p.dialectFamily("postgres") && p.matchPair(tokens.WITH, tokens.OFFSET, true) {
+		offsetBase = 0
 		p.match(tokens.ALIAS)
 		offset = p.parseIdVar(false, tableAliasTokens)
 		if offset == nil {
 			offset = exp.ToIdentifier("offset", false)
 		}
 	}
-	result := p.expression(exp.Unnest(exp.Args{"expressions": expressions, "alias": alias, "offset": offset}), nil, nil)
+	result := p.expression(exp.Unnest(exp.Args{"expressions": expressions, "alias": alias, "offset": offset, "offset_base": offsetBase}), nil, nil)
 	// parsers/bigquery.py:605-623: unnesting a nested array (an array of structs) explodes
 	// the top-level struct fields; without full type annotation, detect the literal /
 	// cast-array-of-struct forms.

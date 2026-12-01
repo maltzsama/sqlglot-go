@@ -15,6 +15,8 @@ func Spark2() *Dialect {
 	d := Hive()
 	// generators/spark2.py:113 CAN_IMPLEMENT_ARRAY_ANY = True (spark inherits it).
 	d.CanImplementArrayAny = true
+	// dialects/spark2.py:19 INTERSECT_BINDS_TIGHTER_THAN_UNION_AND_EXCEPT = True (re-enabled over Hive).
+	d.IntersectBindsTighterThanUnionAndExcept = true
 	d.Name = "spark2"
 	// IS_PREDICATE_PRECEDENCE as the pinned parser resolves it (parsers/*.py, inherited when unset).
 	d.IsPredicatePrecedence = IsPredicatePrecedenceLow
@@ -127,7 +129,7 @@ func spark2Functions(d *Dialect, base map[string]func([]exp.Expression) exp.Expr
 	out["SHIFTLEFT"] = spark2BuildBitwiseShift(exp.KindBitwiseLeftShift)
 	out["SHIFTRIGHT"] = spark2BuildBitwiseShift(exp.KindBitwiseRightShift)
 	// "SLICE": exp.ArraySlice.from_arg_list.
-	out["SLICE"] = exp.FromArgListFunc(exp.KindArraySlice)
+	out["SLICE"] = buildArraySliceLength
 	// "TO_TIMESTAMP": 1 arg -> cast, 2 args -> StrToTime with the mapped format.
 	out["TO_TIMESTAMP"] = spark2BuildToTimestamp
 	// "TO_UNIX_TIMESTAMP": exp.StrToUnix.from_arg_list.

@@ -150,6 +150,25 @@ type Dialect struct {
 	SupportsFixedSizeArrays  bool
 	SupportsLimitAll         bool
 	SupportsValuesDefault    bool
+	// SupportsTableQuery ports the parser flag SUPPORTS_TABLE_QUERY (parser.py:1945, default
+	// False). BaseParser sets it True (parsers/base.py:8), and every dialect whose parser class
+	// is inherited from BaseParser (no Parser of its own) inherits it. Dialects whose parser
+	// derives directly from parser.Parser keep the False default. When true, `TABLE t` at a
+	// statement, subquery, set-operand, IN/EXISTS, or INSERT source position is the query
+	// `SELECT * FROM t` (parser.py:9466 _is_table_query).
+	SupportsTableQuery bool
+	// IntersectBindsTighterThanUnionAndExcept ports INTERSECT_BINDS_TIGHTER_THAN_UNION_AND_EXCEPT
+	// (dialect.py:879, default True): an INTERSECT chain binds tighter than UNION/EXCEPT when
+	// the query is not parenthesized, so `a UNION b INTERSECT c` is `a UNION (b INTERSECT c)`.
+	// Hive, Oracle and SQLite set it False (dialects/hive.py:33, oracle.py:26, sqlite.py:33);
+	// Spark2 sets True again (dialects/spark2.py:19) and Spark/Databricks inherit it.
+	IntersectBindsTighterThanUnionAndExcept bool
+	// ArrayRemovePropagatesNulls ports ARRAY_REMOVE_PROPAGATES_NULLS (dialect.py:838, default
+	// False). It becomes ARRAY_REMOVE's null_propagation flag (parser.py:275-280
+	// build_array_remove), which decides whether a NULL target returns NULL. Presto
+	// (presto.py:36), Hive (hive.py:30), Snowflake (snowflake.py:38) and Redshift
+	// (redshift.py:26) set it; Hive's Spark family and Trino/Athena inherit it.
+	ArrayRemovePropagatesNulls bool
 	// SupportsImplicitUnnest ports the parser flag SUPPORTS_IMPLICIT_UNNEST
 	// (parser.py:1887): when true, `_parse_query_modifiers` rewrites a `FROM a, a.b` join
 	// whose leftmost table part matches an already-introduced relation into an explicit
@@ -856,6 +875,13 @@ func Base() *Dialect {
 		// dialect.py:670 SUPPORTS_VALUES_DEFAULT = True (base); presto overrides to False
 		// (dialects/presto.py:26).
 		SupportsValuesDefault: true,
+		// parsers/base.py:8 SUPPORTS_TABLE_QUERY = True (BaseParser). Dialects that define their
+		// own parser deriving from parser.Parser clear it (see the field doc).
+		SupportsTableQuery: true,
+		// dialect.py:879 INTERSECT_BINDS_TIGHTER_THAN_UNION_AND_EXCEPT = True (base).
+		IntersectBindsTighterThanUnionAndExcept: true,
+		// dialect.py:838 ARRAY_REMOVE_PROPAGATES_NULLS = False (base).
+		ArrayRemovePropagatesNulls: false,
 		// dialect.py:757 NORMALIZE_NOT_NULL = True (base); postgres overrides to False.
 		NormalizeNotNull: true,
 		// generator.py:374 DUPLICATE_KEY_UPDATE_WITH_SET = True (base); MySQL overrides to

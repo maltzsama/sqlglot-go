@@ -453,7 +453,14 @@ func (g *Generator) resolveOrderedForNullOrdering(e expressions.Expression) expr
 	if this == nil || this.Kind() != expressions.KindColumn || this.Arg("table") != nil {
 		return nil
 	}
-	ancestor := e.FindAncestor(expressions.KindSelect, expressions.KindWindow)
+	// Only a query's own ORDER BY can reference its projection aliases: the Ordered must sit in
+	// an Order whose parent is the Select (generator.py:3405-3409). An ORDER BY inside an
+	// aggregate such as GROUP_CONCAT(... ORDER BY v) keeps the bare name.
+	order := e.Parent()
+	if order == nil || order.Kind() != expressions.KindOrder {
+		return nil
+	}
+	ancestor := order.Parent()
 	if ancestor == nil || ancestor.Kind() != expressions.KindSelect {
 		return nil
 	}

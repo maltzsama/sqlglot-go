@@ -666,6 +666,19 @@ func clickhouseValues(g *Generator, e exp.Expression) string {
 			}
 		}
 	}
+	// clickhouse.py:822-829: a multi-row VALUES used as a relation (aliased, or under FROM/JOIN/TABLE)
+	// must be parenthesized, since an unparenthesized VALUES in FROM is ClickHouse's values() table
+	// function, which takes a single argument list.
+	if valuesAsTable && len(e.Expressions()) > 1 && (alias != nil || (e.Parent() != nil && (e.Parent().Kind() == exp.KindFrom || e.Parent().Kind() == exp.KindJoin || e.Parent().Kind() == exp.KindTable))) {
+		values := "(VALUES" + g.seg("") + g.expressions(exprsOptions{expression: e}) + ")"
+		values = g.queryModifiers(e, values)
+		pivots := g.expressions(exprsOptions{expression: e, key: "pivots", sqls: nil, flat: true, emptySep: true})
+		aliasSQL := g.sqlKey(e, "alias")
+		if aliasSQL != "" {
+			return values + " AS " + aliasSQL + pivots
+		}
+		return values + pivots
+	}
 	return g.valuesSQLAsTable(e, valuesAsTable)
 }
 
@@ -907,15 +920,17 @@ func clickhouseArgMaxMin(name string) func(*Generator, exp.Expression) string {
 	}
 }
 
-// clickhouseArrayRemove ports remove_from_array_using_filter (dialects/dialect.py:2319-2328).
+// clickhouseArrayRemove ports arrayremove_sql (generators/clickhouse.py:452-460): the element is
+// kept when NOT has([target], _u), so NULL elements survive (`<>` would drop them), and a NULL
+// target cannot be guarded because ClickHouse arrays are not nullable.
 func clickhouseArrayRemove(g *Generator, e exp.Expression) string {
-	lambdaID := exp.ToIdentifier("_u")
-	cond := exp.NEQ(exp.Args{"this": lambdaID, "expression": asExpression(e.Arg("expression"))})
-	filter := exp.ArrayFilter(exp.Args{
-		"this":       e.This(),
-		"expression": exp.Lambda(exp.Args{"this": cond, "expressions": []exp.Expression{lambdaID}}),
-	})
-	return g.gen(filter)
+	keep := func(element, target exp.Expression) exp.Expression {
+		return exp.Not(exp.Args{"this": exp.ArrayContains(exp.Args{
+			"this":       exp.Array(exp.Args{"expressions": []exp.Expression{target}}),
+			"expression": element,
+		})})
+	}
+	return removeFromArrayUsingFilter(g, e, keep, false)
 }
 
 // clickhouseCompressConstraint ports CompressColumnConstraint rendering

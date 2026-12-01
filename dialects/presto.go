@@ -100,6 +100,8 @@ func Presto() *Dialect {
 	d.TablesampleSizeIsPercent = true
 	d.SupportsLimitAll = true
 	d.SupportsValuesDefault = false
+	// presto.py:36 ARRAY_REMOVE_PROPAGATES_NULLS = True.
+	d.ArrayRemovePropagatesNulls = true
 	// generators/presto.py:260 INTERVAL_ALLOWS_PLURAL_FORM = False.
 	d.IntervalAllowsPluralForm = false
 	// dialects/presto.py:35 NORMALIZATION_STRATEGY = NormalizationStrategy.CASE_INSENSITIVE;
@@ -137,6 +139,7 @@ func Presto() *Dialect {
 		"ELEMENT_AT":           prestoBuildElementAt,
 		"FROM_HEX":             exp.FromArgListFunc(exp.KindUnhex),
 		"FROM_UNIXTIME":        prestoBuildFromUnixtime,
+		"FORMAT_DATETIME":      prestoBuildFormatDatetime,
 		"FROM_UTF8":            prestoBuildFromUtf8,
 		"JSON_FORMAT":          prestoBuildJSONFormat,
 		"LEVENSHTEIN_DISTANCE": exp.FromArgListFunc(exp.KindLevenshtein),
@@ -147,7 +150,7 @@ func Presto() *Dialect {
 		"SET_AGG":              exp.FromArgListFunc(exp.KindArrayUniqueAgg),
 		"SPLIT_TO_MAP":         exp.FromArgListFunc(exp.KindStrToMap),
 		"STRPOS":               prestoBuildStrpos,
-		"SLICE":                exp.FromArgListFunc(exp.KindArraySlice),
+		"SLICE":                buildArraySliceLength,
 		"TO_UNIXTIME":          exp.FromArgListFunc(exp.KindTimeToUnix),
 		"TO_UTF8":              prestoBuildToUtf8,
 		"MD5":                  exp.FromArgListFunc(exp.KindMD5Digest),
@@ -523,4 +526,16 @@ func prestoConvertTimeFormatWith(value string, mapping map[string]string, trie *
 		}
 	}
 	return converted.String(), true
+}
+
+// buildArraySliceLength ports the SLICE builder shared by Presto/Trino (parsers/presto.py:168)
+// and Spark 2 (parsers/spark2.py:89): SLICE(x, start, length) is an ArraySlice whose end is a
+// length (is_length=True), not an inclusive end index.
+func buildArraySliceLength(args []exp.Expression) exp.Expression {
+	return exp.ArraySlice(exp.Args{
+		"this":      seqGet(args, 0),
+		"start":     seqGet(args, 1),
+		"end":       seqGet(args, 2),
+		"is_length": true,
+	})
 }
