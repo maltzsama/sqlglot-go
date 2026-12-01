@@ -37,12 +37,16 @@ func init() {
 		// generators/databricks.py:58-59 removes the inherited RegexpLike and TryCast
 		// mappings, so the base rendering applies.
 		expressions.KindRegexpLike: func(g *Generator, e expressions.Expression) string { return g.functionFallbackSQL(e) },
-		// generators/databricks.py:41-47: no eliminate_qualify (Databricks supports QUALIFY).
+		// generators/databricks.py:68-73: Select preprocess is eliminate_distinct_on + any_to_exists
+		// only (no unnest_to_explode and no eliminate_qualify: Databricks supports QUALIFY).
 		expressions.KindSelect: func(g *Generator, e expressions.Expression) string {
-			e = unnestToExplode(e, true)
+			e = starRocksEliminateDistinctOn(g, e)
 			e = anyToExists(e)
 			return g.selectSQL(e)
 		},
+		// generators/databricks.py:86 `exp.Unnest: None` and :99-143 unnest_sql, :145-149 lateral_sql.
+		expressions.KindUnnest:      databricksUnnestSQL,
+		expressions.KindLateral:     databricksLateralSQL,
 		expressions.KindTryCast:     (*Generator).tryCastSQL,
 		expressions.KindDateDiff:    dateDeltaSQL("DATEDIFF", false),
 		expressions.KindGroupConcat: sparkGroupConcat,

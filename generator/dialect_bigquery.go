@@ -66,11 +66,9 @@ func init() {
 		expressions.KindCountIf:          clickhouseRename("COUNTIF"),
 		expressions.KindCreate:           bigQueryCreateSQL,
 		expressions.KindCTE:              bigQueryCTESQL,
-		expressions.KindDateAdd:          bigQueryDateAddIntervalSQL("DATE", "ADD"),
 		expressions.KindDateDiff:         bigQueryDateDiffSQL,
 		expressions.KindDateFromParts:    clickhouseRename("DATE"),
 		expressions.KindDateStrToDate:    bigQueryDateStrToDateSQL,
-		expressions.KindDateSub:          bigQueryDateAddIntervalSQL("DATE", "SUB"),
 		expressions.KindDatetimeAdd:      bigQueryDateAddIntervalSQL("DATETIME", "ADD"),
 		expressions.KindDatetimeSub:      bigQueryDateAddIntervalSQL("DATETIME", "SUB"),
 		expressions.KindDateFromUnixDate: clickhouseRename("DATE_FROM_UNIX_DATE"),
@@ -236,6 +234,8 @@ func bigQueryFilterArrayUsingUnnest(g *Generator, e expressions.Expression) stri
 // (generators/bigquery.py:716-727): precision parameterized text types are dropped, and an
 // inline ARRAY literal renders its type before the brackets.
 func bigQueryCastSQL(g *Generator, e expressions.Expression) string {
+	// generators/bigquery.py:498 preprocess order: _widen_decimal runs before the precision strip.
+	bigQueryWidenDecimal(e)
 	// generators/bigquery.py:320 remove_precision_parameterized_types: precision is only
 	// allowed in DDL, so it is stripped from every DataType under the Cast.
 	for _, dataType := range e.FindAll(expressions.KindDataType) {
@@ -265,7 +265,35 @@ func bigQueryCastSQL(g *Generator, e expressions.Expression) string {
 
 // bigQueryTryCastSQL ports trycast_sql (generators/bigquery.py:665-666).
 func bigQueryTryCastSQL(g *Generator, e expressions.Expression) string {
+	// generators/bigquery.py:501: TryCast takes the same _widen_decimal preprocess as Cast.
+	bigQueryWidenDecimal(e)
 	return g.castSQLWithPrefix(e, "SAFE_")
+}
+
+// bigQueryWidenDecimal ports _widen_decimal (generators/bigquery.py:226-236). NUMERIC holds at most
+// 29 integer and 9 fractional digits, so a DECIMAL whose precision - scale exceeds 29, or whose
+// scale exceeds 9, becomes BIGNUMERIC. Only literal precision and scale are considered; a DECIMAL
+// without parameters or with a non-literal bound keeps the NUMERIC mapping.
+func bigQueryWidenDecimal(e expressions.Expression) {
+	for _, node := range e.FindAll(expressions.KindDataType) {
+		if !expressions.DataTypeIsType(node, false, expressions.DTypeDecimal) || len(node.Expressions()) == 0 {
+			continue
+		}
+		params := node.Expressions()
+		precision := asExpression(params[0].Arg("this"))
+		scale := expressions.LiteralNumber(0)
+		if len(params) > 1 {
+			scale = asExpression(params[1].Arg("this"))
+		}
+		if precision == nil || scale == nil || !precision.IsInt() || !scale.IsInt() {
+			continue
+		}
+		precisionDigits := precision.ToPy().(int64)
+		scaleDigits := scale.ToPy().(int64)
+		if precisionDigits-scaleDigits > 29 || scaleDigits > 9 {
+			node.Set("this", expressions.DTypeBigDecimal)
+		}
+	}
 }
 
 func expIsTextType(to expressions.Expression) bool {

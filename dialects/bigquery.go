@@ -34,6 +34,9 @@ var bigQueryInverseTimeMapping = func() map[string]string {
 		out[dst] = src
 	}
 	out["%H:%M:%S.%f"] = "%H:%M:%E6S"
+	// bigquery.py:73-75: milliseconds are only written, so BigQuery's own %E3S is kept as is.
+	out["%S.%f_three"] = "%E3S"
+	out["%H:%M:%S.%f_three"] = "%H:%M:%E3S"
 	return out
 }()
 
@@ -67,6 +70,9 @@ var bigQueryInverseFormatMapping = func() map[string]string {
 // generator in generator/dialect_bigquery.go.
 func BigQuery() *Dialect {
 	d := Base()
+	// parsers/bigquery.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
 	d.Name = "bigquery"
 	// generators/bigquery.py: QUERY_HINTS = False.
 	d.NoQueryHints = true
