@@ -1,0 +1,17 @@
+package sqlglot_test
+
+import "testing"
+
+func TestTrinoTemporalLiteralsAndFetch(t *testing.T) {
+	for _, tc := range []struct{ sql, want string }{
+		{"SELECT TIME '12:00:00'", "SELECT CAST('12:00:00' AS TIME(0))"},
+		{"SELECT TIME '12:00:00.10 +02:00'", "SELECT CAST('12:00:00.10 +02:00' AS TIME(2) WITH TIME ZONE)"},
+		{"SELECT TIMESTAMP '2026-03-01 00:00:00.123456789'", "SELECT CAST('2026-03-01 00:00:00.123456789' AS TIMESTAMP(9))"},
+		{"SELECT TIMESTAMP '2012-10-31 01:00 +2'", "SELECT CAST('2012-10-31 01:00 +2' AS TIMESTAMP(0) WITH TIME ZONE)"},
+		{"SELECT * FROM t ORDER BY x FETCH FIRST ROW ONLY", "SELECT * FROM t ORDER BY x FETCH FIRST ROWS ONLY"},
+		{"SELECT * FROM t ORDER BY x FETCH NEXT 1 ROW WITH TIES", "SELECT * FROM t ORDER BY x FETCH NEXT 1 ROWS WITH TIES"},
+		{"SELECT * FROM t ORDER BY x OFFSET 1 ROW FETCH NEXT 1 ROW ONLY", "SELECT * FROM t ORDER BY x OFFSET 1 FETCH NEXT 1 ROWS ONLY"},
+	} {
+		t.Run(tc.sql, func(t *testing.T) { assertRoundTrip(t, "trino", tc.sql, tc.want) })
+	}
+}

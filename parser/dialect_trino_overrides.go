@@ -1,9 +1,14 @@
 package parser
 
 import (
+	"regexp"
+
 	exp "github.com/maltzsama/sqlglot-go/expressions"
 	"github.com/maltzsama/sqlglot-go/tokens"
 )
+
+// trinoFractionalSecondsRE matches TrinoParser.FRACTIONAL_SECONDS_RE.
+var trinoFractionalSecondsRE = regexp.MustCompile(`:\d+\.(\d+)`)
 
 // trinoParserOverrideSet returns fresh maps for each parser class. AthenaTrinoParser inherits the
 // same callbacks but owns an independent statement map for its USING extension.

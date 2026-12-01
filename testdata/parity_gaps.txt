@@ -321,9 +321,6 @@
 {"dialect":"oracle","category":"parse: TO does not support CTE","sql":"WITH dup_hiredate(eid, emp_last, mgr_id, reportLevel, hire_date, job_id) AS (SELECT employee_id, last_name, manager_id, 0 AS reportLevel, hire_date, job_id FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id, e.last_name, e.manager_id, r.reportLevel + 1 AS reportLevel, e.hire_date, e.job_id FROM dup_hiredate r, employees e WHERE r.eid = e.manager_id) CYCLE hire_date SET is_cycle TO 'Y' DEFAULT 'N' SELECT LPAD(' ', 2 * reportLevel) || emp_last AS emp_name, eid, mgr_id, hire_date, job_id, is_cycle FROM dup_hiredate"}
 {"dialect":"oracle","category":"parse: does not support CTE","sql":"WITH dup_hiredate(eid, emp_last, mgr_id, reportLevel, hire_date, job_id) AS (SELECT employee_id, last_name, manager_id, 0 AS reportLevel, hire_date, job_id FROM employees WHERE manager_id IS NULL UNION ALL SELECT e.employee_id, e.last_name, e.manager_id, r.reportLevel + 1 AS reportLevel, e.hire_date, e.job_id FROM dup_hiredate r, employees e WHERE r.eid = e.manager_id) SEARCH DEPTH FIRST BY hire_date SET order1 CYCLE hire_date SET is_cycle TO 'Y' DEFAULT 'N' SELECT LPAD(' ', 2 * reportLevel) || emp_last AS emp_name, eid, mgr_id, hire_date, job_id, is_cycle FROM dup_hiredate ORDER BY order1"}
 {"dialect":"presto","category":"gen: canonicalization","sql":"SELECT INTERVAL 'x) ; SELECT 1; --' WEEK"}
-{"dialect":"presto","category":"gen: cast/type","sql":"CAST(x AS TIME(5) WITH TIME ZONE)"}
-{"dialect":"presto","category":"gen: cast/type","sql":"CAST(x AS TIMESTAMP(9) WITH TIME ZONE)"}
-{"dialect":"presto","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM x OFFSET 1 ROW"}
 {"dialect":"redshift","category":"gen: canonicalization","sql":"DATE_PART(year, \"somecol\")"}
 {"dialect":"redshift","category":"gen: canonicalization","sql":"SELECT \"date_part\"(year, CURRENT_DATE) FROM (SELECT 'day' AS year) AS t"}
 {"dialect":"redshift","category":"gen: canonicalization","sql":"SELECT DATE_DIFF(COALESCE(t.unit, 'day'), t.start_date, t.end_date) FROM t"}
@@ -567,38 +564,6 @@
 {"dialect":"starrocks","category":"parse: Invalid expression / Unexpected token","sql":"UNINSTALL PLUGIN auditdemo"}
 {"dialect":"starrocks","category":"parse: Required keyword","sql":"SELECT TIME_SLICE(dt, INTERVAL 5 MINUTE)"}
 {"dialect":"starrocks","category":"parse: Required keyword","sql":"SELECT TIME_SLICE(dt, INTERVAL 7 DAY)"}
-{"dialect":"trino","category":"gen: canonicalization","sql":"SELECT * FROM t ORDER BY x FETCH FIRST ROW ONLY"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT DATE_ADD('MILLISECOND', 1, TIMESTAMP '2020-01-01 00:00:00')"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '01:02:03.1234'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '01:02:03.456 -08:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '01:02:03.456'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.1 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.1'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.10 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.10'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.100 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIME '12:00:00.100'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2012-10-31 01:00 +2'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2012-10-31 01:00 -2'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2012-10-31 01:00:00 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.1 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.1'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.10 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.10'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.100 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01 00:00:00.100'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2020-01-01'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2026-03-01 00:00:00.1234 +02:00'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2026-03-01 00:00:00.1234'"}
-{"dialect":"trino","category":"gen: cast/type","sql":"SELECT TIMESTAMP '2026-03-01 00:00:00.123456789'"}
-{"dialect":"trino","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM t ORDER BY x FETCH FIRST 1 ROW ONLY"}
-{"dialect":"trino","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM t ORDER BY x FETCH NEXT 1 ROW WITH TIES"}
-{"dialect":"trino","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM t ORDER BY x OFFSET 1 ROW FETCH NEXT 1 ROW ONLY"}
-{"dialect":"trino","category":"parse: does not support CTE","sql":"WITH t AS (SELECT * FROM TABLE(sequence(start => 1, stop => 2))) TABLE t"}
 {"dialect":"tsql","category":"gen: canonicalization","sql":"DELETE FROM dbo.t (ROWLOCK)"}
 {"dialect":"tsql","category":"gen: canonicalization","sql":"ISNULL(JSON_QUERY(x, '$.a'), JSON_VALUE(x, '$.a'))"}
 {"dialect":"tsql","category":"gen: canonicalization","sql":"JSON_QUERY(REPLACE(REPLACE(x , '''', '\"'), '\"\"', '\"'))"}

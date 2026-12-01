@@ -275,7 +275,30 @@ func prestoCall(name string, keys ...string) func(*Generator, exp.Expression) st
 }
 
 // generators/presto.py:288-301 and generator.py datatype_sql.
+// generators/presto.py:517-522 datatype_sql with SUPPORTS_TEMPORAL_PRECISION=False: Presto
+// renders temporal types without precision, reporting anything but the millisecond spelling
+// as unsupported. Trino and AthenaTrino override the flag to True (generators/trino.py:16),
+// so they keep the precision through trinoDataTypeSQL instead.
 func (g *Generator) prestoDataTypeSQL(e exp.Expression) string {
+	if dtype, ok := e.Arg("this").(exp.DType); ok && exp.TemporalTypes[dtype] && len(e.Expressions()) > 0 {
+		if e.Expressions()[0].Name() != "3" {
+			g.unsupported("Presto only supports millisecond precision for temporal types")
+		}
+		e.Set("expressions", nil)
+	}
+	return g.prestoDataTypeSuffixSQL(e)
+}
+
+// trinoDataTypeSQL ports the SUPPORTS_TEMPORAL_PRECISION=True override: same rendering as
+// Presto, but temporal precision params are preserved.
+func (g *Generator) trinoDataTypeSQL(e exp.Expression) string {
+	return g.prestoDataTypeSuffixSQL(e)
+}
+
+// prestoDataTypeSuffixSQL is Presto's DataType rendering shared by the precision-dropping and
+// precision-keeping variants: TIMESTAMPTZ/TIMETZ take a WITH TIME ZONE suffix and nested
+// types drop the nested flag.
+func (g *Generator) prestoDataTypeSuffixSQL(e exp.Expression) string {
 	if exp.IsType(e, exp.DTypeTimestampTz) || exp.IsType(e, exp.DTypeTimeTz) {
 		return g.dataTypeSQL(e) + " WITH TIME ZONE"
 	}
