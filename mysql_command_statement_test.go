@@ -153,8 +153,9 @@ func TestMySQLCommandLeadersNotDivertedInNestedStatement(t *testing.T) {
 		{"SET x = restart, y = 2", "SET x = restart, y = 2"},
 		{"SET x = flush", "SET x = flush"},
 		{"SET @v = help", "SET @v = help"},
-		// TABLE as a value falls through to upstream's (non-Select) handling, not a diverted Select.
-		{"SET x = TABLE users", "SET x = `TABLE` AS users"},
+		// parser.py:10184 parses the SET RHS through _parse_statement, so `TABLE users` is the
+		// query SELECT * FROM users (upstream v30.33.0+).
+		{"SET x = TABLE users", "SET x = SELECT * FROM users"},
 	}
 	for _, c := range cases {
 		t.Run(c.sql, func(t *testing.T) {
@@ -203,9 +204,8 @@ func TestMySQLCommandStatementDoesNotDuplicateComment(t *testing.T) {
 	}
 }
 
-// `TABLE tbl` is exactly `SELECT * FROM tbl` (verified on MySQL 8.0.46: identical rows). Pinned
-// upstream mis-parses it as an Alias (“ `TABLE` AS users“); the port builds a real Select so a
-// consumer gets the same column lineage as the SELECT form. See DEVIATIONS §1.
+// `TABLE tbl` is exactly `SELECT * FROM tbl` (verified on MySQL 8.0.46: identical rows). Upstream
+// v30.33.0+ parses it through _is_table_query (parser.py:9466) as the same Select node.
 func TestMySQLTableStatementIsSelectStar(t *testing.T) {
 	for _, tc := range []struct{ table, selectStar string }{
 		{"TABLE users", "SELECT * FROM users"},
@@ -240,11 +240,12 @@ func TestMySQLTableStatementIsSelectStar(t *testing.T) {
 	}
 }
 
-// TestTableStatementQualifiedAcrossDialects covers the dialects whose grammar defines the
-// TABLE value constructor (MySQL 8.0.19+, MariaDB through the mysql chain, and Trino's
-// TABLE table_name query); every other dialect keeps upstream's behavior, asserted below.
+// TestTableStatementQualifiedAcrossDialects covers the dialects whose parser sets
+// SUPPORTS_TABLE_QUERY (parsers/base.py, mysql, postgres, presto/trino, duckdb): the qualified
+// `TABLE lake.sales.orders` is a Select there. Dialects whose parser derives from parser.Parser
+// keep upstream's Alias / parse-error behavior, asserted below.
 func TestTableStatementQualifiedAcrossDialects(t *testing.T) {
-	for _, dialect := range []string{"mysql", "mariadb", "trino"} {
+	for _, dialect := range []string{"mysql", "mariadb", "trino", "postgres", "duckdb"} {
 		t.Run(dialect, func(t *testing.T) {
 			expr, err := sqlglot.ParseOne("TABLE lake.sales.orders", dialect)
 			if err != nil {
@@ -262,7 +263,7 @@ func TestTableStatementQualifiedAcrossDialects(t *testing.T) {
 
 	// Elsewhere the leading TABLE keyword keeps pinned upstream's behavior: the unqualified
 	// form is an Alias, the qualified form is a parse error.
-	for _, dialect := range []string{"postgres", "tsql", "oracle", "sqlite", "clickhouse"} {
+	for _, dialect := range []string{"tsql", "oracle", "sqlite", "clickhouse", "hive", "snowflake"} {
 		t.Run(dialect+" keeps upstream", func(t *testing.T) {
 			expr, err := sqlglot.ParseOne("TABLE users", dialect)
 			if err != nil {
@@ -278,24 +279,38 @@ func TestTableStatementQualifiedAcrossDialects(t *testing.T) {
 	}
 }
 
-// Only the bare `TABLE tbl_name` form is modeled. A trailing ORDER BY/LIMIT and bare TABLE fail
-// closed with a parse error; a non-identifier operand (table function, placeholder) is rejected so
-// it does not fake a Select. CREATE/DROP TABLE and a TABLE keyword inside DDL keep their own parsers.
+// The TABLE query takes the query modifiers and a table-parts operand (parser.py:4318-4331), so
+// ORDER BY / LIMIT and a table function are accepted as upstream does. A bare TABLE or a
+// placeholder is not a TABLE query (_is_table_query needs an identifier after it) and must not
+// produce a Select. CREATE/DROP TABLE and a TABLE keyword inside DDL keep their own parsers.
 func TestMySQLTableStatementScope(t *testing.T) {
-	for _, sql := range []string{
-		"TABLE users ORDER BY id", // trailer unmodeled -> unconsumed tokens
-		"TABLE users LIMIT 1",
-		"TABLE",     // bare TABLE: no operand
-		"TABLE f()", // table function: not a table name
-		"TABLE ?",   // placeholder: not a table name
+	for _, tc := range []struct{ sql, want string }{
+		{"TABLE users ORDER BY id", "SELECT * FROM users ORDER BY id"},
+		{"TABLE users LIMIT 1", "SELECT * FROM users LIMIT 1"},
+		{"TABLE f()", "SELECT * FROM F()"},
 	} {
-		t.Run("fails/"+sql, func(t *testing.T) {
+		t.Run("query/"+tc.sql, func(t *testing.T) {
+			e, err := sqlglot.ParseOne(tc.sql, "mysql")
+			if err != nil {
+				t.Fatalf("parse: %v", err)
+			}
+			if e.Kind() != exp.KindSelect {
+				t.Fatalf("kind = %v, want Select:\n%s", exp.ClassName(e.Kind()), e.ToS())
+			}
+			out, gerr := sqlglot.Generate(e, "mysql", generator.Options{})
+			if gerr != nil || out != tc.want {
+				t.Fatalf("generate = %q, %v; want %q", out, gerr, tc.want)
+			}
+		})
+	}
+	for _, sql := range []string{
+		"TABLE",   // bare TABLE: no operand
+		"TABLE ?", // placeholder: not a table name
+	} {
+		t.Run("not-table-query/"+sql, func(t *testing.T) {
 			e, err := sqlglot.ParseOne(sql, "mysql")
-			if err == nil {
-				// Fail-closed means: never a bogus Select for these invalid operands/trailers.
-				if e.Kind() == exp.KindSelect {
-					t.Fatalf("%q: expected fail-closed, got Select:\n%s", sql, e.ToS())
-				}
+			if err == nil && e.Kind() == exp.KindSelect {
+				t.Fatalf("%q: must not become a TABLE query Select:\n%s", sql, e.ToS())
 			}
 		})
 	}

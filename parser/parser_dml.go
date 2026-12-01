@@ -170,6 +170,19 @@ func (p *Parser) parseInsertTable() exp.Expression {
 	return this
 }
 
+// parseUpdateAssignment ports _parse_update_assignment (parser.py:4031-4038): the assignment
+// target is a comparison, and the value after `=` is a full disjunction, so `SET a = x OR y`
+// parses as one assignment. It is shared by UPDATE SET, ON CONFLICT DO UPDATE SET (parser.py:3901)
+// and the MERGE WHEN MATCHED UPDATE SET (parser.py:10144).
+func (p *Parser) parseUpdateAssignment() exp.Expression {
+	this := p.parseComparison()
+	if p.match(tokens.EQ) {
+		comments := p.prevComments
+		this = p.expression(exp.EQ(exp.Args{"this": this, "expression": p.parseDisjunction()}), nil, comments)
+	}
+	return this
+}
+
 func (p *Parser) parseUpdate() exp.Expression {
 	hint := p.parseHint()
 	kwargs := exp.Args{"hint": hint}
@@ -184,7 +197,7 @@ func (p *Parser) parseUpdate() exp.Expression {
 	for p.curr.IsValid() {
 		switch {
 		case p.match(tokens.SET):
-			kwargs["expressions"] = p.parseCsv(p.parseEquality)
+			kwargs["expressions"] = p.parseCsv(p.parseUpdateAssignment)
 		case p.match(tokens.RETURNING, false):
 			kwargs["returning"] = p.parseReturning()
 		case p.match(tokens.FROM, false):
@@ -287,7 +300,7 @@ func (p *Parser) parseOnConflict() exp.Expression {
 	var expressions []exp.Expression
 	if p.prev.TokenType == tokens.UPDATE {
 		p.match(tokens.SET)
-		expressions = p.parseCsv(p.parseEquality)
+		expressions = p.parseCsv(p.parseUpdateAssignment)
 	}
 	return p.expression(exp.OnConflict(exp.Args{
 		"duplicate":       duplicate,
@@ -425,7 +438,7 @@ func (p *Parser) parseWhenMatched() exp.Expression {
 			} else {
 				var setExprs []exp.Expression
 				if p.match(tokens.SET) {
-					setExprs = p.parseCsv(p.parseEquality)
+					setExprs = p.parseCsv(p.parseUpdateAssignment)
 				}
 				then = exp.Update(exp.Args{"expressions": setExprs, "where": p.parseWhere(false)})
 			}

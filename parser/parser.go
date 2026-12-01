@@ -55,13 +55,6 @@ type Parser struct {
 	// FUNCTION body, …). Statement-start dispatches that would otherwise mis-fire on a bare
 	// identifier in those nested positions gate on ==1 (see parseStatement).
 	statementDepth int
-
-	// stmtAfterCTE marks the parseStatement call that parses a CTE's body (parseSelect's
-	// parseWith branch). Upstream routes that call through _parse_statement, where the
-	// _is_table_query check (parser.py:2505, SUPPORTS_TABLE_QUERY) applies at any depth, so
-	// `WITH … TABLE t` must reach the TABLE value-constructor dispatch there even though
-	// nested statement entries are otherwise gated to statementDepth == 1.
-	stmtAfterCTE bool
 }
 
 func New(d *dialects.Dialect) *Parser {
@@ -834,29 +827,11 @@ func (p *Parser) parseStatement() exp.Expression {
 			return stmt
 		}
 	}
-	// `TABLE tbl` (= SELECT * FROM tbl): dispatched by the leading TABLE token so
-	// it becomes a real Select instead of upstream's Alias mis-parse. Returns nil otherwise.
-	// Upstream's _is_table_query (parser.py:2505) also fires for a CTE body's statement
-	// (parser.py:4199), so that one entry is allowed past the statementDepth == 1 gate —
-	// a SET assignment RHS still stays on the identifier path (see stmtAfterCTE).
-	if p.statementDepth == 1 || p.stmtAfterCTE {
-		if stmt := p.parseTableStatement(); stmt != nil {
-			return stmt
-		}
+	// parser.py:2505 `if self._is_table_query(): return self._parse_select()`.
+	if p.isTableQuery() {
+		return p.parseSelect()
 	}
 	return p.parseExpressionStatement()
-}
-
-// parseStatementAfterCTE parses a statement in a WITH construct (the statement after the CTE
-// list, parser.py:4199, or a CTE body, parser.py:4218ff) with stmtAfterCTE set, so the
-// leading-TABLE dispatch applies there the way upstream's depth-agnostic _is_table_query does.
-// The flag is restored with defer because a parse error unwinds through panic/recover
-// (raiseError, tryParse) and would otherwise leak it into a later statement or parse.
-func (p *Parser) parseStatementAfterCTE() exp.Expression {
-	prev := p.stmtAfterCTE
-	p.stmtAfterCTE = true
-	defer func() { p.stmtAfterCTE = prev }()
-	return p.parseStatement()
 }
 
 // parseExpressionStatement is the ordinary (non-statement-parser, non-Command) tail of
@@ -902,10 +877,29 @@ func (p *Parser) validateFileWriteIntoPlacement(stmt exp.Expression) {
 }
 
 func (p *Parser) parseSetOperations(this exp.Expression) exp.Expression {
+	// parser.py:6287-6312: with INTERSECT binding tighter, the INTERSECTs that follow a UNION or
+	// EXCEPT group with its right operand first (`a UNION b INTERSECT c` -> `a UNION (b INTERSECT c)`);
+	// otherwise an INTERSECT whose left side is a UNION/EXCEPT is wrapped as a subquery.
+	intersectBindsTighter := p.dialect.IntersectBindsTighterThanUnionAndExcept
 	for this != nil {
-		setop := p.parseSetOperation(this, false)
+		setop := p.parseSetOperation(this, false, false)
 		if setop == nil {
 			break
+		}
+		if left := setop.Arg("this").(exp.Expression); setop.Kind() == exp.KindIntersect && (left.Kind() == exp.KindUnion || left.Kind() == exp.KindExcept) && !intersectBindsTighter {
+			setop.Set("this", setop.Arg("this").(*exp.Node).Subquery("", false))
+		} else if setop.Kind() != exp.KindIntersect && intersectBindsTighter {
+			operand := setop.Expr()
+			for {
+				intersect := p.parseSetOperation(operand, false, true)
+				if intersect == nil {
+					break
+				}
+				operand = intersect
+			}
+			if operand != setop.Expr() {
+				setop.Set("expression", operand.(*exp.Node).Subquery("", false))
+			}
 		}
 		this = setop
 	}
@@ -929,7 +923,7 @@ func (p *Parser) parseSetOperations(this exp.Expression) exp.Expression {
 	return this
 }
 
-func (p *Parser) parseSetOperation(this exp.Expression, consumePipe bool) exp.Expression {
+func (p *Parser) parseSetOperation(this exp.Expression, consumePipe bool, intersectOnly bool) exp.Expression {
 	start := p.index
 	_, sideToken, kindToken := p.parseJoinParts()
 	var side, kind any
@@ -939,7 +933,7 @@ func (p *Parser) parseSetOperation(this exp.Expression, consumePipe bool) exp.Ex
 	if kindToken != nil {
 		kind = kindToken.Text
 	}
-	if !p.matchSet(setOperationTokens) {
+	if !p.matchSet(setOperationTokens) || (intersectOnly && p.prev.TokenType != tokens.INTERSECT) {
 		p.retreat(start)
 		return nil
 	}
@@ -1034,9 +1028,8 @@ func (p *Parser) parseSelect(opts ...bool) exp.Expression {
 
 	cte := p.parseWith(false)
 	if cte != nil {
-		// parser.py:4199 routes the CTE body through _parse_statement, where the leading-TABLE
-		// dispatch (parser.py:2505) is not depth-gated — see Parser.stmtAfterCTE.
-		this := p.parseStatementAfterCTE()
+		// parser.py:4199 routes the CTE body through _parse_statement (_is_table_query applies).
+		this := p.parseStatement()
 		if this == nil {
 			p.raiseError("Failed to parse any statement following CTE")
 			return cte
@@ -1157,6 +1150,21 @@ func (p *Parser) parseSelect(opts ...bool) exp.Expression {
 			this = p.parseTable(false, false, nil, false, false, false, false)
 		}
 		return p.expression(exp.Summarize(exp.Args{"this": this, "table": table}), nil, nil)
+	} else if !table && p.isTableQuery() {
+		// parser.py:4318-4331: `TABLE [ONLY] tbl` as a query is SELECT * FROM tbl.
+		p.advance()
+		comments := p.prevComments
+		only := p.match(tokens.ONLY)
+		relation := p.parseWrapped(func() exp.Expression { return p.parseTableParts(false, false, false, false) }, true)
+		if only && relation != nil {
+			relation.Set("only", true)
+		}
+		p.match(tokens.STAR)
+		this = p.expression(exp.Select(exp.Args{
+			"expressions": []exp.Expression{exp.Star(nil)},
+			"from_":       p.expression(exp.From(exp.Args{"this": relation}), nil, nil),
+		}), nil, comments)
+		this = p.parseQueryModifiers(this)
 	} else if (table || nested) && p.match(tokens.L_PAREN) {
 		comments := p.prevComments
 		this = p.parseWrappedSelect(table)
@@ -3599,9 +3607,8 @@ func (p *Parser) parseCTEBase() exp.Expression {
 		materialized = true
 	}
 	cte := p.expression(exp.CTE(exp.Args{
-		// parsers parse the CTE body through _parse_statement (parser.py:4218ff), so the
-		// leading-TABLE dispatch applies here too — see Parser.stmtAfterCTE.
-		"this":            p.parseWrapped(p.parseStatementAfterCTE, false),
+		// parser.py:4218ff parses the CTE body through _parse_statement.
+		"this":            p.parseWrapped(p.parseStatement, false),
 		"alias":           alias,
 		"materialized":    materialized,
 		"key_expressions": keyExpressions,
@@ -3748,7 +3755,9 @@ func (p *Parser) parseWrappedSelect(table bool) exp.Expression {
 		// DuckDB accepts a DESCRIBE statement as a parenthesized table source. Parse it as a
 		// statement rather than treating DESCRIBE as a table name and `t` as its alias.
 		this = p.parseStatement()
-	} else if table {
+	} else if table && p.curr.TokenType != tokens.FROM && !p.isTableQuery() {
+		// parser.py:3827-3831: a table operand parses as a table unless FROM (DuckDB FROM-first)
+		// or a TABLE query follows; those take the nested _parse_select path below.
 		this = p.parseTable(false, false, nil, false, false, false, true)
 	} else {
 		this = p.parseSelect(true, false, true, false)
@@ -4053,7 +4062,17 @@ func (p *Parser) parseHavingMax(this exp.Expression) exp.Expression {
 	}), nil, nil)
 }
 
+// isTableQuery ports _is_table_query (parser.py:9466): SUPPORTS_TABLE_QUERY and a TABLE token
+// followed by an identifier-like token or ONLY.
+func (p *Parser) isTableQuery() bool {
+	return p.dialect.SupportsTableQuery && p.curr.TokenType == tokens.TABLE &&
+		(idVarTokens[p.next.TokenType] || p.next.TokenType == tokens.ONLY)
+}
+
 func (p *Parser) parseSelectOrExpression(alias bool) exp.Expression {
+	if p.isTableQuery() {
+		return p.parseSelect()
+	}
 	var expression exp.Expression
 	if alias {
 		expression = p.parseAlias(p.parseAssignment(), true)

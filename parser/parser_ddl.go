@@ -724,7 +724,7 @@ func (p *Parser) parseSchema(this exp.Expression) exp.Expression {
 	if !p.match(tokens.L_PAREN) {
 		return this
 	}
-	if p.matchSet(selectStartTokens) {
+	if p.matchSet(selectStartTokens) || p.isTableQuery() {
 		p.retreat(index)
 		return this
 	}
