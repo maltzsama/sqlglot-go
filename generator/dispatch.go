@@ -33,6 +33,7 @@ func init() {
 	dispatch[expressions.KindVar] = (*Generator).varSQL
 	dispatch[expressions.KindParen] = (*Generator).parenSQL
 	dispatch[expressions.KindNeg] = (*Generator).negSQL
+	dispatch[expressions.KindPos] = (*Generator).posSQL
 	dispatch[expressions.KindNot] = (*Generator).notSQL
 	dispatch[expressions.KindAdd] = (*Generator).addSQL
 	dispatch[expressions.KindSub] = (*Generator).subSQL

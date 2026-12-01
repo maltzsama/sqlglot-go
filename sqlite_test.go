@@ -1,9 +1,11 @@
 package sqlglot_test
 
 import (
+	"os/exec"
 	"testing"
 
 	sqlglot "github.com/maltzsama/sqlglot-go"
+	sqlerrors "github.com/maltzsama/sqlglot-go/errors"
 	"github.com/maltzsama/sqlglot-go/expressions"
 	"github.com/maltzsama/sqlglot-go/generator"
 )
@@ -57,6 +59,199 @@ func TestSQLitePragmaQuotedNames(t *testing.T) {
 		t.Run(tc.source, func(t *testing.T) {
 			assertRoundTrip(t, "sqlite", tc.source, tc.want)
 		})
+	}
+}
+
+// TestSQLiteUpdateOr ports test_update_or from tests/dialects/test_sqlite.py.
+func TestSQLiteUpdateOr(t *testing.T) {
+	for _, action := range []string{"ABORT", "FAIL", "IGNORE", "REPLACE", "ROLLBACK"} {
+		t.Run(action, func(t *testing.T) {
+			sql := "UPDATE OR " + action + " t SET b = 'x' WHERE id = 1"
+			assertRoundTrip(t, "sqlite", sql, sql)
+			update, err := sqlglot.ParseOne(sql, "sqlite")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if update.Kind() != expressions.KindUpdate || update.Arg("alternative") != action {
+				t.Fatalf("unexpected update AST: %s", update.ToS())
+			}
+		})
+	}
+	assertRoundTrip(t, "sqlite", "update or ignore t set b = 'x'", "UPDATE OR IGNORE t SET b = 'x'")
+	assertRoundTrip(t, "", "UPDATE OR IGNORE t SET b = 'x'", "UPDATE OR IGNORE t SET b = 'x'")
+	if _, err := sqlglot.ParseOne("UPDATE OR t SET b = 'x'", "sqlite"); err == nil {
+		t.Fatal("expected an error for a missing conflict algorithm")
+	}
+	update, err := sqlglot.ParseOne("UPDATE OR IGNORE t SET b = 'x'", "sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dialect := range []string{"postgres", "teradata"} {
+		t.Run(dialect, func(t *testing.T) {
+			level := sqlerrors.RAISE
+			if _, err := sqlglot.Generate(update, dialect, generator.Options{UnsupportedLevel: &level}); err == nil {
+				t.Fatal("expected unsupported UPDATE OR error")
+			}
+		})
+	}
+}
+
+// TestSQLiteUnaryPlus ports test_unary_plus from tests/dialects/test_sqlite.py.
+func TestSQLiteUnaryPlus(t *testing.T) {
+	for _, sql := range []string{
+		"SELECT +x FROM t",
+		"SELECT +t.x FROM t",
+		"SELECT +(x + 1) FROM t",
+		"SELECT ++x, +-x, -+x FROM t",
+		"SELECT +x COLLATE NOCASE FROM t",
+		"SELECT 5 IS +TRUE, 5 IS NOT +TRUE, 0 IS +FALSE",
+	} {
+		t.Run(sql, func(t *testing.T) { assertRoundTrip(t, "sqlite", sql, sql) })
+	}
+}
+
+// TestSQLiteIsPredicate ports the null-safe comparison and precedence tests.
+func TestSQLiteIsPredicate(t *testing.T) {
+	for _, tc := range []struct {
+		sql  string
+		want string
+	}{
+		{"SELECT 2 IS ((FALSE))", "SELECT 2 IS FALSE"},
+		{"SELECT 2 IS NOT ((NULL))", "SELECT NOT 2 IS NULL"},
+		{"SELECT NULL IS NULL < FALSE", "SELECT NULL IS (NULL < FALSE)"},
+		{"SELECT FALSE IS DISTINCT FROM NULL = NULL", "SELECT (FALSE IS NOT NULL) = NULL"},
+		{"SELECT FALSE IS DISTINCT FROM TRUE IS DISTINCT FROM FALSE", "SELECT (FALSE IS NOT TRUE) IS NOT FALSE"},
+		{"SELECT a IS b, a IS NOT b FROM t", "SELECT a IS b, a IS NOT b FROM t"},
+	} {
+		t.Run(tc.sql, func(t *testing.T) { assertRoundTrip(t, "sqlite", tc.sql, tc.want) })
+	}
+	expr, err := sqlglot.ParseOne("SELECT a IS b, a IS NOT b FROM t", "sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if expr.Expressions()[0].Kind() != expressions.KindNullSafeEQ || expr.Expressions()[1].Kind() != expressions.KindNullSafeNEQ {
+		t.Fatalf("expected null-safe comparison nodes: %s", expr.ToS())
+	}
+	for _, dialect := range []string{"postgres", "duckdb"} {
+		t.Run(dialect, func(t *testing.T) {
+			got, err := sqlglot.Generate(expr, dialect, generator.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "SELECT a IS NOT DISTINCT FROM b, a IS DISTINCT FROM b FROM t"
+			if got != want {
+				t.Errorf("got %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestSQLiteReviewRegressions(t *testing.T) {
+	for _, tc := range []struct {
+		name, sql, read, write, want string
+	}{
+		{"positive boolean", "SELECT +TRUE", "sqlite", "postgres", "SELECT TRUE"},
+		{"null safe before in", "SELECT a IS b IN (FALSE) FROM t", "sqlite", "postgres", "SELECT (a IS NOT DISTINCT FROM b) IN (FALSE) FROM t"},
+		{"regexp nested right", "SELECT 1 = REGEXP_LIKE(a, b)", "", "sqlite", "SELECT 1 = (a REGEXP b)"},
+		{"regexp top level", "SELECT REGEXP_LIKE(a, b)", "", "sqlite", "SELECT a REGEXP b"},
+		{"dynamic date", "SELECT DATE_SUB(d, n, DAY)", "", "sqlite", "SELECT DATE(d, (-n) || ' DAY')"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, err := sqlglot.ParseOne(tc.sql, tc.read)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := sqlglot.Generate(e, tc.write, generator.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+	e, err := sqlglot.ParseOne("SELECT +1", "sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := e.Expressions()[0]
+	if !value.IsNumber() {
+		t.Fatal("positive literal is not numeric")
+	}
+	if got := value.ToPy(); got != int64(1) {
+		t.Errorf("ToPy() = %v, want 1", got)
+	}
+	flagged, err := sqlglot.ParseOne("SELECT REGEXP_LIKE(a, b, 'i')", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	level := sqlerrors.RAISE
+	if _, err := sqlglot.Generate(flagged, "sqlite", generator.Options{UnsupportedLevel: &level}); err == nil {
+		t.Fatal("expected unsupported error for REGEXP flag")
+	}
+}
+
+func TestSQLiteReviewGeneratedSQLExecutes(t *testing.T) {
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("python3 with sqlite3 is required")
+	}
+	for _, tc := range []struct {
+		name, sql string
+	}{
+		{"regexp precedence", "SELECT 1 = REGEXP_LIKE('a', 'a')"},
+		{"dynamic date modifier", "SELECT DATE_SUB(d, n, DAY) FROM t"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, err := sqlglot.ParseOne(tc.sql, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			sql, err := sqlglot.Generate(e, "sqlite", generator.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			script := `import sqlite3, sys
+c = sqlite3.connect(":memory:")
+c.create_function("regexp", 2, lambda pattern, value: int(pattern == value))
+c.execute("CREATE TABLE t(d TEXT, n INTEGER)")
+c.execute("INSERT INTO t VALUES ('2024-01-10', 2)")
+got = c.execute(sys.argv[1]).fetchone()[0]
+expected = 1 if sys.argv[2] == "regexp precedence" else "2024-01-08"
+assert got == expected, (got, expected, sys.argv[1])
+`
+			if output, err := exec.Command(python, "-c", script, sql, tc.name).CombinedOutput(); err != nil {
+				t.Fatalf("SQLite execution failed: %v\n%s", err, output)
+			}
+		})
+	}
+}
+
+func TestSQLiteRemainingIdentity(t *testing.T) {
+	for _, tc := range []struct{ sql, want string }{
+		{"SELECT 1_000, .5_5", "SELECT 1000, 0.55"},
+		{"REINDEX schma.idx", "REINDEX schma.idx"},
+		{"END TRANSACTION", "COMMIT"},
+		{"BEGIN; END", "BEGIN TRANSACTION; COMMIT"},
+		{"INSERT INTO foo AS f (x, y) VALUES (1, 2)", "INSERT INTO foo AS f (x, y) VALUES (1, 2)"},
+		{"SELECT IF(a, b, c, d, e)", "SELECT CASE WHEN a THEN b WHEN c THEN d ELSE e END"},
+		{`SELECT "IIF"(0, 1, 1, 2)`, "SELECT CASE WHEN 0 THEN 1 WHEN 1 THEN 2 END"},
+		{"SELECT GROUP_CONCAT(DISTINCT x ORDER BY y DESC)", "SELECT GROUP_CONCAT(DISTINCT x ORDER BY y DESC)"},
+		{"SELECT NULL IS NOT NULL IN (0, 1)", "SELECT (NOT NULL IS NULL) IN (0, 1)"},
+		{"SELECT NULL IS NULL BETWEEN 0 AND 0", "SELECT (NULL IS NULL) BETWEEN 0 AND 0"},
+		{"SELECT x FROM t LIMIT -1", "SELECT x FROM t"},
+		{"SELECT x FROM t LIMIT 5, -2", "SELECT x FROM t LIMIT -1 OFFSET 5"},
+		{"SELECT x FROM t LIMIT 0", "SELECT x FROM t LIMIT 0"},
+		{"SELECT x FROM t LIMIT -0", "SELECT x FROM t LIMIT -0"},
+		{"SELECT x FROM t LIMIT -1.5", "SELECT x FROM t LIMIT -1.5"},
+		{"SELECT STRFTIME('%f')", "SELECT STRFTIME('%f', 'now')"},
+		{"SELECT DATE('nOw')", "SELECT DATE('now')"},
+		{"SELECT DATE_SUB(d, '1'') ; SELECT 1; --')", "SELECT DATE(d, '-1'') ; SELECT 1; --')"},
+		{"CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT) STRICT", "CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT) STRICT"},
+		{"BEGIN; CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; END", "BEGIN TRANSACTION; CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; COMMIT"},
+		{"BEGIN; EXPLAIN QUERY PLAN CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; END", "BEGIN TRANSACTION; EXPLAIN QUERY PLAN CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; COMMIT"},
+	} {
+		t.Run(tc.sql, func(t *testing.T) { assertRoundTrip(t, "sqlite", tc.sql, tc.want) })
 	}
 }
 
@@ -179,7 +374,7 @@ func TestSQLiteModernStatements(t *testing.T) {
 	assertRoundTrip(t, "sqlite", "SELECT SQLITE_VERSION()", "SELECT SQLITE_VERSION()")
 	assertRoundTrip(t, "sqlite", "SELECT RANK() OVER (RANGE CURRENT ROW) FROM tbl",
 		"SELECT RANK() OVER (RANGE CURRENT ROW) FROM tbl")
-	assertRoundTrip(t, "sqlite", "SELECT STRFTIME('%s')", "SELECT STRFTIME('%s', CURRENT_TIMESTAMP)")
+	assertRoundTrip(t, "sqlite", "SELECT STRFTIME('%s')", "SELECT STRFTIME('%s', 'now')")
 	// CREATE TRIGGER bodies are not parsed structurally; they stay verbatim Commands.
 	trigger := "CREATE TRIGGER log_insert AFTER INSERT ON users BEGIN INSERT INTO audit_log (user_id, action, created_at) VALUES (NEW.id, 'INSERT', datetime('now')) END"
 	assertRoundTrip(t, "sqlite", trigger, trigger)

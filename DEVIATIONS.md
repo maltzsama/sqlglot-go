@@ -597,6 +597,14 @@ loses its filter when transpiled. A MERGE clause's WHERE filters which rows that
 to, so dropping it changes the statement's meaning. The port keeps the condition. The matching
 corpus expectation stays in `testdata/transpile_corrections.jsonl`.
 
+### 1.37 SQLite REGEXP operator precedence and flags
+
+Upstream emits `REGEXP_LIKE` as SQLite's infix `REGEXP` without grouping or checking flags.
+SQLite's comparison precedence can change the meaning of a nested expression, and the `REGEXP`
+operator has no flag argument. The port parenthesizes nested binary operands and reports unsupported
+flags instead of silently discarding them. `generator/dialect_sqlite.go`;
+`TestSQLiteReviewRegressions`.
+
 ## 2. Cross-dialect-only deviations (never affect same-dialect round-trip)
 
 Cross-dialect transpilation between the registered dialects is exercised and gap-tracked by
@@ -613,6 +621,11 @@ unnest_to_explode, any_to_exists) stays unported, and no identity-corpus case ob
 (`DATE_FORMAT`, `DATE_PARSE`, `TO_CHAR`, `DATE_TRUNC`, `REGEXP_*`, `LOCALTIME[STAMP]`, `CONCAT_WS`)
 — lineage still sees column args; same-dialect `.sql()` echoes them.
 
+SQLite unary `+` is omitted when generating other dialects because those dialects may reject it
+for nonnumeric values. Null-safe comparisons used as the left operand of range predicates are grouped
+for non-SQLite targets so their different operator precedence cannot change the result. Upstream
+preserves the plus and omits the grouping. Tests: `TestSQLiteReviewRegressions`.
+
 ---
 
 ## 3. Output-preserving, Go-necessitated divergences
@@ -622,6 +635,8 @@ None change `.sql()`:
 - `parseTable` fast-path skip (parse-order optimization).
 - `IsWrapper` uses the `truthy` helper (no nil args stored).
 - `matchTextSeq` retreat has no debug logger.
+- SQLite unary `Pos` around a numeric literal remains numeric for `IsNumber` and `ToPy`, unlike
+  upstream's `Pos`; the SQL AST remains intact. Test: `TestSQLiteReviewRegressions`.
 - `bracket_to_element_at_sql` / the Spark `TRY_ELEMENT_AT` path shift only a literal integer index;
   upstream's `apply_index_offset` additionally annotates types and simplifies. The parsed safe
   brackets carry offset=1, which cancels the shift, so `.sql()` is unchanged.

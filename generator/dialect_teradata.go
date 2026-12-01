@@ -309,6 +309,9 @@ func teradataRangeNSQL(g *Generator, e exp.Expression) string {
 
 // teradataUpdateSQL ports update_sql (generators/teradata.py:146-154): FROM before SET.
 func teradataUpdateSQL(g *Generator, e exp.Expression) string {
+	if alternative := g.sqlKey(e, "alternative"); alternative != "" {
+		g.unsupported("UPDATE OR " + alternative + " is not supported")
+	}
 	// from_ and where render with a leading separator (generator.py:2761 from_sql uses
 	// seg("FROM")), so they concatenate directly, as in upstream's f-string.
 	this := g.sqlKey(e, "this")

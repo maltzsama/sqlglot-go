@@ -2,6 +2,7 @@ package dialects
 
 import (
 	"maps"
+	"strings"
 
 	exp "github.com/maltzsama/sqlglot-go/expressions"
 	"github.com/maltzsama/sqlglot-go/tokens"
@@ -35,6 +36,8 @@ func SQLite() *Dialect {
 	d.TypedDivision = true
 	d.SafeDivision = true
 	d.SafeToEliminateDoubleNegation = false
+	d.NumbersCanBeUnderscoreSeparated = true
+	d.ConcatCoalesce = true
 
 	// parsers/sqlite.py:38-46 parser flags.
 	d.StringAliases = true
@@ -52,6 +55,7 @@ func SQLite() *Dialect {
 	d.SupportsWindowExclude = true
 
 	cfg := d.TokenizerConfig
+	cfg.NumbersCanBeUnderscoreSeparated = true
 	// dialects/sqlite.py:21 IDENTIFIERS = ['"', ("[", "]"), "`"].
 	cfg.Identifiers = map[rune]string{'"': `"`, '[': "]", '`': "`"}
 	cfg.FormatStrings = maps.Clone(cfg.FormatStrings)
@@ -73,6 +77,7 @@ func SQLite() *Dialect {
 	cfg.Keywords["DETACH"] = tokens.DETACH
 	cfg.Keywords["INDEXED BY"] = tokens.INDEXED_BY
 	cfg.Keywords["MATCH"] = tokens.MATCH
+	cfg.Keywords["REINDEX"] = tokens.COMMAND
 
 	// dialects/sqlite.py:36 COMMANDS = {*COMMANDS, TokenType.REPLACE}: a REPLACE statement
 	// parses as a Command (the base Command parser preserves its text).
@@ -100,6 +105,19 @@ func SQLite() *Dialect {
 // function forms verbatim.
 func sqliteFunctions() map[string]func([]exp.Expression) exp.Expression {
 	return map[string]func([]exp.Expression) exp.Expression{
+		"DATE": func(args []exp.Expression) exp.Expression {
+			if len(args) > 1 {
+				return exp.Anonymous(exp.Args{"this": "DATE", "expressions": args})
+			}
+			var value exp.Expression
+			if len(args) == 1 {
+				value = args[0]
+			}
+			if len(args) == 0 {
+				return exp.Date(nil)
+			}
+			return exp.Date(exp.Args{"this": sqliteTimeValue(value, false)})
+		},
 		"DATETIME": func(args []exp.Expression) exp.Expression {
 			return exp.Anonymous(exp.Args{"this": "DATETIME", "expressions": args})
 		},
@@ -134,12 +152,13 @@ func sqliteFunctions() map[string]func([]exp.Expression) exp.Expression {
 		// parsers/sqlite.py:10-15 _build_strftime: with one argument the timestamp defaults
 		// to CURRENT_TIMESTAMP; two arguments build TimeToStr; more stay an Anonymous call.
 		"STRFTIME": func(args []exp.Expression) exp.Expression {
-			if len(args) == 1 {
-				args = append(args, exp.CurrentTimestamp(nil))
-			}
-			if len(args) == 2 {
+			if len(args) == 1 || len(args) == 2 {
+				var value exp.Expression
+				if len(args) == 2 {
+					value = args[1]
+				}
 				return exp.TimeToStr(exp.Args{
-					"this":   exp.TsOrDsToTimestamp(exp.Args{"this": args[1]}),
+					"this":   sqliteTimeValue(value, true),
 					"format": args[0],
 				})
 			}
@@ -152,4 +171,14 @@ func sqliteFunctions() map[string]func([]exp.Expression) exp.Expression {
 			return exp.Anonymous(exp.Args{"this": "TIME", "expressions": args})
 		},
 	}
+}
+
+func sqliteTimeValue(value exp.Expression, asTimestamp bool) exp.Expression {
+	if value == nil || (value.IsString() && strings.EqualFold(value.Name(), "now")) {
+		return exp.AtTimeZone(exp.Args{"this": exp.CurrentTimestamp(nil), "zone": exp.LiteralString("UTC")})
+	}
+	if asTimestamp {
+		return exp.TsOrDsToTimestamp(exp.Args{"this": value})
+	}
+	return value
 }

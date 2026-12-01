@@ -1223,6 +1223,7 @@ const (
 	// KindIcebergProperty ports exp.IcebergProperty (properties.py:200-201, arg_types {}),
 	// the base PROPERTY_PARSERS entry ICEBERG (parser.py:1347) rendered as "ICEBERG"
 	// POST_CREATE. Appended so existing Kind values stay stable.
+	KindPos
 	KindIcebergProperty
 )
 
@@ -1296,6 +1297,7 @@ var argTypes = map[Kind][]argSpec{
 	KindVar:        defaultArgTypes,
 	KindParen:      defaultArgTypes,
 	KindNeg:        defaultArgTypes,
+	KindPos:        defaultArgTypes,
 	KindNot:        defaultArgTypes,
 	KindAdd:        {{"this", true}, {"expression", true}},
 	KindSub:        {{"this", true}, {"expression", true}},
@@ -1416,7 +1418,7 @@ var argTypes = map[Kind][]argSpec{
 	// Insert has no "replace" arg. The mysql-replace extension appends it so
 	// existing Insert arg ordering stays stable.
 	KindInsert:     {{"hint", false}, {"with_", false}, {"is_function", false}, {"this", false}, {"expression", false}, {"conflict", false}, {"returning", false}, {"overwrite", false}, {"exists", false}, {"alternative", false}, {"where", false}, {"using", false}, {"ignore", false}, {"by_name", false}, {"stored", false}, {"partition", false}, {"settings", false}, {"source", false}, {"default", false}, {"replace", false}, {"properties", false}},
-	KindUpdate:     {{"with_", false}, {"this", false}, {"expressions", false}, {"from_", false}, {"where", false}, {"returning", false}, {"order", false}, {"limit", false}, {"options", false}, {"hint", false}},
+	KindUpdate:     {{"with_", false}, {"this", false}, {"expressions", false}, {"from_", false}, {"where", false}, {"returning", false}, {"order", false}, {"limit", false}, {"options", false}, {"hint", false}, {"alternative", false}},
 	KindDelete:     {{"with_", false}, {"this", false}, {"using", false}, {"where", false}, {"returning", false}, {"order", false}, {"limit", false}, {"tables", false}, {"cluster", false}, {"hint", false}},
 	KindMerge:      {{"this", true}, {"using", true}, {"on", false}, {"using_cond", false}, {"whens", true}, {"with_", false}, {"returning", false}},
 	KindWhen:       {{"matched", true}, {"source", false}, {"condition", false}, {"then", true}},
@@ -2301,6 +2303,7 @@ var traitsOf = map[Kind]Trait{
 	KindDPipe:                 TraitCondition | TraitBinary,
 	KindParen:                 TraitCondition | TraitUnary,
 	KindNeg:                   TraitCondition | TraitUnary,
+	KindPos:                   TraitCondition | TraitUnary,
 	KindNot:                   TraitCondition | TraitUnary,
 	KindSelect:                TraitQuery,
 	KindUnion:                 TraitQuery | TraitSetOperation,
@@ -2888,6 +2891,7 @@ var className = map[Kind]string{
 	KindVar:                                 "Var",
 	KindParen:                               "Paren",
 	KindNeg:                                 "Neg",
+	KindPos:                                 "Pos",
 	KindNot:                                 "Not",
 	KindAdd:                                 "Add",
 	KindSub:                                 "Sub",

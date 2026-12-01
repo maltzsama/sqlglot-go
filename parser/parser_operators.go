@@ -161,6 +161,9 @@ func (p *Parser) parseUnary() exp.Expression {
 		return p.expression(exp.Neg(exp.Args{"this": p.parseUnary()}), nil, p.prevComments)
 	}
 	if p.match(tokens.PLUS) {
+		if p.dialect.Name == "sqlite" {
+			return p.expression(exp.Pos(exp.Args{"this": p.parseUnary()}), nil, p.prevComments)
+		}
 		return p.parseUnary()
 	}
 	if p.match(tokens.NOT) {

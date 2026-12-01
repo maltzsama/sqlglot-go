@@ -287,9 +287,10 @@ func (p *Parser) parseRangeIs(this exp.Expression, parseIs bool) exp.Expression 
 		}
 		if negate {
 			this = p.negateRange(this)
-			if p.curr.IsValid() && (p.curr.TokenType == tokens.NOT || p.isRangeChainToken(p.curr.TokenType)) {
-				this = p.expression(exp.Paren(exp.Args{"this": this}), nil, nil)
-			}
+		}
+		if (negate || (this.Kind() == exp.KindNot && this.This() != nil && this.This().Kind() == exp.KindIs)) &&
+			p.curr.IsValid() && (p.curr.TokenType == tokens.NOT || p.isRangeChainToken(p.curr.TokenType)) {
+			this = p.expression(exp.Paren(exp.Args{"this": this}), nil, nil)
 		}
 	}
 	return this
@@ -385,6 +386,12 @@ func (p *Parser) parseIs(this exp.Expression) exp.Expression {
 		unique := p.match(tokens.UNIQUE)
 		p.matchTextSeq("KEYS")
 		expression = p.expression(exp.JSON(exp.Args{"this": kind, "with_": with_, "unique": unique}), nil, nil)
+	} else if p.dialect.Name == "sqlite" {
+		expression = p.parseSQLiteIsRhs()
+		if expression == nil {
+			p.retreat(index)
+			return nil
+		}
 	} else {
 		expression = p.parseNull()
 		if expression == nil {
@@ -410,7 +417,25 @@ func (p *Parser) parseIs(this exp.Expression) exp.Expression {
 			this = p.expression(exp.Not(exp.Args{"this": this}), nil, nil)
 		}
 	}
-	return p.parseColumnOps(this)
+	this = p.parseColumnOps(this)
+	if p.dialect.Name == "sqlite" {
+		isNode := this
+		wrappedInNot := isNode != nil && isNode.Kind() == exp.KindNot
+		if wrappedInNot {
+			isNode = isNode.This()
+		}
+		if isNode != nil && isNode.Kind() == exp.KindIs && isNode.Expr() != nil {
+			rhs := isNode.Expr().Unnest()
+			if rhs.Kind() == exp.KindNull || rhs.Kind() == exp.KindBoolean {
+				isNode.Set("expression", rhs)
+			} else if wrappedInNot {
+				this = p.expression(exp.NullSafeNEQ(exp.Args{"this": isNode.This(), "expression": isNode.Expr()}), nil, nil)
+			} else {
+				this = p.expression(exp.NullSafeEQ(exp.Args{"this": isNode.This(), "expression": isNode.Expr()}), nil, nil)
+			}
+		}
+	}
+	return this
 }
 
 func (p *Parser) parseIn(this exp.Expression, alias bool) exp.Expression {
@@ -439,6 +464,9 @@ func (p *Parser) parseIn(this exp.Expression, alias bool) exp.Expression {
 }
 
 func (p *Parser) parseBetween(this exp.Expression) exp.Expression {
+	if p.dialect.Name == "sqlite" && this != nil && (this.Kind() == exp.KindIs || this.Kind() == exp.KindNullSafeEQ || this.Kind() == exp.KindNullSafeNEQ) {
+		this = p.expression(exp.Paren(exp.Args{"this": this}), nil, nil)
+	}
 	var symmetric any
 	if p.matchTextSeq("SYMMETRIC") {
 		symmetric = true
@@ -477,6 +505,9 @@ func isExactEqualityOrComparison(kind exp.Kind) bool {
 // parseIsRhsDistinct ports _parse_is_rhs(distinct=True) (parser.py:6540-6546): the operand of
 // IS [NOT] DISTINCT FROM binds at the dialect's IS precedence.
 func (p *Parser) parseIsRhsDistinct() exp.Expression {
+	if p.dialect.Name == "sqlite" {
+		return p.parseSQLiteIsRhs()
+	}
 	switch p.dialect.IsPredicatePrecedence {
 	case dialects.IsPredicatePrecedenceLow:
 		return p.parseEqualityIs(false)
@@ -486,6 +517,17 @@ func (p *Parser) parseIsRhsDistinct() exp.Expression {
 		return p.parseRange(nil)
 	}
 	return p.parseBitwise()
+}
+
+// parseSQLiteIsRhs ports SQLiteParser._parse_is_rhs: ordering binds above IS.
+func (p *Parser) parseSQLiteIsRhs() exp.Expression {
+	this := p.parseBitwise()
+	for constructor, ok := comparisonTokens[p.curr.TokenType]; ok; constructor, ok = comparisonTokens[p.curr.TokenType] {
+		p.advance()
+		comments := p.prevComments
+		this = p.expression(constructor(exp.Args{"this": this, "expression": p.parseBitwise()}), nil, comments)
+	}
+	return this
 }
 
 // predicateOperandsBinary ports the non-IS branch of _build_predicate (parser.py:6447-...): an

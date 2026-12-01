@@ -1,9 +1,44 @@
 package parser
 
 import (
+	"strings"
+
 	exp "github.com/maltzsama/sqlglot-go/expressions"
 	"github.com/maltzsama/sqlglot-go/tokens"
 )
+
+// sqliteTriggerEnd identifies the END chunk closing a CREATE TRIGGER body.
+func (p *Parser) sqliteTriggerEnd() bool {
+	for i := p.chunkIndex - 2; i >= 0; i-- {
+		chunk := p.chunks[i]
+		if len(chunk) == 0 {
+			continue
+		}
+		if chunk[0].TokenType == tokens.END {
+			break
+		}
+		if chunk[0].TokenType == tokens.CREATE && len(chunk) > 1 {
+			i := 1
+			if chunk[i].TokenType == tokens.TEMPORARY {
+				i++
+			}
+			if i < len(chunk) && chunk[i].TokenType == tokens.TRIGGER {
+				return true
+			}
+		}
+		if chunk[0].TokenType == tokens.COMMAND && strings.EqualFold(chunk[0].Text, "EXPLAIN") && len(chunk) > 1 {
+			text := strings.Fields(strings.ToUpper(chunk[1].Text))
+			if len(text) >= 2 && text[0] == "QUERY" && text[1] == "PLAN" {
+				text = text[2:]
+			}
+			if len(text) >= 3 && text[0] == "CREATE" && (text[1] == "TEMP" || text[1] == "TEMPORARY") && text[2] == "TRIGGER" ||
+				len(text) >= 2 && text[0] == "CREATE" && text[1] == "TRIGGER" {
+				return true
+			}
+		}
+	}
+	return false
+}
 
 // SQLite parser overrides, ported from
 // .reference/sqlglot-v30.17.0/sqlglot/parsers/sqlite.py. The grammar that does not fit the
@@ -14,6 +49,10 @@ import (
 // parseColumnOpsBase.
 func init() {
 	registerDialectParserOverrides("sqlite", dialectParserOverrideSet{
+		FunctionParsers: map[string]parserOverrideFunc{
+			"IF":  (*Parser).parseSQLiteIif,
+			"IIF": (*Parser).parseSQLiteIif,
+		},
 		// parsers/sqlite.py:43-46 TABLE_ALIAS_TOKENS adds ANTI and SEMI.
 		AliasTokens: map[tokens.TokenType]bool{tokens.ANTI: true, tokens.SEMI: true},
 		// parsers/sqlite.py:87-92 STATEMENT_PARSERS adds ATTACH and DETACH.
@@ -31,6 +70,23 @@ func init() {
 			},
 		},
 	})
+}
+
+// parseSQLiteIif ports SQLiteParser._parse_iif.
+func (p *Parser) parseSQLiteIif() exp.Expression {
+	args := p.parseFunctionArgs(false)
+	if len(args) <= 3 {
+		return p.validateExpression(exp.FromArgList(exp.KindIf, args), exprArgs(args))
+	}
+	var ifs []exp.Expression
+	for i := 0; i+1 < len(args); i += 2 {
+		ifs = append(ifs, exp.If(exp.Args{"this": args[i], "true": args[i+1]}))
+	}
+	var defaultExpr exp.Expression
+	if len(args)%2 != 0 {
+		defaultExpr = args[len(args)-1]
+	}
+	return p.expression(exp.Case(exp.Args{"ifs": ifs, "default": defaultExpr}), nil, nil)
 }
 
 // parseSQLiteAttach ports the ATTACH arm of STATEMENT_PARSERS (parsers/sqlite.py:89).

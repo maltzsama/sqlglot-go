@@ -999,7 +999,8 @@ func (n *Node) IsNumber() bool {
 		isString, _ := n.argValue("is_string").(bool)
 		return !isString
 	}
-	return n.kind == KindNeg && n.This() != nil && n.This().IsNumber()
+	// divergence: preserve numeric conversion for SQLite's unary plus, unlike upstream Pos.
+	return (n.kind == KindNeg || n.kind == KindPos) && n.This() != nil && n.This().IsNumber()
 }
 
 func (n *Node) IsInt() bool {
@@ -1197,6 +1198,10 @@ func (n *Node) ToPy() any {
 			case float64:
 				return -v
 			}
+		}
+	case KindPos:
+		if n.This() != nil && n.This().IsNumber() {
+			return n.This().ToPy()
 		}
 	}
 	panic(fmt.Sprintf("%s cannot be converted to a Go object", n.ToS()))
@@ -1652,6 +1657,7 @@ func Boolean(args Args) Expression     { return newNode(KindBoolean, args) }
 func Var(args Args) Expression         { return newNode(KindVar, args) }
 func Paren(args Args) Expression       { return newNode(KindParen, args) }
 func Neg(args Args) Expression         { return newNode(KindNeg, args) }
+func Pos(args Args) Expression         { return newNode(KindPos, args) }
 func Not(args Args) Expression         { return newNode(KindNot, args) }
 func Add(args Args) Expression         { return newNode(KindAdd, args) }
 func Sub(args Args) Expression         { return newNode(KindSub, args) }

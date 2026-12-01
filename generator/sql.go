@@ -198,6 +198,14 @@ func (g *Generator) negSQL(e expressions.Expression) string {
 	return "-" + sep + thisSQL
 }
 
+func (g *Generator) posSQL(e expressions.Expression) string {
+	// divergence: SQLite's unary plus is not portable to nonnumeric operands.
+	if g.dialect.Name != "sqlite" {
+		return g.sqlKey(e, "this")
+	}
+	return "+" + g.sqlKey(e, "this")
+}
+
 func (g *Generator) notSQL(e expressions.Expression) string { return "NOT " + g.sqlKey(e, "this") }
 
 func (g *Generator) dotSQL(e expressions.Expression) string {
@@ -612,10 +620,29 @@ func (g *Generator) bitwiseOrSQL(e expressions.Expression) string  { return g.bi
 func (g *Generator) bitwiseXorSQL(e expressions.Expression) string { return g.binary(e, "^") }
 func (g *Generator) dpipeSQL(e expressions.Expression) string      { return g.binary(e, "||") }
 func (g *Generator) nullSafeEQSQL(e expressions.Expression) string {
-	return g.binary(e, "IS NOT DISTINCT FROM")
+	if g.dialect.Name == "sqlite" {
+		return g.binary(e, "IS")
+	}
+	return g.nullSafePredicateSQL(e, "IS NOT DISTINCT FROM")
 }
 func (g *Generator) nullSafeNEQSQL(e expressions.Expression) string {
-	return g.binary(e, "IS DISTINCT FROM")
+	if g.dialect.Name == "sqlite" {
+		return g.binary(e, "IS NOT")
+	}
+	return g.nullSafePredicateSQL(e, "IS DISTINCT FROM")
+}
+
+func (g *Generator) nullSafePredicateSQL(e expressions.Expression, op string) string {
+	sql := g.binary(e, op)
+	// divergence: IN binds tighter than IS DISTINCT FROM in PostgreSQL.
+	if e.Parent() != nil && e.ArgKey() == "this" {
+		switch e.Parent().Kind() {
+		case expressions.KindIn, expressions.KindBetween, expressions.KindLike, expressions.KindILike,
+			expressions.KindGlob, expressions.KindRegexpLike:
+			return "(" + sql + ")"
+		}
+	}
+	return sql
 }
 func (g *Generator) isSQL(e expressions.Expression) string {
 	// is_sql (generator.py:4514-4519, v30.17.0): Is(negate=True) renders `IS NOT`
@@ -1376,6 +1403,15 @@ func (g *Generator) updateFromJoinsSQL(e expressions.Expression) (string, string
 
 func (g *Generator) updateSQL(e expressions.Expression) string {
 	hint := g.sqlKey(e, "hint")
+	alternative := g.sqlKey(e, "alternative")
+	if alternative != "" {
+		if g.dialect.Name == "base" || g.dialect.Name == "sqlite" {
+			alternative = " OR " + alternative
+		} else {
+			g.unsupported("UPDATE OR " + alternative + " is not supported")
+			alternative = ""
+		}
+	}
 	this := g.sqlKey(e, "this")
 	joinSQL, fromSQL := g.updateFromJoinsSQL(e)
 	setSQL := g.expressions(exprsOptions{expression: e, flat: true})
@@ -1391,7 +1427,7 @@ func (g *Generator) updateSQL(e expressions.Expression) string {
 	if options != "" {
 		options = " OPTION(" + options + ")"
 	}
-	sql := "UPDATE" + hint + " " + this + joinSQL + " SET " + setSQL + expressionSQL + order + limit + options
+	sql := "UPDATE" + hint + alternative + " " + this + joinSQL + " SET " + setSQL + expressionSQL + order + limit + options
 	return g.prependCtes(e, sql)
 }
 

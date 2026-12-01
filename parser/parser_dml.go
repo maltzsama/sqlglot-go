@@ -158,6 +158,13 @@ func (p *Parser) parseInsertBase() exp.Expression {
 func (p *Parser) parseInsertTable() exp.Expression {
 	this := p.parseTable(true, false, nil, false, false, true, false)
 	if this != nil && this.Kind() == exp.KindTable && p.match(tokens.ALIAS, false) {
+		if p.dialect.Name == "sqlite" {
+			p.advance()
+			if alias := p.parseIdVar(true, nil); alias != nil {
+				this.Set("alias", p.expression(exp.TableAlias(exp.Args{"this": alias}), nil, nil))
+			}
+			return p.parseSchema(this)
+		}
 		this.Set("alias", p.parseTableAlias(nil))
 	}
 	return this
@@ -165,7 +172,15 @@ func (p *Parser) parseInsertTable() exp.Expression {
 
 func (p *Parser) parseUpdate() exp.Expression {
 	hint := p.parseHint()
-	kwargs := exp.Args{"hint": hint, "this": p.parseTable(false, true, updateAliasTokens, false, false, false, false)}
+	kwargs := exp.Args{"hint": hint}
+	if (p.dialect.Name == "base" || p.dialect.Name == "sqlite") && p.match(tokens.OR) {
+		if p.matchTexts(insertAlternatives) {
+			kwargs["alternative"] = strings.ToUpper(p.prev.Text)
+		} else {
+			p.raiseError("Expected conflict resolution algorithm after UPDATE OR")
+		}
+	}
+	kwargs["this"] = p.parseTable(false, true, updateAliasTokens, false, false, false, false)
 	for p.curr.IsValid() {
 		switch {
 		case p.match(tokens.SET):
