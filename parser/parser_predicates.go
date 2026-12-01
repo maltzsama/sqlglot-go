@@ -287,9 +287,10 @@ func (p *Parser) parseRangeIs(this exp.Expression, parseIs bool) exp.Expression 
 		}
 		if negate {
 			this = p.negateRange(this)
-			if p.curr.IsValid() && (p.curr.TokenType == tokens.NOT || p.isRangeChainToken(p.curr.TokenType)) {
-				this = p.expression(exp.Paren(exp.Args{"this": this}), nil, nil)
-			}
+		}
+		if (negate || (this.Kind() == exp.KindNot && this.This() != nil && this.This().Kind() == exp.KindIs)) &&
+			p.curr.IsValid() && (p.curr.TokenType == tokens.NOT || p.isRangeChainToken(p.curr.TokenType)) {
+			this = p.expression(exp.Paren(exp.Args{"this": this}), nil, nil)
 		}
 	}
 	return this
@@ -463,6 +464,9 @@ func (p *Parser) parseIn(this exp.Expression, alias bool) exp.Expression {
 }
 
 func (p *Parser) parseBetween(this exp.Expression) exp.Expression {
+	if p.dialect.Name == "sqlite" && this != nil && (this.Kind() == exp.KindIs || this.Kind() == exp.KindNullSafeEQ || this.Kind() == exp.KindNullSafeNEQ) {
+		this = p.expression(exp.Paren(exp.Args{"this": this}), nil, nil)
+	}
 	var symmetric any
 	if p.matchTextSeq("SYMMETRIC") {
 		symmetric = true

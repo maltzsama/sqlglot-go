@@ -145,6 +145,34 @@ func TestSQLiteIsPredicate(t *testing.T) {
 	}
 }
 
+func TestSQLiteRemainingIdentity(t *testing.T) {
+	for _, tc := range []struct{ sql, want string }{
+		{"SELECT 1_000, .5_5", "SELECT 1000, 0.55"},
+		{"REINDEX schma.idx", "REINDEX schma.idx"},
+		{"END TRANSACTION", "COMMIT"},
+		{"BEGIN; END", "BEGIN TRANSACTION; COMMIT"},
+		{"INSERT INTO foo AS f (x, y) VALUES (1, 2)", "INSERT INTO foo AS f (x, y) VALUES (1, 2)"},
+		{"SELECT IF(a, b, c, d, e)", "SELECT CASE WHEN a THEN b WHEN c THEN d ELSE e END"},
+		{`SELECT "IIF"(0, 1, 1, 2)`, "SELECT CASE WHEN 0 THEN 1 WHEN 1 THEN 2 END"},
+		{"SELECT GROUP_CONCAT(DISTINCT x ORDER BY y DESC)", "SELECT GROUP_CONCAT(DISTINCT x ORDER BY y DESC)"},
+		{"SELECT NULL IS NOT NULL IN (0, 1)", "SELECT (NOT NULL IS NULL) IN (0, 1)"},
+		{"SELECT NULL IS NULL BETWEEN 0 AND 0", "SELECT (NULL IS NULL) BETWEEN 0 AND 0"},
+		{"SELECT x FROM t LIMIT -1", "SELECT x FROM t"},
+		{"SELECT x FROM t LIMIT 5, -2", "SELECT x FROM t LIMIT -1 OFFSET 5"},
+		{"SELECT x FROM t LIMIT 0", "SELECT x FROM t LIMIT 0"},
+		{"SELECT x FROM t LIMIT -0", "SELECT x FROM t LIMIT -0"},
+		{"SELECT x FROM t LIMIT -1.5", "SELECT x FROM t LIMIT -1.5"},
+		{"SELECT STRFTIME('%f')", "SELECT STRFTIME('%f', 'now')"},
+		{"SELECT DATE('nOw')", "SELECT DATE('now')"},
+		{"SELECT DATE_SUB(d, '1'') ; SELECT 1; --')", "SELECT DATE(d, '-1'') ; SELECT 1; --')"},
+		{"CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT) STRICT", "CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT) STRICT"},
+		{"BEGIN; CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; END", "BEGIN TRANSACTION; CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; COMMIT"},
+		{"BEGIN; EXPLAIN QUERY PLAN CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; END", "BEGIN TRANSACTION; EXPLAIN QUERY PLAN CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; COMMIT"},
+	} {
+		t.Run(tc.sql, func(t *testing.T) { assertRoundTrip(t, "sqlite", tc.sql, tc.want) })
+	}
+}
+
 // TestSQLiteJSONArrowPrecedence ports test_json_arrow_precedence
 // (tests/dialects/test_sqlite.py:255-290): ||, -> and ->> form a single left-associative
 // tier that binds tighter than multiplication and looser than COLLATE.
@@ -264,7 +292,7 @@ func TestSQLiteModernStatements(t *testing.T) {
 	assertRoundTrip(t, "sqlite", "SELECT SQLITE_VERSION()", "SELECT SQLITE_VERSION()")
 	assertRoundTrip(t, "sqlite", "SELECT RANK() OVER (RANGE CURRENT ROW) FROM tbl",
 		"SELECT RANK() OVER (RANGE CURRENT ROW) FROM tbl")
-	assertRoundTrip(t, "sqlite", "SELECT STRFTIME('%s')", "SELECT STRFTIME('%s', CURRENT_TIMESTAMP)")
+	assertRoundTrip(t, "sqlite", "SELECT STRFTIME('%s')", "SELECT STRFTIME('%s', 'now')")
 	// CREATE TRIGGER bodies are not parsed structurally; they stay verbatim Commands.
 	trigger := "CREATE TRIGGER log_insert AFTER INSERT ON users BEGIN INSERT INTO audit_log (user_id, action, created_at) VALUES (NEW.id, 'INSERT', datetime('now')) END"
 	assertRoundTrip(t, "sqlite", trigger, trigger)

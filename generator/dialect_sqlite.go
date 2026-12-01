@@ -38,6 +38,7 @@ func init() {
 	}
 	locations[exp.KindLikeProperty] = propertyLocationPostSchema
 	locations[exp.KindModuleProperty] = propertyLocationPostSchema
+	locations[exp.KindStrictProperty] = propertyLocationPostSchema
 	locations[exp.KindTemporaryProperty] = propertyLocationPostCreate
 	locations[exp.KindVirtualProperty] = propertyLocationPostCreate
 	registerDialectPropertyLocations("sqlite", locations)
@@ -70,10 +71,26 @@ func sqliteExprList(value any) []exp.Expression {
 func sqliteDispatch() map[exp.Kind]func(*Generator, exp.Expression) string {
 	return map[exp.Kind]func(*Generator, exp.Expression) string{
 		exp.KindAnyValue: sqliteRename("MAX"),
-		exp.KindChr:      sqliteRename("CHAR"),
 		exp.KindConcat: func(g *Generator, e exp.Expression) string {
+			if boolValue(e.Arg("coalesce")) {
+				return g.functionFallbackSQL(e)
+			}
 			return g.concatToDPipe(e)
 		},
+		exp.KindAtTimeZone: func(g *Generator, e exp.Expression) string {
+			if e.This() != nil && e.This().Kind() == exp.KindCurrentTimestamp {
+				zone := asExpression(e.Arg("zone"))
+				if zone != nil && zone.IsString() && zone.Name() == "UTC" {
+					if e.Parent() != nil && (e.Parent().Kind() == exp.KindDate || e.Parent().Kind() == exp.KindTimeToStr) {
+						return "'now'"
+					}
+					return "STRFTIME('%Y-%m-%d %H:%M:%f', 'now')"
+				}
+			}
+			return g.atTimeZoneSQL(e)
+		},
+		exp.KindChr:              sqliteRename("CHAR"),
+		exp.KindRegexpLike:       func(g *Generator, e exp.Expression) string { return g.binary(e, "REGEXP") },
 		exp.KindCountIf:          sqliteCountIfSQL,
 		exp.KindCreate:           func(g *Generator, e exp.Expression) string { return g.createSQL(sqliteTransformCreate(e)) },
 		exp.KindCurrentDate:      func(*Generator, exp.Expression) string { return "CURRENT_DATE" },
@@ -110,6 +127,7 @@ func sqliteDispatch() map[exp.Kind]func(*Generator, exp.Expression) string {
 		exp.KindJSONExtract:              sqliteJSONExtractSQL,
 		exp.KindJSONExtractScalar:        sqliteJSONExtractScalarSQL,
 		exp.KindDateAdd:                  sqliteDateAddSQL,
+		exp.KindDateSub:                  sqliteDateSubSQL,
 		exp.KindCast:                     sqliteCastSQL,
 		exp.KindComputedColumnConstraint: sqliteComputedColumnConstraintSQL,
 		exp.KindTrunc:                    sqliteTruncSQL,
@@ -234,6 +252,16 @@ func sqliteGeneratedToAutoIncrement(e exp.Expression) exp.Expression {
 func sqliteOffsetToLimit(e exp.Expression) exp.Expression {
 	if e.Kind() != exp.KindSelect {
 		return e
+	}
+	if limit, ok := e.Arg("limit").(exp.Expression); ok && limit != nil {
+		value := limit.Expr()
+		if value != nil && value.Kind() == exp.KindNeg && value.This() != nil && value.This().IsNumber() {
+			number := value.This().Name()
+			if number != "" && strings.Trim(number, "0123456789") == "" && strings.Trim(number, "0") != "" {
+				e = e.Copy()
+				e.Set("limit", nil)
+			}
+		}
 	}
 	if e.Arg("offset") != nil && e.Arg("limit") == nil {
 		e.Set("limit", exp.Limit(exp.Args{"expression": exp.LiteralNumber(-1)}))
@@ -379,6 +407,30 @@ func sqliteDateAddSQL(g *Generator, e exp.Expression) string {
 	return g.funcCall("DATE", []any{e.This(), exp.LiteralString(modifierText)}, "(", ")", false)
 }
 
+func sqliteDateSubSQL(g *Generator, e exp.Expression) string {
+	modifier := asExpression(e.Arg("expression"))
+	if modifier != nil && modifier.Kind() == exp.KindLiteral {
+		text := strings.TrimPrefix(modifier.Name(), "+")
+		if strings.HasPrefix(text, "-") {
+			text = strings.TrimPrefix(text, "-")
+		} else {
+			text = "-" + text
+		}
+		modifier = exp.LiteralString(text)
+	} else if modifier != nil && modifier.Kind() == exp.KindNeg {
+		modifier = modifier.This()
+	} else if modifier != nil {
+		modifier = exp.Neg(exp.Args{"this": modifier.Copy()})
+	}
+	var base exp.Expression
+	if e.This() != nil {
+		base = e.This().Copy()
+	}
+	return sqliteDateAddSQL(g, exp.DateAdd(exp.Args{
+		"this": base, "expression": modifier, "unit": e.Arg("unit"),
+	}))
+}
+
 // sqliteCastSQL ports cast_sql (generators/sqlite.py:252-256): a DATE cast renders as
 // DATE(<this>).
 func sqliteCastSQL(g *Generator, e exp.Expression) string {
@@ -477,6 +529,25 @@ func sqliteDateDiffSQL(g *Generator, e exp.Expression) string {
 // sqliteGroupConcatSQL ports groupconcat_sql (generators/sqlite.py:322-338).
 func sqliteGroupConcatSQL(g *Generator, e exp.Expression) string {
 	this := e.This()
+	if this != nil && this.Kind() == exp.KindOrder {
+		node := e
+		if node.Parent() != nil && node.Parent().Kind() == exp.KindFilter {
+			node = node.Parent()
+		}
+		if node.Parent() != nil && node.Parent().Kind() == exp.KindWindow && node.Parent().This() == node {
+			g.unsupported("SQLite GROUP_CONCAT window functions do not support argument ORDER BY")
+			this = this.This()
+		} else {
+			order := this.Copy()
+			this = order.This()
+			order.Set("this", nil)
+			args := []any{this}
+			if separator := e.Arg("separator"); separator != nil {
+				args = append(args, separator)
+			}
+			return "GROUP_CONCAT(" + g.formatArgs(args, ", ") + g.gen(order) + ")"
+		}
+	}
 	distinctSQL := ""
 	if distinct := sqliteFindInScope(e, exp.KindDistinct); distinct != nil {
 		if exprs := distinct.Expressions(); len(exprs) > 0 {

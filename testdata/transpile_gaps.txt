@@ -438,10 +438,8 @@
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS JSON)"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSON) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT COALESCE(SUM(x), 0) FROM t GROUP BY () HAVING COUNT(*) > 1"}
-{"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT COUNT(*) FROM t GROUP BY ()"}
-{"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CURRENT_TIMESTAMP AT TIME ZONE 'UTC'"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL (-1) DAY) FROM t"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL (-n) MONTH) FROM t"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL (NULL) DAY) FROM t"}
@@ -615,11 +613,6 @@
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"(SELECT 1 AS x UNION ALL SELECT 2 UNION ALL SELECT 3 ORDER BY 1 LIMIT 2) ORDER BY 1 DESC"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"(SELECT 1 AS x UNION ALL SELECT 2 UNION ALL SELECT 3 ORDER BY 1 LIMIT 2) ORDER BY 1 DESC LIMIT 1"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"DATE_ADD(d, INTERVAL n WEEK)"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"GROUP_CONCAT(DISTINCT a, b, c ORDER BY d SEPARATOR '')"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"GROUP_CONCAT(DISTINCT x ORDER BY y DESC SEPARATOR '')"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"GROUP_CONCAT(DISTINCT x ORDER BY y DESC)"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"GROUP_CONCAT(a, b, c ORDER BY d SEPARATOR '')"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"GROUP_CONCAT(x ORDER BY y SEPARATOR z)"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT !2 + 1"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL 2 HOUR) FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL 30 MINUTE) FROM t"}
@@ -868,7 +861,6 @@
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(d AS TIMESTAMP) + INTERVAL '1 day' FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSON) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSONB) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CURRENT_TIMESTAMP - INTERVAL '7 days'"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT GREATEST(NULL, 1)"}
@@ -1363,14 +1355,10 @@
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"ROUND(123.45, -2)"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"ROUND(NULL, -1)"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT DATE('2020-01-31', '+1 month')"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT DATE('2020-03-15', 'start of month', '+1 day')"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT GROUP_CONCAT(x, :separator) FROM t"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT GROUP_CONCAT(x, NULL ORDER BY y) FILTER(WHERE z > 0) FROM t"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT GROUP_CONCAT(x, NULL) FROM t"}
-{"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT IIF(a, b, c, d)"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT JSON_EXTRACT('[10, 20, [30, 40]]', '$[2]', '$[0]', '$[1]')"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LENGTH('')"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LENGTH('a' || CHAR(0) || 'b')"}
@@ -1393,8 +1381,6 @@
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT x FROM t LIMIT -1 OFFSET 5"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT x FROM t LIMIT 5, -2"}
 {"read":"sqlite","write":"duckdb","category":"gen: transpile mismatch","sql":"UNICODE(x)"}
-{"read":"sqlite","write":"duckdb","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d)"}
-{"read":"sqlite","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"sqlite","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT GROUP_CONCAT(x, ',' ORDER BY y)"}
 {"read":"sqlite","write":"oracle","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
 {"read":"sqlite","write":"oracle","category":"gen: transpile mismatch","sql":"SELECT MAX(a, b) FROM t"}
@@ -1403,26 +1389,12 @@
 {"read":"sqlite","write":"postgres","category":"gen: cast/type","sql":"SELECT CAST(x AS REAL) FROM t"}
 {"read":"sqlite","write":"postgres","category":"gen: ddl/properties","sql":"CREATE TABLE t (x REAL, y FLOAT)"}
 {"read":"sqlite","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
-{"read":"sqlite","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"sqlite","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
-{"read":"sqlite","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT IIF(a, b, c, d)"}
 {"read":"sqlite","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT x FROM t LIMIT -1 OFFSET 5"}
-{"read":"sqlite","write":"postgres","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d)"}
 {"read":"sqlite","write":"snowflake","category":"gen: cast/type","sql":"SELECT CAST(a AS INTEGER) / CAST(b AS INTEGER) FROM t"}
 {"read":"sqlite","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
-{"read":"sqlite","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
 {"read":"sqlite","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"sqlite","write":"spark","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE('nOw'), STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, '1'') ; SELECT 1; --')"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT IIF(a, b, c, d)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT IIF(a, b, c, d, e)"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT STRFTIME('%f')"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT x FROM t LIMIT -1"}
-{"read":"sqlite","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT x FROM t LIMIT 5, -2"}
-{"read":"sqlite","write":"sqlite","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d)"}
-{"read":"sqlite","write":"sqlite","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d, e)"}
 {"read":"sqlite","write":"trino","category":"gen: transpile mismatch","sql":"SELECT CHAR(72, 105, x)"}
 {"read":"sqlite","write":"trino","category":"gen: transpile mismatch","sql":"SELECT MAX(a, b) FROM t"}
 {"read":"sqlite","write":"trino","category":"gen: transpile mismatch","sql":"SELECT MIN(a, b) FROM t"}
@@ -1585,9 +1557,6 @@
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_256', x)"}
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_512', x)"}
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT * FROM dbo.t (NOLOCK)"}
-{"read":"tsql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT(a, b) FROM t"}
-{"read":"tsql","write":"sqlite","category":"gen: transpile mismatch","sql":"STRING_AGG(x, '|') WITHIN GROUP (ORDER BY z ASC)"}
-{"read":"tsql","write":"sqlite","category":"gen: transpile mismatch","sql":"STRING_AGG(x, y) WITHIN GROUP (ORDER BY z DESC)"}
 {"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}

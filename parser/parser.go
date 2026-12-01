@@ -546,7 +546,7 @@ func (p *Parser) parseBatchStatements(parseMethod func() exp.Expression, sepFirs
 			p.checkErrors()
 		}
 		isBareEnd := !p.next.IsValid() && p.curr.TokenType == tokens.END &&
-			(sepFirstStatement || !p.dialectFamily("postgres"))
+			(sepFirstStatement || (!p.dialectFamily("postgres") && (p.dialect.Name != "sqlite" || p.sqliteTriggerEnd())))
 		if isBareEnd && (len(expressions) > 0 || (!sepFirstStatement && p.dialectIs("mysql"))) &&
 			p.match(tokens.END) {
 			// divergence: a bare top-level END chunk is a parse error under MySQL — real
@@ -772,6 +772,12 @@ func (p *Parser) parseStatement() exp.Expression {
 	defer func() { p.statementDepth-- }()
 	if !p.curr.IsValid() {
 		return nil
+	}
+	if p.dialect.Name == "sqlite" && p.curr.TokenType == tokens.END &&
+		(!p.next.IsValid() || (stringsUpper(p.next.Text) == "TRANSACTION" && p.index+2 == p.tokensSize)) {
+		p.advance()
+		p.matchTextSeq("TRANSACTION")
+		return p.expression(exp.Commit(nil), nil, nil)
 	}
 	if p.statementDepth == 1 && p.dialectIs("snowflake") && (stringsUpper(p.curr.Text) == "PUT" || stringsUpper(p.curr.Text) == "GET") && p.next.TokenType != tokens.L_PAREN {
 		return snowflakeFileTransfer(p)
@@ -4075,6 +4081,11 @@ func (p *Parser) parseIf() exp.Expression {
 		return p.expression(exp.IfBlock(exp.Args{"this": condition, "true": trueBlock, "false": falseBlock}), nil, nil)
 	}
 	if p.match(tokens.L_PAREN) {
+		if p.dialect.Name == "sqlite" {
+			this := p.parseSQLiteIif()
+			p.matchRParen(this)
+			return this
+		}
 		args := p.parseCsv(func() exp.Expression { return p.parseAlias(p.parseAssignment(), true) })
 		this := p.validateExpression(exp.FromArgList(exp.KindIf, args), exprArgs(args))
 		p.matchRParen(this)

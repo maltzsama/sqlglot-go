@@ -158,6 +158,13 @@ func (p *Parser) parseInsertBase() exp.Expression {
 func (p *Parser) parseInsertTable() exp.Expression {
 	this := p.parseTable(true, false, nil, false, false, true, false)
 	if this != nil && this.Kind() == exp.KindTable && p.match(tokens.ALIAS, false) {
+		if p.dialect.Name == "sqlite" {
+			p.advance()
+			if alias := p.parseIdVar(true, nil); alias != nil {
+				this.Set("alias", p.expression(exp.TableAlias(exp.Args{"this": alias}), nil, nil))
+			}
+			return p.parseSchema(this)
+		}
 		this.Set("alias", p.parseTableAlias(nil))
 	}
 	return this

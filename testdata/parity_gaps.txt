@@ -508,46 +508,6 @@
 {"dialect":"spark","category":"parse: Invalid expression / Unexpected token","sql":"FROM (SELECT k, v FROM x QUALIFY ROW_NUMBER() OVER (PARTITION BY k ORDER BY v) = 1) AS s INSERT INTO t SELECT s.v INSERT INTO u SELECT s.k"}
 {"dialect":"spark","category":"parse: Invalid expression / Unexpected token","sql":"FROM x INSERT OVERWRITE TABLE a PARTITION(ds = '1') SELECT k WHERE v > 0 INSERT INTO b SELECT k, v"}
 {"dialect":"spark","category":"parse: Required keyword","sql":"ALTER TABLE t DROP COLUMNS IF EXISTS (a, b.c)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"BEGIN; CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; END"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"BEGIN; END"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"BEGIN; END TRANSACTION"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"BEGIN; EXPLAIN QUERY PLAN CREATE TEMP TRIGGER tr AFTER INSERT ON t BEGIN SELECT CASE WHEN NEW.x THEN 1 END; SELECT 2; END; END"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"END"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"END TRANSACTION"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"INSERT INTO foo AS f (x, y) VALUES (1, 2)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"INSERT INTO foo AS f (x, y) VALUES (1, 2) ON CONFLICT(x) DO UPDATE SET y = f.y + 1"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"REINDEX tbl"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT \"IIF\"(0, 1, 1, 2)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT * FROM t WHERE a REGEXP 'x'"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT .5_5"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT 1_000"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT CONCAT(a, b) FROM t"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT DATE('nOw'), STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT DATE_SUB(d, '1'') ; SELECT 1; --')"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT GROUP_CONCAT(DISTINCT x ORDER BY y DESC)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT GROUP_CONCAT(x ORDER BY y)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT IIF(a, b, c, d)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT IIF(a, b, c, d, e)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT DISTINCT FROM NULL BETWEEN 0 AND 0"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT NULL BETWEEN 0 AND 1"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT NULL IN (0, 1)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NOT NULL NOT IN (0, 1)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL IS NULL BETWEEN 0 AND 0"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL NOTNULL BETWEEN 0 AND 1"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL NOTNULL IN (0, 1)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT NULL NOTNULL NOT IN (0, 1)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT STRFTIME('%f')"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT STRFTIME('%s')"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT SUM(z) OVER (PARTITION BY GROUP_CONCAT(x ORDER BY y)) FROM t GROUP BY z"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT x FROM t LIMIT -1"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT x FROM t LIMIT 5, -2"}
-{"dialect":"sqlite","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INTEGER PRIMARY KEY, b TEXT) STRICT"}
-{"dialect":"sqlite","category":"parse: Invalid expression / Unexpected token","sql":"REINDEX schma.idx"}
-{"dialect":"sqlite","category":"parse: Invalid expression / Unexpected token","sql":"SELECT 1_0.2_5"}
-{"dialect":"sqlite","category":"parse: Invalid expression / Unexpected token","sql":"SELECT 1_000_000 AS x"}
-{"dialect":"sqlite","category":"parse: The number of provided arguments","sql":"SELECT \"IF\"(0, 1, 1, 2)"}
-{"dialect":"sqlite","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d)"}
-{"dialect":"sqlite","category":"parse: The number of provided arguments","sql":"SELECT IF(a, b, c, d, e)"}
 {"dialect":"starrocks","category":"gen: canonicalization","sql":"REFRESH CONNECTIONS"}
 {"dialect":"starrocks","category":"gen: canonicalization","sql":"REFRESH DICTIONARY dict_obj"}
 {"dialect":"starrocks","category":"gen: canonicalization","sql":"SELECT * FROM (SELECT 1 AS id) AS s, UNNEST([1, 2], ['a', 'b'])"}
