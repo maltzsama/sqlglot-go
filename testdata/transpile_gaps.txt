@@ -144,7 +144,6 @@
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIMESTAMP)"}
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIMESTAMPNTZ)"}
 {"read":"","write":"sqlite","category":"parse: Expected table name but got <Token token_type","sql":"UPDATE OR IGNORE t SET b = 'x'"}
-{"read":"","write":"teradata","category":"gen: transpile mismatch","sql":"DAY_OF_WEEK(d)"}
 {"read":"","write":"trino","category":"gen: transpile mismatch","sql":"SELECT ADD_MONTHS(d, 1)"}
 {"read":"","write":"trino","category":"parse: Invalid expression / Unexpected token","sql":"MERGE INTO target AS t USING source AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET a = s.x OR s.y, b = s.x AND s.y WHEN NOT MATCHED THEN INSERT (id) VALUES (s.id)"}
 {"read":"","write":"trino","category":"parse: Invalid expression / Unexpected token","sql":"UPDATE t SET a = b AND c WHERE id = 1"}
@@ -248,10 +247,6 @@
 {"read":"bigquery","write":"starrocks","category":"gen: cast/type","sql":"DATE_DIFF(DATE '2010-07-07', DATE '2008-12-25', DAY)"}
 {"read":"bigquery","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(x IGNORE NULLS) OVER (ORDER BY t)"}
 {"read":"bigquery","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(x RESPECT NULLS) OVER (ORDER BY t)"}
-{"read":"bigquery","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC(CAST('2024-05-15' AS DATE), DAY)"}
-{"read":"bigquery","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC(CAST('2024-05-15' AS DATE), QUARTER)"}
-{"read":"bigquery","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC(CAST('2024-05-15' AS DATE), WEEK(MONDAY))"}
-{"read":"bigquery","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC(CAST('2024-05-15' AS DATE), WEEK)"}
 {"read":"bigquery","write":"trino","category":"gen: cast/type","sql":"SELECT EXTRACT(ISOWEEK FROM DATE '2017-01-01') AS w"}
 {"read":"bigquery","write":"trino","category":"gen: cast/type","sql":"SELECT EXTRACT(ISOYEAR FROM DATE '2018-12-31') AS y"}
 {"read":"bigquery","write":"tsql","category":"gen: cast/type","sql":"SELECT DATE_TRUNC(CAST('2024-05-15' AS DATE), MONTH)"}
@@ -334,7 +329,6 @@
 {"read":"databricks","write":"spark","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INT) USING parquet OPTIONS (path = 's3://b/t')"}
 {"read":"databricks","write":"spark","category":"gen: transpile mismatch","sql":"SELECT PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY x DESC), PERCENTILE_DISC(0.25) WITHIN GROUP (ORDER BY x DESC) FROM VALUES (0), (10) AS t(x)"}
 {"read":"databricks","write":"spark","category":"parse: Expecting","sql":"MERGE WITH SCHEMA EVOLUTION INTO target AS t USING source AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *"}
-{"read":"databricks","write":"teradata","category":"gen: cast/type","sql":"CAST(x AS TINYINT)"}
 {"read":"doris","write":"doris","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM t WHERE c MATCH 'x'"}
 {"read":"doris","write":"doris","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM t WHERE c MATCH_ALL 'x'"}
 {"read":"doris","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT STD(x), STDDEV(x), VARIANCE(x) FROM t"}
@@ -466,9 +460,6 @@
 {"read":"duckdb","write":"starrocks","category":"gen: transpile mismatch","sql":"STDDEV(a)"}
 {"read":"duckdb","write":"starrocks","category":"gen: transpile mismatch","sql":"VARIANCE(a)"}
 {"read":"duckdb","write":"starrocks","category":"gen: transpile mismatch","sql":"VAR_POP(x)"}
-{"read":"duckdb","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC('DAY', CAST('2024-05-15' AS DATE))"}
-{"read":"duckdb","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC('QUARTER', CAST('2024-05-15' AS DATE))"}
-{"read":"duckdb","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC('WEEK', CAST('2024-05-15' AS DATE))"}
 {"read":"duckdb","write":"trino","category":"gen: cast/type","sql":"SELECT DATE_DIFF('day', DATE '2020-01-01', DATE '2020-01-05')"}
 {"read":"duckdb","write":"trino","category":"gen: transpile mismatch","sql":"SELECT ARRAY_SLICE([1, 2, 3, 4], 2, 3)"}
 {"read":"duckdb","write":"trino","category":"gen: transpile mismatch","sql":"SELECT DATEDIFF('day', t1.\"A\", t1.\"B\") FROM \"table\" AS t1"}
@@ -494,7 +485,6 @@
 {"read":"hive","write":"spark","category":"gen: cast/type","sql":"1.0bd"}
 {"read":"hive","write":"spark","category":"parse: Invalid expression / Unexpected token","sql":"FROM x INSERT OVERWRITE TABLE a SELECT k"}
 {"read":"hive","write":"spark2","category":"parse: Invalid expression / Unexpected token","sql":"FROM x INSERT OVERWRITE TABLE a SELECT k"}
-{"read":"hive","write":"teradata","category":"gen: transpile mismatch","sql":"DAYOFWEEK(d)"}
 {"read":"hive","write":"trino","category":"gen: transpile mismatch","sql":"SELECT EXISTS(arr, x -> x > 2)"}
 {"read":"hive","write":"tsql","category":"gen: ddl/properties","sql":"ALTER TABLE Payments ADD COLUMNS (Stock DECIMAL(38, 0), dropid VARCHAR(500))"}
 {"read":"mysql","write":"","category":"gen: ddl/properties","sql":"CREATE TABLE t AS TABLE u"}
@@ -711,16 +701,8 @@
 {"read":"oracle","write":"spark","category":"gen: transpile mismatch","sql":"REGEXP_REPLACE(subject, pattern)"}
 {"read":"oracle","write":"spark2","category":"gen: transpile mismatch","sql":"REGEXP_REPLACE('abcb', 'b')"}
 {"read":"oracle","write":"spark2","category":"gen: transpile mismatch","sql":"REGEXP_REPLACE(subject, pattern)"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'CC')"}
 {"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'DAY')"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'IW')"}
 {"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'SCC')"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'DD')"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'MONTH')"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'Q')"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'W')"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'WW')"}
-{"read":"oracle","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'YEAR')"}
 {"read":"oracle","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'IW')"}
 {"read":"oracle","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'DD')"}
 {"read":"oracle","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST(x AS DATE), 'MONTH')"}
@@ -1259,10 +1241,6 @@
 {"read":"snowflake","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"snowflake","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT TIME_SLICE(dt, 1, 'DAY', 'START')"}
 {"read":"snowflake","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT TIME_SLICE(dt, 5, 'MINUTE', 'END')"}
-{"read":"snowflake","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC('DAY', CAST('2024-05-15' AS DATE))"}
-{"read":"snowflake","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC('HOUR', CAST(x AS DATE))"}
-{"read":"snowflake","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC('QUARTER', CAST('2024-05-15' AS DATE))"}
-{"read":"snowflake","write":"teradata","category":"gen: cast/type","sql":"DATE_TRUNC('WEEK', CAST('2024-05-15' AS DATE))"}
 {"read":"snowflake","write":"teradata","category":"gen: transpile mismatch","sql":"SELECT * FROM t TABLESAMPLE (25)"}
 {"read":"snowflake","write":"tsql","category":"gen: cast/type","sql":"TRY_TO_NUMBER(x)"}
 {"read":"snowflake","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x EXCEPT SELECT TOP 1 2 AS x"}
@@ -1513,64 +1491,16 @@
 {"read":"starrocks","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT TIME_SLICE(dt, INTERVAL 5 MINUTE, CEIL)"}
 {"read":"starrocks","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT TIME_SLICE(dt, INTERVAL 7 DAY, CEIL)"}
 {"read":"starrocks","write":"starrocks","category":"parse: Required keyword","sql":"SELECT TIME_SLICE(dt, INTERVAL 7 DAY)"}
-{"read":"teradata","write":"bigquery","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE))"}
-{"read":"teradata","write":"bigquery","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'DAY')"}
-{"read":"teradata","write":"bigquery","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'DD')"}
-{"read":"teradata","write":"bigquery","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'IW')"}
-{"read":"teradata","write":"bigquery","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'MM')"}
-{"read":"teradata","write":"bigquery","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'Q')"}
-{"read":"teradata","write":"databricks","category":"gen: cast/type","sql":"CAST(x AS BYTEINT)"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"CHARACTERS('')"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"CHARACTERS('a  ')"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"CHARACTERS('abc')"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"CHARACTERS('é中')"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"CHARACTERS(NULL)"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"CHARACTERS(x)"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT CURDATE()"}
-{"read":"teradata","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT curdate()"}
 {"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"RANDOM(l, u)"}
-{"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE))"}
-{"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'DAY')"}
-{"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'DD')"}
-{"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'IW')"}
-{"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'MM')"}
-{"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'Q')"}
-{"read":"teradata","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST(x AS TIMESTAMP), 'HH')"}
 {"read":"teradata","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT SUM(x) OVER (PARTITION BY p ORDER BY d) FROM t"}
 {"read":"teradata","write":"duckdb","category":"generate: error","sql":"LOCKING ROW FOR ACCESS SELECT * FROM t"}
-{"read":"teradata","write":"oracle","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE))"}
-{"read":"teradata","write":"postgres","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'CC')"}
-{"read":"teradata","write":"postgres","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'MM')"}
 {"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"CARDINALITY(arr)"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"CHARACTERS('')"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"CHARACTERS('a  ')"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"CHARACTERS('abc')"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"CHARACTERS('é中')"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"CHARACTERS(NULL)"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"CHARACTERS(x)"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT CURDATE()"}
-{"read":"teradata","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT curdate()"}
-{"read":"teradata","write":"snowflake","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'MM')"}
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT * FROM t SAMPLE 0.25"}
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT * FROM t SAMPLE 0.6, 0.25"}
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT * FROM t SAMPLE 100"}
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT COUNT(*) OVER (ORDER BY d) FROM t"}
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SUM(x) OVER (PARTITION BY p ORDER BY d) FROM t"}
 {"read":"teradata","write":"snowflake","category":"generate: error","sql":"LOCKING ROW FOR ACCESS SELECT * FROM t"}
-{"read":"teradata","write":"teradata","category":"gen: cast/type","sql":"CAST(-128 AS BYTEINT)"}
-{"read":"teradata","write":"teradata","category":"gen: cast/type","sql":"CAST(x AS BYTEINT)"}
-{"read":"teradata","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE))"}
-{"read":"teradata","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'D')"}
-{"read":"teradata","write":"teradata","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'MM')"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"CHARACTERS('')"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"CHARACTERS('a  ')"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"CHARACTERS('abc')"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"CHARACTERS('é中')"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"CHARACTERS(NULL)"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"CHARACTERS(x)"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"DAYOFWEEK(d)"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"SELECT CURDATE()"}
-{"read":"teradata","write":"teradata","category":"gen: transpile mismatch","sql":"SELECT curdate()"}
 {"read":"teradata","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE))"}
 {"read":"teradata","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'DAY')"}
 {"read":"teradata","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-15' AS DATE), 'IW')"}

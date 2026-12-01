@@ -268,7 +268,7 @@ func TestTeradataTime(t *testing.T) {
 	// WITH TIME ZONE after their parameters — precision is kept, not dropped.
 	assertRoundTrip(t, "teradata", "CAST(x AS TIMESTAMP(3) WITH TIME ZONE)",
 		"CAST(x AS TIMESTAMP(3) WITH TIME ZONE)")
-	assertRoundTrip(t, "teradata", "CAST(x AS TIMETZ)", "CAST(x AS TIMETZ WITH TIME ZONE)")
+	assertRoundTrip(t, "teradata", "CAST(x AS TIMETZ)", "CAST(x AS TIME WITH TIME ZONE)")
 
 	assertRoundTrip(t, "teradata", "CURRENT_TIMESTAMP", "CURRENT_TIMESTAMP")
 	assertTeradataRead(t, "snowflake", "CURRENT_TIMESTAMP()", "CURRENT_TIMESTAMP")
