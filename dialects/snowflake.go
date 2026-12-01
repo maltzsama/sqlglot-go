@@ -39,6 +39,9 @@ var snowflakeTimeMapping = map[string]string{
 // generator in generator/dialect_snowflake.go.
 func Snowflake() *Dialect {
 	d := Base()
+	// parsers/snowflake.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
 	d.Name = "snowflake"
 	// generators/snowflake.py:385 LIMIT_ONLY_LITERALS = True.
 	d.LimitOnlyLiterals = true
@@ -68,6 +71,9 @@ func Snowflake() *Dialect {
 	// generators/snowflake.py:390: COPY params use `NAME = value`.
 	d.CopyParamsEqRequired = true
 	d.ArrayFuncsPropagatesNulls = true
+	// snowflake.py:38 ARRAY_REMOVE_PROPAGATES_NULLS = True (ARRAY_REMOVE builds through the
+	// base build_array_remove, parser.py:275-280).
+	d.ArrayRemovePropagatesNulls = true
 	d.AlterTableAddRequiredForEachColumn = false
 	tryCastRequiresString := true
 	d.TryCastRequiresString = &tryCastRequiresString
@@ -255,7 +261,6 @@ func snowflakeFunctions(d *Dialect) map[string]func([]exp.Expression) exp.Expres
 	for name, kind := range map[string]exp.Kind{
 		"ARRAY_APPEND":  exp.KindArrayAppend,
 		"ARRAY_PREPEND": exp.KindArrayPrepend,
-		"ARRAY_REMOVE":  exp.KindArrayRemove,
 		"ARRAY_CAT":     exp.KindArrayConcat,
 	} {
 		kind := kind

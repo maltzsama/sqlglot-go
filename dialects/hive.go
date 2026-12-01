@@ -12,6 +12,13 @@ import (
 // mappings, INITCAP behavior, and typing metadata remain intentionally out of scope.
 func Hive() *Dialect {
 	d := Base()
+	// parsers/hive.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
+	// INTERSECT_BINDS_TIGHTER_THAN_UNION_AND_EXCEPT = False (dialects/hive.py).
+	d.IntersectBindsTighterThanUnionAndExcept = false
+	// hive.py:30 ARRAY_REMOVE_PROPAGATES_NULLS = True.
+	d.ArrayRemovePropagatesNulls = true
 	// dialects/hive.py CONCAT_WS_COALESCE = True.
 	d.ConcatWsCoalesce = true
 	d.Name = "hive"

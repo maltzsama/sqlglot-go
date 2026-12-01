@@ -12,6 +12,9 @@ import (
 // .reference/sqlglot-v30.17.0/sqlglot/dialects/tsql.py:14-194.
 func TSQL() *Dialect {
 	d := Base()
+	// parsers/tsql.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
 	// dialects/tsql.py CONCAT_WS_COALESCE = True.
 	d.ConcatWsCoalesce = true
 	d.Name = "tsql"

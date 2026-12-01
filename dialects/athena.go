@@ -11,6 +11,8 @@ import (
 func Athena() *Dialect {
 	d := Base()
 	d.Name = "athena"
+	// Athena inherits the Trino dialect (presto.py:36 ARRAY_REMOVE_PROPAGATES_NULLS = True).
+	d.ArrayRemovePropagatesNulls = true
 	// divergence: Athena folds quoted names too, matching Trino (presto.py:35).
 	d.NormalizationStrategy = CaseInsensitive
 	d.TokenizerFactory = newAthenaTokenizer

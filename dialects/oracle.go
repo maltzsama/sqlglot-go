@@ -12,6 +12,11 @@ import (
 // .reference/sqlglot-v30.17.0/sqlglot/dialects/oracle.py:15-92.
 func Oracle() *Dialect {
 	d := Base()
+	// parsers/oracle.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
+	// INTERSECT_BINDS_TIGHTER_THAN_UNION_AND_EXCEPT = False (dialects/oracle.py).
+	d.IntersectBindsTighterThanUnionAndExcept = false
 	d.Name = "oracle"
 	// IS_PREDICATE_PRECEDENCE as the pinned parser resolves it (parsers/*.py, inherited when unset).
 	d.IsPredicatePrecedence = IsPredicatePrecedenceLow

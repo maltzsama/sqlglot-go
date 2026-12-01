@@ -12,6 +12,9 @@ import (
 // parser/dialect_teradata.go, generator overrides in generator/dialect_teradata.go).
 func Teradata() *Dialect {
 	d := Base()
+	// parsers/teradata.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
 	d.Name = "teradata"
 
 	// dialects/teradata.py:10 TYPED_DIVISION = True.

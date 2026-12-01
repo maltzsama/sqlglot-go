@@ -14,6 +14,11 @@ import (
 // generator/dialect_sqlite.go.
 func SQLite() *Dialect {
 	d := Base()
+	// parsers/sqlite.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
+	// INTERSECT_BINDS_TIGHTER_THAN_UNION_AND_EXCEPT = False (dialects/sqlite.py).
+	d.IntersectBindsTighterThanUnionAndExcept = false
 	d.Name = "sqlite"
 	// IS_PREDICATE_PRECEDENCE as the pinned parser resolves it (parsers/*.py, inherited when unset).
 	d.IsPredicatePrecedence = IsPredicatePrecedenceEquality

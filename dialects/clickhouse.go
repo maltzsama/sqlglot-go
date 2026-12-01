@@ -10,6 +10,9 @@ import (
 // .reference/sqlglot-v30.17.0/sqlglot/dialects/clickhouse.py:15-131.
 func Clickhouse() *Dialect {
 	d := Base()
+	// parsers/clickhouse.py: this dialect's parser derives from parser.Parser, not BaseParser, so
+	// SUPPORTS_TABLE_QUERY stays False (parser.py:1945 default).
+	d.SupportsTableQuery = false
 	d.Name = "clickhouse"
 	// IS_PREDICATE_PRECEDENCE as the pinned parser resolves it (parsers/*.py, inherited when unset).
 	d.IsPredicatePrecedence = IsPredicatePrecedenceLow
