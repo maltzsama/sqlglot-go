@@ -516,23 +516,6 @@
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"END TRANSACTION"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"INSERT INTO foo AS f (x, y) VALUES (1, 2)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"INSERT INTO foo AS f (x, y) VALUES (1, 2) ON CONFLICT(x) DO UPDATE SET y = f.y + 1"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"a b\""}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"a\"\"b\""}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"a.b\""}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"aux db\".table_info = 'items'"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"aux db\".table_info(items)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"aux\"\"db\".table_info(items)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"aux.db\".table_info(items)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"select\""}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"x--comment\""}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA \"x; SELECT 123\""}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA 'a b'"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA 'aux db'.table_info(items)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA [a b]"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA [aux db].table_info(items)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA `a b`"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA `aux db`.table_info(items)"}
-{"dialect":"sqlite","category":"gen: canonicalization","sql":"PRAGMA main.\"table_info\"(items)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"REINDEX tbl"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT \"IIF\"(0, 1, 1, 2)"}
 {"dialect":"sqlite","category":"gen: canonicalization","sql":"SELECT * FROM station WHERE city IS NOT ''"}
