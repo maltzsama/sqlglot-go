@@ -2,6 +2,7 @@ package parser
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -3954,6 +3955,7 @@ func (p *Parser) parseFunctionCall(functions map[string]func([]exp.Expression) e
 			// DuckDB generator renders as UNNEST in a projection (never for a table source).
 			if result != nil && p.dialectFamily("postgres") && result.Kind() == exp.KindGenerateSeries {
 				result.Set("exploding", true)
+				pgNormalizeGenerateSeriesStep(result)
 			}
 		} else {
 			var name any = this
@@ -5021,4 +5023,26 @@ func snowflakeRankingWindowFunc(e exp.Expression) bool {
 		}
 	}
 	return false
+}
+
+// pgSimpleIntervalRE is SIMPLE_INTERVAL_RE (parsers/postgres.py:22): a number and a unit word, with
+// optional sign, whitespace and a fraction, e.g. "+1 day", ".5 seconds" or "1. hours".
+var pgSimpleIntervalRE = regexp.MustCompile(`^\s*(?:[+-]?\s*[0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*[a-zA-Z]+\s*$`)
+
+// pgNormalizeGenerateSeriesStep ports _build_generate_series (parsers/postgres.py:47-55): a simple
+// interval string step becomes an INTERVAL node, flagged when its text carries a fraction.
+func pgNormalizeGenerateSeriesStep(series exp.Expression) {
+	step := asExpr(series.Arg("step"))
+	if step == nil || step.Kind() != exp.KindLiteral || !step.IsString() || !pgSimpleIntervalRE.MatchString(step.Name()) {
+		return
+	}
+	interval := exp.MaybeParse("INTERVAL "+step.Name(), nil, false)
+	if interval == nil || interval.Kind() != exp.KindInterval {
+		return
+	}
+	fraction := strings.Contains(asExpr(interval.Arg("this")).Name(), ".")
+	if fraction {
+		interval.Set("fraction_in_string", true)
+	}
+	series.Set("step", interval)
 }

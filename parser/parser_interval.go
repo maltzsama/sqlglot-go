@@ -52,7 +52,13 @@ func (p *Parser) parseIntervalSpan(this exp.Expression) exp.Expression {
 		// Mirror upstream `exp.Literal.string(this.to_py())`: Python's str() of the
 		// number, which keeps decimals (1.0 -> "1.0") and the sign for Neg literals.
 		// fmt.Sprint on a float64 would drop the trailing ".0", so format explicitly.
-		this = exp.LiteralString(pyNumberString(this.ToPy()))
+		// A plain literal goes through Python's Decimal str, which keeps its digits as written and
+		// only drops a bare trailing dot (Decimal("1.") prints as 1), so no float round trip.
+		if this.Kind() == exp.KindLiteral {
+			this = exp.LiteralString(strings.TrimSuffix(this.Name(), "."))
+		} else {
+			this = exp.LiteralString(pyNumberString(this.ToPy()))
+		}
 	} else if this != nil && this.IsString() {
 		parts := intervalStringRE.FindAllStringSubmatch(this.Name(), -1)
 		if len(parts) > 0 && unit != nil {
