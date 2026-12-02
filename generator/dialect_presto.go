@@ -75,7 +75,7 @@ func init() {
 		exp.KindArrayToString:     prestoArrayToStringSQL,
 		exp.KindQuantile:          prestoCall("APPROX_PERCENTILE", "this", "quantile"),
 		exp.KindLastDay:           prestoCall("LAST_DAY_OF_MONTH", "this"),
-		exp.KindGenerateSeries:    prestoGenerateSeriesSQL,
+		exp.KindGenerateSeries:    hiveSequenceSQL,
 		exp.KindGenerateDateArray: sequenceSQL,
 		// generators/presto.py:393 exp.StrPosition: strposition_sql(supports_occurrence=True).
 		exp.KindStrPosition: strPositionTranspileSQL("STRPOS", false, true),
@@ -506,69 +506,6 @@ func prestoConcatFunctionSQL(g *Generator, e exp.Expression) string {
 	return "CONCAT(" + strings.Join(parts, ", ") + ")"
 }
 
-// prestoGenerateSeriesSQL renders SEQUENCE wrapped in UNNEST, with a normalized interval step.
-func prestoGenerateSeriesSQL(g *Generator, e exp.Expression) string {
-	start := asExpression(e.Arg("start"))
-	end := asExpression(e.Arg("end"))
-	step := asExpression(e.Arg("step"))
-	castTimestamp := false
-	for _, v := range []exp.Expression{start, end} {
-		if v == nil {
-			continue
-		}
-		if v.Kind() == exp.KindCurrentTimestamp {
-			castTimestamp = true
-		}
-		if dtype, ok := castResultDType(v); ok && (dtype == exp.DTypeTimestamp || dtype == exp.DTypeDate) {
-			castTimestamp = true
-		}
-	}
-	argSQL := func(v exp.Expression) string {
-		if v == nil {
-			return ""
-		}
-		if dtype, ok := castResultDType(v); ok && dtype == exp.DTypeTimestamp {
-			return g.gen(v)
-		}
-		if dtype, ok := castResultDType(v); ok && dtype == exp.DTypeDate {
-			return "CAST(" + g.gen(v) + " AS TIMESTAMP)"
-		}
-		if castTimestamp {
-			return "CAST(" + g.gen(v) + " AS TIMESTAMP)"
-		}
-		return g.gen(v)
-	}
-	if truthy(e.Arg("is_end_exclusive")) {
-		stepValue := asExpression(e.Arg("step"))
-		if stepValue == nil {
-			stepValue = exp.LiteralNumber("1")
-		}
-		endInt, endOK := hiveIntLiteral(end)
-		stepInt, stepOK := hiveIntLiteral(stepValue)
-		if endOK && stepOK {
-			end = exp.LiteralNumber(strconv.Itoa(endInt - stepInt))
-		} else {
-			end = exp.Paren(exp.Args{"this": exp.Sub(exp.Args{"this": end, "expression": stepValue})})
-		}
-	}
-	args := []string{argSQL(start), argSQL(end)}
-	if step != nil {
-		if step.Kind() == exp.KindLiteral && step.IsString() {
-			args = append(args, prestoIntervalFromString(step.Name()))
-		} else {
-			args = append(args, g.gen(step))
-		}
-	}
-	series := "SEQUENCE(" + strings.Join(args, ", ") + ")"
-	if !truthy(e.Arg("exploding")) {
-		return series
-	}
-	if parent := e.Parent(); parent != nil && parent.Kind() == exp.KindUnnest {
-		return series
-	}
-	return "UNNEST(" + series + ")"
-}
-
 func prestoTimestampSQL(g *Generator, e exp.Expression) string {
 	zone := asExpression(e.Arg("zone"))
 	if zone == nil {
@@ -584,22 +521,6 @@ func prestoTimestampSQL(g *Generator, e exp.Expression) string {
 		return "CAST(CAST(" + g.sqlKey(e, "this") + " AS TIMESTAMP) AS TIMESTAMP) AT TIME ZONE " + g.sqlKey(e, "zone")
 	}
 	return g.funcCall("TIMESTAMP", []any{e.This(), zone}, "(", ")", true)
-}
-
-// prestoIntervalFromString converts a Postgres step such as '  2   days  ' to INTERVAL '2' DAY.
-func prestoIntervalFromString(text string) string {
-	trimmed := strings.TrimSpace(text)
-	digits := ""
-	for len(trimmed) > 0 && (trimmed[0] == '-' || trimmed[0] == '+' || (trimmed[0] >= '0' && trimmed[0] <= '9')) {
-		digits += string(trimmed[0])
-		trimmed = trimmed[1:]
-	}
-	unit := strings.ToUpper(strings.TrimSpace(trimmed))
-	unit = strings.TrimSuffix(unit, "S")
-	if digits == "" {
-		return "'" + text + "'"
-	}
-	return "INTERVAL '" + digits + "' " + unit
 }
 
 // prestoWithSQL ports the With preprocess for recursive CTE column aliases.
@@ -979,22 +900,23 @@ func prestoTimeStrToTimeSQL(g *Generator, e exp.Expression) string {
 }
 
 // prestoTableSQL names a table-source GENERATE_SERIES through the UNNEST column alias.
+// prestoTableSQL ports the Presto Table preprocess, transforms.unnest_generate_series
+// (transforms.py:131-140, generators/presto.py:415): a GENERATE_SERIES table source becomes
+// UNNEST(SEQUENCE(...)), keeping an alias as the _u table with the source name as its column.
 func prestoTableSQL(g *Generator, e exp.Expression) string {
 	series := asExpression(e.This())
 	if series == nil || series.Kind() != exp.KindGenerateSeries {
 		return g.tableSQL(e)
 	}
-	rendered := g.gen(series)
-	alias := asExpression(e.Arg("alias"))
-	if alias == nil {
-		return rendered
+	unnest := exp.Unnest(exp.Args{"expressions": []exp.Expression{series}})
+	if alias := asExpression(e.Arg("alias")); alias != nil {
+		name := asExpression(alias.This())
+		unnest.Set("alias", exp.TableAlias(exp.Args{
+			"this":    exp.ToIdentifier("_u"),
+			"columns": []exp.Expression{name},
+		}))
 	}
-	if cols := listFromValue(alias.Arg("columns")); len(cols) == 0 {
-		if name := asExpression(alias.This()); name != nil {
-			return rendered + " AS _u(" + g.gen(name) + ")"
-		}
-	}
-	return rendered + " " + g.sqlKey(e, "alias")
+	return g.gen(unnest)
 }
 
 // prestoLateralSQL ports _explode_to_unnest_sql (generators/presto.py:206-225): a LATERAL
