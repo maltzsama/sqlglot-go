@@ -21,7 +21,9 @@ func init() {
 			"LISTAGG": func(p *Parser) exp.Expression {
 				// parsers/snowflake.py:1119-1123: LISTAGG defaults to an empty separator.
 				e := p.parseStringAgg()
-				if e != nil && e.Arg("separator") == nil {
+				// OpaqueFunctions (DEVIATIONS) can return an Anonymous call, which declares
+				// no separator arg — Set would panic on the unknown keyword.
+				if e != nil && e.Kind() == exp.KindGroupConcat && e.Arg("separator") == nil {
 					e.Set("separator", exp.LiteralString(""))
 				}
 				return e
