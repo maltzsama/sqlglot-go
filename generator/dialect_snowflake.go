@@ -340,7 +340,6 @@ func init() {
 		// generators/snowflake.py function renames (same-dialect spelling).
 		expressions.KindByteLength: renameFunc("OCTET_LENGTH"),
 		expressions.KindSHA2Digest: renameFunc("SHA2_BINARY"),
-		expressions.KindTimeSlice:  renameFunc("TIME_SLICE"),
 		expressions.KindDecodeCase: renameFunc("DECODE"),
 	}
 	registerDialectDispatch("snowflake", handlers)

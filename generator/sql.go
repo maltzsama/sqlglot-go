@@ -2646,6 +2646,23 @@ func (g *Generator) initcapSQL(e expressions.Expression) string {
 	return g.funcCall("INITCAP", []any{e.Arg("this"), delimiters}, "(", ")", true)
 }
 
+// timesliceSQL ports generator.py:6226-6235: only the base dialect serializes the internal
+// origin for round-tripping, and there a present origin with no kind implies kind=START.
+func (g *Generator) timesliceSQL(e expressions.Expression) string {
+	var kind, origin expressions.Expression
+	if g.dialect.Name == "base" {
+		origin = asExpression(e.Arg("origin"))
+		if origin != nil && e.Arg("kind") == nil {
+			kind = expressions.LiteralString("START")
+		}
+	}
+	if kind == nil {
+		kind = asExpression(e.Arg("kind"))
+	}
+	return g.funcCall("TIME_SLICE", []any{e.This(), e.Arg("expression"), e.Arg("unit"), kind, origin},
+		"(", ")", true)
+}
+
 // dateAddSQL ports the base generator's generic dateadd_sql (generator.py:5158-5164) for
 // exp.DateAdd, plus MySQL's and Postgres's per-dialect overrides
 // (generators/mysql.py:74-83 date_add_sql("ADD"), generators/postgres.py:55-77
