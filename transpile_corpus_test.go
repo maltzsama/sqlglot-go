@@ -270,30 +270,30 @@ func writeTranspileGaps(fails map[transpileGapKey]string) error {
 // A pin bump re-measures them (the pairs that drop out or change expectation are then gone from the
 // corpus); see the pin-bump commits in git history.
 const (
-	minPassTranspileBase        = 958
+	minPassTranspileBase        = 1092
 	minPassTranspileAthena      = 12
-	minPassTranspileBigQuery    = 749
-	minPassTranspileClickhouse  = 256
-	minPassTranspileDatabricks  = 291
+	minPassTranspileBigQuery    = 807
+	minPassTranspileClickhouse  = 262
+	minPassTranspileDatabricks  = 337
 	minPassTranspileDoris       = 104
 	minPassTranspileDremio      = 31
-	minPassTranspileDuckDB      = 1532
-	minPassTranspileHive        = 508
+	minPassTranspileDuckDB      = 1672
+	minPassTranspileHive        = 529
 	minPassTranspileMaterialize = 32
-	minPassTranspileMySQL       = 383
+	minPassTranspileMySQL       = 398
 	minPassTranspileOracle      = 203
-	minPassTranspilePostgres    = 486
-	minPassTranspilePresto      = 622
+	minPassTranspilePostgres    = 509
+	minPassTranspilePresto      = 628
 	minPassTranspileRedshift    = 204
 	minPassTranspileRisingWave  = 6
-	minPassTranspileSnowflake   = 1025
-	minPassTranspileSpark       = 850
-	minPassTranspileSpark2      = 91
-	minPassTranspileSQLite      = 279
+	minPassTranspileSnowflake   = 1089
+	minPassTranspileSpark       = 907
+	minPassTranspileSpark2      = 103
+	minPassTranspileSQLite      = 315
 	minPassTranspileStarrocks   = 102
 	minPassTranspileTeradata    = 136
-	minPassTranspileTrino       = 163
-	minPassTranspileTSQL        = 405
+	minPassTranspileTrino       = 195
+	minPassTranspileTSQL        = 407
 )
 
 // Total floors catch dropped failing records that pass floors cannot detect.

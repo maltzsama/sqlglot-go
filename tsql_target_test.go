@@ -28,3 +28,27 @@ func TestTSQLTargetTail(t *testing.T) {
 		}
 	}
 }
+
+func TestTSQLLegacyTableHints(t *testing.T) {
+	cases := []struct {
+		sql, want string
+	}{
+		{"SELECT * FROM t (NOLOCK)", "SELECT * FROM t WITH (NOLOCK)"},
+		{"SELECT * FROM t (NOLOCK) AS s", "SELECT * FROM t AS s WITH (NOLOCK)"},
+		{"SELECT * FROM t s (NOLOCK)", "SELECT * FROM t AS s WITH (NOLOCK)"},
+		{"SELECT * FROM t AS s (NOLOCK)", "SELECT * FROM t AS s WITH (NOLOCK)"},
+		// Upstream's guard (parsers/tsql.py:746-755) spares only a single bare hint; a
+		// multi-hint list or a hint-shaped argument keeps parsing as a function call.
+		{"SELECT * FROM t (NOLOCK, ROWLOCK)", "SELECT * FROM T(NOLOCK, ROWLOCK)"},
+		{"SELECT * FROM t (NOLOCK, ROWLOCK) AS s", "SELECT * FROM T(NOLOCK, ROWLOCK) AS s"},
+		{"SELECT * FROM t (rowlock + 1)", "SELECT * FROM T(rowlock + 1)"},
+		{"SELECT * FROM fn(snapshot, x)", "SELECT * FROM FN(snapshot, x)"},
+		{"SELECT * FROM dbo.fn(rowlock + 1)", "SELECT * FROM dbo.FN(rowlock + 1)"},
+	}
+	for _, tc := range cases {
+		out, err := sqlglot.Transpile(tc.sql, "tsql", "tsql", generator.Options{})
+		if err != nil || len(out) != 1 || out[0] != tc.want {
+			t.Errorf("%s\n got: %v %v\nwant: %s", tc.sql, out, err, tc.want)
+		}
+	}
+}

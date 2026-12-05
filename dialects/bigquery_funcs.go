@@ -258,6 +258,8 @@ func bigQueryBuildRegexpExtract(kind exp.Kind, defaultGroup exp.Expression) func
 		}
 		if kind == exp.KindRegexpExtract {
 			built.Set("null_if_pos_overflow", bigQueryRegexpExtractOverflowNull)
+			built.Set("null_if_no_match", true)
+			built.Set("empty_if_group_missing", false)
 		}
 		return built
 	}

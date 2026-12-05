@@ -1,15 +1,6 @@
 {"read":"","write":"","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM (VALUES (1), (2)) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT ARRAY_AGG(x ORDER BY y NULLS FIRST) FILTER(WHERE c > 1) FROM t"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT CUME_DIST() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT DENSE_RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(x) OVER (PARTITION BY a, b) FROM t"}
 {"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT JSON '{\"a\": 1}'"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(x) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT NTH_VALUE(x, 2) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT NTILE(2) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT PERCENT_RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT RANK() OVER (PARTITION BY a, b) FROM t"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"BITWISE_AND_AGG(x)"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"BITWISE_OR_AGG(x)"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"BITWISE_XOR_AGG(x)"}
@@ -26,23 +17,8 @@
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"VAR_POP(x)"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"WEEK_OF_YEAR(x)"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"YEAR_OF_WEEK_ISO(x)"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT CUME_DIST() OVER () FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT CUME_DIST() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT DENSE_RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT NTH_VALUE(x, 2) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT NTILE(2) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT PERCENT_RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT ROW_NUMBER() OVER () FROM t"}
-{"read":"","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT ROW_NUMBER() OVER (PARTITION BY a, b) FROM t"}
 {"read":"","write":"databricks","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"databricks","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM (VALUES (1), (2)) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
-{"read":"","write":"duckdb","category":"gen: cast/type","sql":"SELECT ARRAY_ALL(CAST(NULL AS INT[]), x -> x > 0)"}
-{"read":"","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT ARRAY_ALL([0, NULL], x -> x > 0)"}
-{"read":"","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT ARRAY_ALL([1, 2], x -> x > 0)"}
-{"read":"","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT ARRAY_ALL([1, NULL], x -> x > 0)"}
-{"read":"","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT ARRAY_ALL([NULL], x -> x > 0)"}
-{"read":"","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT ARRAY_ALL([], x -> x > 0)"}
 {"read":"","write":"duckdb","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"duckdb","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM (VALUES (1), (2)) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"postgres","category":"gen: transpile mismatch","sql":"ARRAY_ANY(arr, x -> pred)"}
@@ -50,16 +26,6 @@
 {"read":"","write":"redshift","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"redshift","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM (VALUES (1), (2)) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE * WHEN NOT MATCHED THEN INSERT *"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT CUME_DIST() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT DENSE_RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(x) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(x) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT NTH_VALUE(x, 2) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT NTILE(2) OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT PERCENT_RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT RANK() OVER (PARTITION BY a, b) FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT ROW_NUMBER() OVER () FROM t"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT ROW_NUMBER() OVER (PARTITION BY a, b) FROM t"}
 {"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SUM(x) FILTER(WHERE c = 'US'), COUNT(*) FILTER(WHERE c > 1), COUNT(DISTINCT x) FILTER(WHERE c > 1) FROM t"}
 {"read":"","write":"snowflake","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"snowflake","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM (VALUES (1), (2)) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
@@ -87,26 +53,7 @@
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"((SELECT 1 AS x, 2 AS x UNION SELECT 3, 4)) INTERSECT SELECT 1, 2"}
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"(SELECT 1 UNION SELECT 2) /* keep */ INTERSECT SELECT 3"}
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"(SELECT 1 UNION SELECT 2) INTERSECT SELECT 3"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"CAST(a AS DATETIME)"}
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 1 UNION (SELECT 2 INTERSECT SELECT 3)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('2014-09-01 12:34:56' AS DATETIME)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('2014-09-01 12:34:56' AS TIME)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('2014-09-01 12:34:56' AS TIMESTAMP)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('2014-09-01 12:34:56' AS TIMESTAMPNTZ)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('{\"a\": 1}' AS JSON)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('{\"a\": 1}' AS JSONB)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS DATETIME)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS JSON)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS JSONB)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS TIME)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS TIMESTAMP)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS TIMESTAMPNTZ)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS DATETIME)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSON) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSONB) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIME)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIMESTAMP)"}
-{"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS TIMESTAMPNTZ)"}
 {"read":"","write":"trino","category":"gen: transpile mismatch","sql":"SELECT ADD_MONTHS(d, 1)"}
 {"read":"","write":"tsql","category":"gen: cast/type","sql":"SELECT CAST('<a/>' AS XML) AS x UNION ALL SELECT CAST('<b/>' AS XML) AS x OFFSET 1"}
 {"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM (SELECT a FROM x UNION ALL SELECT a FROM y OFFSET 1) AS u LIMIT 1"}
@@ -131,22 +78,11 @@
 {"read":"bigquery","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT IS_INF(x)"}
 {"read":"bigquery","write":"databricks","category":"gen: cast/type","sql":"SELECT EXTRACT(ISOWEEK FROM DATE '2017-01-01') AS w"}
 {"read":"bigquery","write":"databricks","category":"gen: cast/type","sql":"SELECT EXTRACT(ISOYEAR FROM DATE '2018-12-31') AS y"}
-{"read":"bigquery","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT * FROM tbl CROSS JOIN UNNEST(col) AS ref WITH OFFSET"}
-{"read":"bigquery","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT * FROM tbl CROSS JOIN UNNEST(col) AS ref WITH OFFSET AS pos"}
-{"read":"bigquery","write":"duckdb","category":"gen: cast/type","sql":"SELECT ARRAY_TO_STRING(['cake', 'pie', NULL], '--', 'MISSING') AS text"}
 {"read":"bigquery","write":"duckdb","category":"gen: cast/type","sql":"SELECT EXTRACT(ISOWEEK FROM DATE '2017-01-01') AS w"}
 {"read":"bigquery","write":"duckdb","category":"gen: cast/type","sql":"SELECT b'a'"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_EXTRACT('Abc', 'abc')"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_EXTRACT('b', '(a)?b')"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_EXTRACT('b', '(a*)b')"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_EXTRACT('b', 'a*')"}
 {"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT JSON_EXTRACT_SCALAR(j, '$.a') IS NOT NULL FROM t"}
 {"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT JSON_VALUE(j, '$.a') IS NOT NULL FROM t"}
 {"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT MAKE_INTERVAL(1, day => '2\\'; SELECT 1; --')"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT REGEXP_EXTRACT(abc, 'pattern(group)') FROM table"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT REGEXP_EXTRACT(abc, 'pattern(group)', 1) FROM table"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT REGEXP_EXTRACT(abc, 'pattern(group)', 1, 1) FROM table"}
-{"read":"bigquery","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT REGEXP_EXTRACT(abc, 'pattern(group)', 2) FROM table"}
 {"read":"bigquery","write":"materialize","category":"gen: transpile mismatch","sql":"b''"}
 {"read":"bigquery","write":"materialize","category":"gen: transpile mismatch","sql":"b'\\x00\\xff\\\\\\'\\n'"}
 {"read":"bigquery","write":"materialize","category":"gen: transpile mismatch","sql":"b'\\xc3\\xa9'"}
@@ -154,15 +90,6 @@
 {"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT -DIV(7, 2)"}
 {"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT 10 / DIV(4, 2)"}
 {"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT 300 * DIV(1000, 300) + 120"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL -2 HOUR) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL -2 MINUTE) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL -2 SECOND) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL 0 HOUR) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL 0 MINUTE) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL 0 SECOND) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL 2 HOUR) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL 2 MINUTE) FROM t"}
-{"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL 2 SECOND) FROM t"}
 {"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DIV(10 + 2, 3 + 1)"}
 {"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DIV(10, 2) / DIV(4, 3)"}
 {"read":"bigquery","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT DIV(10, DIV(4, 2))"}
@@ -263,11 +190,6 @@
 {"read":"databricks","write":"databricks","category":"gen: cast/type","sql":"CAST(x AS TIMESTAMP(6) WITHOUT TIME ZONE)"}
 {"read":"databricks","write":"databricks","category":"gen: ddl/properties","sql":"CREATE TABLE t (ts TIMESTAMP(9))"}
 {"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"CAST(x AS TIMESTAMP(6) WITHOUT TIME ZONE)"}
-{"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"SLICE(ARRAY(1, 2, 3), -2, 2)"}
-{"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"SLICE(ARRAY(1, 2, 3), -4, 2)"}
-{"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, 2, n)"}
-{"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, s, 2)"}
-{"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, s, n)"}
 {"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"UNIFORM(1, 10)"}
 {"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"UNIFORM(1, 10, 5)"}
 {"read":"databricks","write":"duckdb","category":"gen: transpile mismatch","sql":"ARRAY_INSERT(ARRAY(1, 2, 3), -1, 99)"}
@@ -345,7 +267,6 @@
 {"read":"duckdb","write":"presto","category":"gen: transpile mismatch","sql":"ARRAY_SLICE(x, 3, 2)"}
 {"read":"duckdb","write":"presto","category":"gen: transpile mismatch","sql":"SELECT ARRAY_SLICE([1, 2, 3, 4], 2, 3)"}
 {"read":"duckdb","write":"redshift","category":"gen: transpile mismatch","sql":"SELECT REGEXP_MATCHES('ThOmAs', 'thomas', 'i')"}
-{"read":"duckdb","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT STRPTIME('2024-5-9', '%Y-%m-%-d')"}
 {"read":"duckdb","write":"spark","category":"gen: transpile mismatch","sql":"ARRAY_SLICE(x, 0, 2)"}
 {"read":"duckdb","write":"spark","category":"gen: transpile mismatch","sql":"ARRAY_SLICE(x, 3, 2)"}
 {"read":"duckdb","write":"spark","category":"gen: transpile mismatch","sql":"SELECT ARRAY_SLICE([1, 2, 3, 4], 2, 3)"}
@@ -360,9 +281,6 @@
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT * FROM RANGE(1, 5)"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT * FROM RANGE(5, 1, -1)"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 0 UNION ALL (SELECT a FROM t ORDER BY a DESC LIMIT 1)"}
-{"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('{\"a\": 1}' AS JSON)"}
-{"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS JSON)"}
-{"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSON) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT COALESCE(SUM(x), 0) FROM t GROUP BY () HAVING COUNT(*) > 1"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"duckdb","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT COUNT(*) FROM t GROUP BY ()"}
@@ -408,9 +326,7 @@
 {"read":"hive","write":"spark2","category":"parse: Invalid expression / Unexpected token","sql":"FROM x INSERT OVERWRITE TABLE a SELECT k"}
 {"read":"hive","write":"trino","category":"gen: transpile mismatch","sql":"SELECT EXISTS(arr, x -> x > 2)"}
 {"read":"hive","write":"tsql","category":"gen: ddl/properties","sql":"ALTER TABLE Payments ADD COLUMNS (Stock DECIMAL(38, 0), dropid VARCHAR(500))"}
-{"read":"mysql","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 DAY), INTERVAL 1 MONTH)"}
 {"read":"mysql","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(TIMESTAMPADD(HOUR, 1, CURRENT_TIMESTAMP), INTERVAL 1 MONTH)"}
-{"read":"mysql","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 MONTH)"}
 {"read":"mysql","write":"bigquery","category":"gen: transpile mismatch","sql":"a % b"}
 {"read":"mysql","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT DATE_FORMAT(x, '%H:%i %M %W')"}
 {"read":"mysql","write":"clickhouse","category":"gen: transpile mismatch","sql":"a % b"}
@@ -478,26 +394,6 @@
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT ISNULL(NULL = NULL)"}
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT TRUE XOR FALSE AND FALSE"}
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"a % b"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB('2024-01-01 10:00:00.123456', INTERVAL 2 HOUR)"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' HOUR) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' MINUTE) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' SECOND) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '0' HOUR) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '0' MINUTE) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '0' SECOND) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '2' HOUR) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '2' MINUTE) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL '2' SECOND) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL NULL HOUR) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL NULL MINUTE) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL NULL SECOND) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 HOUR) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 MINUTE) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 SECOND) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n HOUR) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n MINUTE) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n SECOND) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT ts < DATE_SUB(ts, INTERVAL 2 HOUR) FROM t"}
 {"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB('2024-01-01 10:00:00.123456', INTERVAL 2 HOUR)"}
 {"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' HOUR) FROM t"}
 {"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' MINUTE) FROM t"}
@@ -520,14 +416,8 @@
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL 2 HOUR) FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL 30 MINUTE) FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_ADD(d, INTERVAL 45 SECOND) FROM t"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL '+2' DAY) FROM t"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL (SELECT 1) DAY) FROM t"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL (n + 1) DAY) FROM t"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL -2 DAY) FROM t"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL -n DAY) FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL 1 MONTH) FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL 2 HOUR) FROM t"}
-{"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(d, INTERVAL n DAY) FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT GROUP_CONCAT(DISTINCT x SEPARATOR ',') FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT ISNULL(NOT TRUE)"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT ISNULL(NULL = NULL)"}
@@ -605,8 +495,6 @@
 {"read":"oracle","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST(x AS TIMESTAMP), 'DD')"}
 {"read":"oracle","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST(x AS TIMESTAMP), 'HH')"}
 {"read":"oracle","write":"tsql","category":"gen: cast/type","sql":"TRUNC(CAST(x AS TIMESTAMP), 'MI')"}
-{"read":"postgres","write":"","category":"gen: transpile mismatch","sql":"SELECT (SELECT 1 UNION SELECT 2 INTERSECT SELECT 3 ORDER BY 1)"}
-{"read":"postgres","write":"","category":"gen: transpile mismatch","sql":"SELECT 1 UNION SELECT 2 INTERSECT SELECT 3 ORDER BY 1 LIMIT 10 OFFSET 2"}
 {"read":"postgres","write":"","category":"gen: transpile mismatch","sql":"x ? y"}
 {"read":"postgres","write":"bigquery","category":"gen: transpile mismatch","sql":"CARDINALITY(arr)"}
 {"read":"postgres","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT MAKE_DATE(2024, 1, 31)"}
@@ -621,30 +509,9 @@
 {"read":"postgres","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT foo -> '12'"}
 {"read":"postgres","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT payload -> 'amount', payload ->> 'amount'"}
 {"read":"postgres","write":"clickhouse","category":"gen: transpile mismatch","sql":"VAR_POP(x)"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '  +1 day  ')"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+ 1 day')"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+1 day')"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '+0.5 seconds')"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '.5 seconds')"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '+1. hours')"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '1. hours')"}
-{"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-03', '+12 hours')"}
 {"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT EXTRACT('isodow' FROM DATE '2024-06-16')"}
 {"read":"postgres","write":"databricks","category":"gen: cast/type","sql":"SELECT EXTRACT(ISODOW FROM DATE '2024-06-16')"}
 {"read":"postgres","write":"databricks","category":"gen: transpile mismatch","sql":"SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount)"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '  +1 day  ')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+ 1 day')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+1 day')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '+0.5 seconds')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '.5 seconds')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '0.5 seconds')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 01:00:00', '+0.5 hours')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 01:00:00', '.5 hours')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '+1. hours')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '1. hours')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 01:00:00', TIMESTAMP '2024-01-01 00:00:00', '-0.5 hours')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-03', '+12 hours')"}
-{"read":"postgres","write":"duckdb","category":"gen: cast/type","sql":"SELECT ARRAY_TO_STRING(ARRAY[1, 2, 3, NULL, 5], ',', '*')"}
 {"read":"postgres","write":"duckdb","category":"gen: transpile mismatch","sql":"CARDINALITY(arr)"}
 {"read":"postgres","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT ARRAY_REMOVE(ARRAY[TRUE, FALSE, NULL], _u OR FALSE) FROM (VALUES (TRUE)) AS t(_u)"}
 {"read":"postgres","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT BTRIM(x, 'ab')"}
@@ -663,14 +530,6 @@
 {"read":"postgres","write":"materialize","category":"gen: transpile mismatch","sql":"SELECT CARDINALITY(arr) FROM t"}
 {"read":"postgres","write":"mysql","category":"gen: transpile mismatch","sql":"WITH x AS (SELECT 1 AS id), y AS (SELECT 2 AS id) SELECT COALESCE(x.id, y.id) AS id FROM x FULL JOIN y ON x.id = y.id ORDER BY 1 LIMIT 1 OFFSET 1"}
 {"read":"postgres","write":"oracle","category":"gen: transpile mismatch","sql":"SELECT VARIANCE(x) FROM t"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '  +1 day  ')"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+ 1 day')"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+1 day')"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '+0.5 seconds')"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '.5 seconds')"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '+1. hours')"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '1. hours')"}
-{"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-03', '+12 hours')"}
 {"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT DATE_PART('minute', timestamp '2023-01-04 04:05:06.789')"}
 {"read":"postgres","write":"postgres","category":"gen: cast/type","sql":"SELECT DATE_PART('month', date '20220502')"}
 {"read":"postgres","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT 'prefix' || JSON_EXTRACT_SCALAR(a, '$') FROM t"}
@@ -696,20 +555,10 @@
 {"read":"postgres","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SHA256(x)"}
 {"read":"postgres","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SHA384(x)"}
 {"read":"postgres","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SHA512(x)"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '  +1 day  ')"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+ 1 day')"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+1 day')"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '+0.5 seconds')"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '.5 seconds')"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '+1. hours')"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '1. hours')"}
-{"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-03', '+12 hours')"}
 {"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT EXTRACT('isodow' FROM DATE '2024-06-16')"}
 {"read":"postgres","write":"spark","category":"gen: cast/type","sql":"SELECT EXTRACT(ISODOW FROM DATE '2024-06-16')"}
 {"read":"postgres","write":"spark","category":"gen: transpile mismatch","sql":"CARDINALITY(arr)"}
 {"read":"postgres","write":"spark","category":"gen: transpile mismatch","sql":"SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount)"}
-{"read":"postgres","write":"sqlite","category":"gen: cast/type","sql":"SELECT '{\"a\": 1}'::JSON ->> 'a'"}
-{"read":"postgres","write":"sqlite","category":"gen: cast/type","sql":"SELECT '{\"a\": 1}'::JSONB ->> 'a'"}
 {"read":"postgres","write":"sqlite","category":"gen: cast/type","sql":"SELECT RANDOM() < 0.1"}
 {"read":"postgres","write":"sqlite","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INT GENERATED BY DEFAULT AS IDENTITY)"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"((SELECT 2 INTERSECT SELECT 2) ORDER BY 1) UNION ALL SELECT 3"}
@@ -723,13 +572,7 @@
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 9 UNION ALL (((SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3) ORDER BY 1 LIMIT 2) OFFSET 1)"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 9 UNION ALL ((SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3) ORDER BY 1 DESC LIMIT 1 OFFSET 1)"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 9 UNION ALL ((SELECT 1 UNION ALL SELECT 2) OFFSET 1)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('{\"a\": 1}' AS JSON)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST('{\"a\": 1}' AS JSONB)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS JSON)"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(NULL AS JSONB)"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(d AS TIMESTAMP) + INTERVAL '1 day' FROM t"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSON) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
-{"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CAST(x AS JSONB) FROM (SELECT '{\"a\": 1}' AS x) AS t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CURRENT_TIMESTAMP - INTERVAL '7 days'"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT GREATEST(NULL, 1)"}
@@ -742,15 +585,6 @@
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT d + INTERVAL '1 day' FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT d - INTERVAL '2 hours' FROM t"}
 {"read":"postgres","write":"sqlite","category":"gen: transpile mismatch","sql":"WITH t AS (SELECT 1 AS x) (SELECT x FROM t UNION ALL SELECT 2) ORDER BY 1 DESC LIMIT 1"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '  +1 day  ')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+ 1 day')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(DATE '2024-01-01', DATE '2024-01-05', '+1 day')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '+0.5 seconds')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '.5 seconds')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 00:00:02', '0.5 seconds')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '+1. hours')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01 00:00:00', TIMESTAMP '2024-01-01 02:00:00', '1. hours')"}
-{"read":"postgres","write":"trino","category":"gen: cast/type","sql":"SELECT * FROM GENERATE_SERIES(TIMESTAMP '2024-01-01', TIMESTAMP '2024-01-03', '+12 hours')"}
 {"read":"postgres","write":"tsql","category":"gen: cast/type","sql":"SELECT DATE_PART('day', '2017-01-02'::DATE)"}
 {"read":"postgres","write":"tsql","category":"gen: cast/type","sql":"SELECT DATE_PART('month', '2017-03-01'::DATE)"}
 {"read":"postgres","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT MAKE_DATE(2024, 1, 31)"}
@@ -761,7 +595,6 @@
 {"read":"presto","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT JSON '{\"a\": 1}'"}
 {"read":"presto","write":"clickhouse","category":"gen: transpile mismatch","sql":"WEEK(x)"}
 {"read":"presto","write":"duckdb","category":"gen: cast/type","sql":"DATE_TRUNC('HOUR', CAST('10:11:12' AS TIME))"}
-{"read":"presto","write":"duckdb","category":"gen: cast/type","sql":"SELECT ARRAY_JOIN(ARRAY[1, 2, 3, NULL, 5], ',', '*')"}
 {"read":"presto","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT IF(a, 1)"}
 {"read":"presto","write":"postgres","category":"gen: transpile mismatch","sql":"CARDINALITY(arr)"}
 {"read":"redshift","write":"databricks","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INTEGER) DISTSTYLE KEY DISTKEY(a) SORTKEY(a)"}
@@ -804,57 +637,12 @@
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"DATE_TRUNC('MONTH', CAST('2024-05-09' AS DATE))"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"DATE_TRUNC('MONTH', CAST(NULL AS DATE))"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"DATE_TRUNC('YEAR', CAST('2024-06-15' AS DATE))"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT CAST(NULL AS TIMESTAMP_LTZ(0))"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT CAST(NULL AS TIMESTAMP_LTZ(3))"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT CAST(NULL AS TIMESTAMP_LTZ(6))"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT CAST(NULL AS TIMESTAMP_LTZ(9))"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT RANDOM()"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT RANDOM(123)"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT RANDSTR(10, RANDOM())"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_FROM_PARTS(12, 34, 56, 987654321)"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(CAST('2024-03-15' AS DATE), 1, 'WK')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(DATE '2021-03-18', 8, 'DAY')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(DATE '2021-03-18', 8, 'DAY', 'END')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(DATE '2024-03-15', 1, 'DAY')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(DATE '2024-03-15', 1, 'DAY', 'END')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(DATE '2024-03-15', 1, 'WEEK', 'END')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(DATE '2024-03-15', 2, 'WEEK')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(TIMESTAMP '2024-03-15 14:37:42', 1, 'HOUR')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(TIMESTAMP '2024-03-15 14:37:42', 1, 'HOUR', 'END')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(TIMESTAMP '2024-03-15 14:37:42', 1, 'QUARTER')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(TIMESTAMP '2024-03-15 14:37:42', 15, 'MINUTE')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TIME_SLICE(d, 1, 'DAY') FROM t"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TRY_TO_DECIMAL('12.3456', 10, 2)"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"SELECT TRY_TO_NUMBER('12.3456')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'DD Mon YYYY')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Dd')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Dy')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Mmmm')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Mon xZz')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Mon')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Yy')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dD')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dDyYyYmM')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dY')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dd')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dy')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'mMmM')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'mOn')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_CHAR(TIMESTAMP '2024-05-09 13:02:03.123', 'YyYy-Mm-dD\"T\"Hh24:mI:sS.fF3')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'DD Mon YYYY')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Dd')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Dy')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Mmmm')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Mon xZz')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Mon')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Yy')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dD')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dDyYyYmM')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dY')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dd')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dy')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'mMmM')"}
-{"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'mOn')"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-09' AS DATE), 'HOUR')"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST('2024-05-09' AS DATE), 'MONTH')"}
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"TRUNC(CAST(NULL AS DATE), 'HOUR')"}
@@ -866,28 +654,9 @@
 {"read":"snowflake","write":"duckdb","category":"gen: cast/type","sql":"UUID_STRING('fe971b24-9572-4005-b22f-351e9c09274d', 'foo')"}
 {"read":"snowflake","write":"duckdb","category":"gen: ddl/properties","sql":"CREATE OR REPLACE INTERACTIVE TABLE t CLUSTER BY (a) AS SELECT a FROM s"}
 {"read":"snowflake","write":"duckdb","category":"gen: ddl/properties","sql":"CREATE SCOPED TEMPORARY TABLE t (a INT)"}
-{"read":"snowflake","write":"duckdb","category":"gen: ddl/properties","sql":"CREATE TABLE table1 (ts TIMESTAMP_LTZ(0))"}
-{"read":"snowflake","write":"duckdb","category":"gen: ddl/properties","sql":"CREATE TABLE table1 (ts TIMESTAMP_LTZ(3))"}
-{"read":"snowflake","write":"duckdb","category":"gen: ddl/properties","sql":"CREATE TABLE table1 (ts TIMESTAMP_LTZ(6))"}
-{"read":"snowflake","write":"duckdb","category":"gen: ddl/properties","sql":"CREATE TABLE table1 (ts TIMESTAMP_LTZ(9))"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"LOCALTIMESTAMP"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"NORMAL(0, 1, 42)"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"NORMAL(10.5, 2.5, RANDOM(5))"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('AB', '(a)(b)', 1, 1, 'i', 2)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('Abc', 'abc')"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('a1b2c3', 'a[0-9]', 1, 1, 'e')"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('abb', '(a)?b', 1, 2, 'e', 1)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('abb', '(a)?b', 1, n, 'e', 1)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('b', '(a)?b', 1, 1, 'e', 1)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('b', '(a*)b', 1, 1, 'e', 1)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('b', 'a*')"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR('x', '(a)?b', 1, 1, 'e', 1)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR(subject, pattern)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR(subject, pattern, 1, 1, 'e')"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR(subject, pattern, 1, 1, 'e', 0)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR(subject, pattern, 1, 1, 'e', 1)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR(subject, pattern, 3)"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR_ALL(subject, pattern, 1, 1, 'e')"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT * FROM t ASOF JOIN u MATCH_CONDITION (t.ts < u.ts) ON t.id = u.id AND t.category = u.category"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT * FROM t ASOF JOIN u MATCH_CONDITION (t.ts <= u.ts) ON t.id = u.id AND t.category = u.category"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT * FROM t ASOF JOIN u MATCH_CONDITION (t.ts > u.ts) ON t.id = u.id AND t.category = u.category"}
@@ -897,11 +666,6 @@
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT BASE64_ENCODE(TO_BINARY('FBFF', 'HEX'), 0, '-')"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT BASE64_ENCODE(TO_BINARY('FBFF', 'HEX'), 0, '-_')"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT BASE64_ENCODE(TO_BINARY('FBFF', 'HEX'), 0, '/+=')"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(DISTINCT col) FROM t"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(DISTINCT col) WITHIN GROUP (ORDER BY col) FROM t"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(col) FROM t"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(col) OVER (PARTITION BY k) FROM t"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(col) WITHIN GROUP (ORDER BY col) FROM t"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT REGEXP_COUNT('Hello World', 'L', 1, 'im')"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT REGEXP_INSTR(subject, pattern, 1, 1, 0, 'im')"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT REGEXP_INSTR(subject, pattern, 5)"}
@@ -913,28 +677,6 @@
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION ALL SELECT TOP 1 2 AS x"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION SELECT TOP 1 2 AS x"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT x, y FROM t ORDER BY all DESC NULLS LAST"}
-{"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"TO_TIMESTAMP('2024-05-09 01:02:03 PM', 'YyYy-Mm-dD Hh12:mI:sS pM')"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, -2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 0, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, '2024-01-01 10:00:00.123456')"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, CAST('2024-01-01' AS DATE))"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, NULL, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, n, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, -2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, 0, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, 2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, NULL, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, n, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, -2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, 0, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, 2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, NULL, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, n, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT ts < DATEADD(HOUR, 2, ts) FROM t"}
 {"read":"snowflake","write":"mysql","category":"gen: transpile mismatch","sql":"TRUNC(3.14159)"}
 {"read":"snowflake","write":"oracle","category":"gen: ddl/properties","sql":"CREATE SCOPED TEMPORARY TABLE t (a INT)"}
 {"read":"snowflake","write":"oracle","category":"gen: transpile mismatch","sql":"SELECT t1.c1, t2.c2 FROM t1, t2 WHERE t1.c1 = t2.c2 (+)"}
@@ -942,118 +684,21 @@
 {"read":"snowflake","write":"postgres","category":"gen: cast/type","sql":"DATEDIFF(MONTH, '2026-01-31', '2026-03-01')"}
 {"read":"snowflake","write":"postgres","category":"gen: cast/type","sql":"DATEDIFF(YEAR, '2025-12-31', '2026-01-01')"}
 {"read":"snowflake","write":"postgres","category":"gen: transpile mismatch","sql":"LOCALTIMESTAMP"}
-{"read":"snowflake","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(DISTINCT col) FROM t"}
-{"read":"snowflake","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(DISTINCT col) WITHIN GROUP (ORDER BY col) FROM t"}
-{"read":"snowflake","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(col) FROM t"}
-{"read":"snowflake","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT LISTAGG(col) WITHIN GROUP (ORDER BY col) FROM t"}
 {"read":"snowflake","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT SHA2(x, 256)"}
 {"read":"snowflake","write":"presto","category":"gen: cast/type","sql":"TRY_TO_NUMBER(x)"}
 {"read":"snowflake","write":"presto","category":"gen: transpile mismatch","sql":"ARRAY_GENERATE_RANGE(0, 3)"}
 {"read":"snowflake","write":"redshift","category":"gen: transpile mismatch","sql":"SELECT t1.c1, t2.c2 FROM t1, t2 WHERE t1.c1 = t2.c2 (+)"}
 {"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"\n            SELECT\n              uc.user_id,\n              uc.start_ts AS ts,\n              CASE\n                WHEN uc.start_ts::DATE >= '2023-01-01' AND uc.country_code IN ('US') AND uc.user_id NOT IN (\n                  SELECT DISTINCT\n                    _id\n                  FROM\n                    users,\n                    LATERAL FLATTEN(INPUT => PARSE_JSON(flags)) datasource\n                  WHERE datasource.value:name = 'something'\n                )\n                  THEN 'Sample1'\n                  ELSE 'Sample2'\n              END AS entity\n            FROM user_countries AS uc\n            LEFT JOIN (\n              SELECT user_id, MAX(IFF(service_entity IS NULL,1,0)) AS le_null\n              FROM accepted_user_agreements\n              GROUP BY 1\n            ) AS aua\n              ON uc.user_id = aua.user_id\n            "}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'DD Mon YYYY')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Dd')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Dy')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Mmmm')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Mon xZz')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Mon')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'Yy')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dD')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dDyYyYmM')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dY')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dd')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'dy')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'mMmM')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(DATE '2024-05-09', 'mOn')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_CHAR(TIMESTAMP '2024-05-09 13:02:03.123', 'YyYy-Mm-dD\"T\"Hh24:mI:sS.fF3')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'DD Mon YYYY')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Dd')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Dy')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Mmmm')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Mon xZz')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Mon')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'Yy')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dD')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dDyYyYmM')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dY')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dd')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'dy')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'mMmM')"}
-{"read":"snowflake","write":"snowflake","category":"gen: cast/type","sql":"TO_VARCHAR(DATE '2024-05-09', 'mOn')"}
 {"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"LOCALTIMESTAMP"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR(subject, pattern, 1, 1, 'e', 0)"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"REGEXP_SUBSTR_ALL(subject, pattern, 1, 1, 'e', 0)"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(TABLE1.COLUMN1 IGNORE NULLS) OVER (PARTITION BY RANDOM_COLUMN1, RANDOM_COLUMN2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS MY_ALIAS FROM TABLE1"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(TABLE1.COLUMN1 RESPECT NULLS) OVER (PARTITION BY RANDOM_COLUMN1, RANDOM_COLUMN2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS MY_ALIAS FROM TABLE1"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(TABLE1.COLUMN1) IGNORE NULLS OVER (PARTITION BY RANDOM_COLUMN1, RANDOM_COLUMN2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS MY_ALIAS FROM TABLE1"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(TABLE1.COLUMN1) OVER (PARTITION BY RANDOM_COLUMN1, RANDOM_COLUMN2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS MY_ALIAS FROM TABLE1"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(TABLE1.COLUMN1) RESPECT NULLS OVER (PARTITION BY RANDOM_COLUMN1, RANDOM_COLUMN2 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS MY_ALIAS FROM TABLE1"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(is_deleted) IGNORE NULLS OVER (PARTITION BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(is_deleted) IGNORE NULLS OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(is_deleted) OVER (PARTITION BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(is_deleted) OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(is_deleted) RESPECT NULLS OVER (PARTITION BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT FIRST_VALUE(is_deleted) RESPECT NULLS OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(is_deleted) IGNORE NULLS OVER (PARTITION BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(is_deleted) IGNORE NULLS OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(is_deleted) OVER (PARTITION BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(is_deleted) OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(is_deleted) RESPECT NULLS OVER (PARTITION BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT LAST_VALUE(is_deleted) RESPECT NULLS OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT NTH_VALUE(is_deleted, 2) FROM FIRST IGNORE NULLS OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT NTH_VALUE(is_deleted, 2) FROM LAST RESPECT NULLS OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT NTH_VALUE(is_deleted, 2) OVER (PARTITION BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS nth_is_deleted FROM my_table"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT NTH_VALUE(is_deleted, 2) OVER (PARTITION BY id) AS nth_is_deleted FROM my_table"}
 {"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x EXCEPT SELECT TOP 1 2 AS x"}
 {"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x INTERSECT SELECT TOP 1 2 AS x"}
 {"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION ALL SELECT TOP 1 2 AS x"}
 {"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION SELECT TOP 1 2 AS x"}
-{"read":"snowflake","write":"snowflake","category":"gen: transpile mismatch","sql":"TO_TIMESTAMP('2024-05-09 01:02:03 PM', 'YyYy-Mm-dD Hh12:mI:sS pM')"}
 {"read":"snowflake","write":"snowflake","category":"parse: Invalid expression / Unexpected token","sql":"MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE ALL BY NAME WHEN NOT MATCHED THEN INSERT ALL BY NAME"}
-{"read":"snowflake","write":"spark","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, CAST('2024-01-01 10:00:00' AS TIMESTAMP_NTZ))"}
-{"read":"snowflake","write":"spark","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, CAST('2024-01-01' AS DATE))"}
 {"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"LOCALTIMESTAMP"}
 {"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT ARRAY_INSERT(['a', 'b', 'c'], -1, 'z')"}
 {"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT ARRAY_INSERT(['a', 'b', 'c'], 2, 'z')"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(HOUR, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(HOUR, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(HOUR, 2, '2024-01-01 10:00:00.123456')"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(HOUR, 2, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(HOUR, NULL, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(HOUR, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(HOUR, n, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MICROSECOND, -500, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MICROSECOND, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MICROSECOND, 500, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MILLISECOND, -500, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MILLISECOND, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MILLISECOND, 500, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MINUTE, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MINUTE, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MINUTE, 2, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MINUTE, NULL, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MINUTE, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(MINUTE, n, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(SECOND, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(SECOND, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(SECOND, 2, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(SECOND, NULL, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(SECOND, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATEADD(SECOND, n, ts) FROM t"}
 {"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT TO_TIMESTAMP(x, 'YYYY-MM-DD HH24:MI:SS.FF3')"}
-{"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT ts < DATEADD(HOUR, 2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, '2024-01-01 10:00:00.123456')"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, CAST('2024-01-01' AS DATE))"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, 2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, 2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, 0, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, 2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT ts < DATEADD(HOUR, 2, ts) FROM t"}
 {"read":"snowflake","write":"sqlite","category":"gen: cast/type","sql":"DATEDIFF(DAY, b, a)"}
 {"read":"snowflake","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"snowflake","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT TIME_SLICE(dt, 1, 'DAY', 'START')"}
@@ -1084,11 +729,6 @@
 {"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SELECT CONCAT_WS(NULL, ARRAY())"}
 {"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SELECT CONCAT_WS(NULL, CAST(NULL AS ARRAY<STRING>))"}
 {"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SELECT DATE_FORMAT(x, 'yyyy-MM-dd HH:mm:ss.SSS')"}
-{"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SLICE(ARRAY(1, 2, 3), -2, 2)"}
-{"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SLICE(ARRAY(1, 2, 3), -4, 2)"}
-{"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, 2, n)"}
-{"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, s, 2)"}
-{"read":"spark","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, s, n)"}
 {"read":"spark","write":"duckdb","category":"gen: transpile mismatch","sql":"ARRAY_INSERT(ARRAY(1, 2, 3), -1, 99)"}
 {"read":"spark","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LEFT(x, 2), RIGHT(x, 2)"}
 {"read":"spark","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LEFT(x, n), RIGHT(x, -1)"}
@@ -1140,11 +780,6 @@
 {"read":"spark","write":"trino","category":"gen: transpile mismatch","sql":"SELECT a FROM x LATERAL VIEW OUTER POSEXPLODE(y) t AS pos, col"}
 {"read":"spark","write":"trino","category":"gen: transpile mismatch","sql":"SELECT a FROM x LATERAL VIEW POSEXPLODE_OUTER(y) t AS pos, col"}
 {"read":"spark","write":"trino","category":"gen: transpile mismatch","sql":"SELECT a, b FROM x LATERAL VIEW OUTER INLINE(y) t AS a, b"}
-{"read":"spark2","write":"duckdb","category":"gen: cast/type","sql":"SLICE(ARRAY(1, 2, 3), -2, 2)"}
-{"read":"spark2","write":"duckdb","category":"gen: cast/type","sql":"SLICE(ARRAY(1, 2, 3), -4, 2)"}
-{"read":"spark2","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, 2, n)"}
-{"read":"spark2","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, s, 2)"}
-{"read":"spark2","write":"duckdb","category":"gen: cast/type","sql":"SLICE(a, s, n)"}
 {"read":"spark2","write":"postgres","category":"gen: transpile mismatch","sql":"SIZE(arr)"}
 {"read":"spark2","write":"spark","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INT) USING CSV OPTIONS ('header' TRUE, maxColumns 10, 'sep' '|') TBLPROPERTIES (options='v')"}
 {"read":"spark2","write":"spark","category":"gen: ddl/properties","sql":"CREATE TABLE t (a INT) USING parquet OPTIONS ('path'  's3://b/t')"}
@@ -1286,7 +921,6 @@
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA1', x)"}
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_256', x)"}
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_512', x)"}
-{"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT * FROM dbo.t (NOLOCK)"}
 {"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
@@ -1295,7 +929,6 @@
 {"read":"tsql","write":"tsql","category":"gen: transpile mismatch","sql":"JSON_QUERY(r.JSON, '$.Attr_INT')"}
 {"read":"tsql","write":"tsql","category":"gen: transpile mismatch","sql":"JSON_QUERY(x, '$.a')"}
 {"read":"tsql","write":"tsql","category":"gen: transpile mismatch","sql":"JSON_VALUE(r.JSON, '$.Attr_INT')"}
-{"read":"tsql","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM dbo.t (NOLOCK)"}
 {"read":"tsql","write":"tsql","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"tsql","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"tsql","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}

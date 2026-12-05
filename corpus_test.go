@@ -239,11 +239,11 @@ const (
 	minPassMySQL       = 428
 	minPassPostgres    = 468
 	minPassAthena      = 58
-	minPassTrino       = 155
-	minPassPresto      = 168
+	minPassTrino       = 187
+	minPassPresto      = 171
 	minPassHive        = 143
-	minPassTSQL        = 709
-	minPassClickhouse  = 501
+	minPassTSQL        = 784
+	minPassClickhouse  = 504
 	minPassStarrocks   = 174
 	minPassDoris       = 75
 	minPassOracle      = 302
@@ -253,7 +253,7 @@ const (
 	minPassSpark       = 253
 	minPassDatabricks  = 208
 	minPassDuckDB      = 736
-	minPassSnowflake   = 1590
+	minPassSnowflake   = 1644
 	minPassSQLite      = 321
 	minPassDremio      = 46
 	minPassTeradata    = 307

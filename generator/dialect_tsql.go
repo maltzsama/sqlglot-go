@@ -89,11 +89,14 @@ func init() {
 			return g.funcCall("HASHBYTES", []any{exp.LiteralString("SHA2_" + length), e.This()}, "(", ")", true)
 		},
 		exp.KindTemporaryProperty: func(g *Generator, e exp.Expression) string { return "" },
-		exp.KindTimeStrToTime:     tsqlTimeStrToTime,
-		exp.KindTimeToStr:         tsqlFormatSQL,
-		exp.KindTimestampAdd:      dateDeltaSQL("DATEADD", false),
-		exp.KindTsOrDsAdd:         dateDeltaSQL("DATEADD", true),
-		exp.KindTsOrDsDiff:        dateDeltaSQL("DATEDIFF", false),
+		exp.KindWithTableHint: func(g *Generator, e exp.Expression) string {
+			return "(" + g.expressions(exprsOptions{expression: e, key: "expressions", sep: ", "}) + ")"
+		},
+		exp.KindTimeStrToTime: tsqlTimeStrToTime,
+		exp.KindTimeToStr:     tsqlFormatSQL,
+		exp.KindTimestampAdd:  dateDeltaSQL("DATEADD", false),
+		exp.KindTsOrDsAdd:     dateDeltaSQL("DATEADD", true),
+		exp.KindTsOrDsDiff:    dateDeltaSQL("DATEDIFF", false),
 		exp.KindTimestampTrunc: func(g *Generator, e exp.Expression) string {
 			unit := asExpression(e.Arg("unit"))
 			if unit != nil {
