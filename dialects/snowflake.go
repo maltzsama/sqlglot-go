@@ -664,7 +664,9 @@ func snowflakeFunctions(d *Dialect) map[string]func([]exp.Expression) exp.Expres
 				if params := seqGet(args, 4); params != nil && params.IsString() && strings.Contains(params.Name(), "e") {
 					pattern := seqGet(args, 1)
 					group := "1"
-					if pattern != nil && pattern.IsString() {
+					// dialect.py:2930 regexp_capture_group_count also accepts a RawString
+					// pattern (`$$a(b)$$`), not just a string literal.
+					if pattern != nil && (pattern.IsString() || pattern.Kind() == exp.KindRawString) {
 						if re, err := regexp.Compile(pattern.Name()); err == nil && re.NumSubexp() == 0 {
 							group = "0"
 						}
