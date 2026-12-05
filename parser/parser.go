@@ -1704,8 +1704,13 @@ func (p *Parser) parseTableCore(schema bool, joins bool, aliasTokens map[tokens.
 			this.Set("sample", s)
 		}
 	}
+	// Legacy T-SQL syntax can place a table hint before the alias:
+	// `FROM t (NOLOCK) AS t1`. Consume it before parseTableAlias.
+	if p.tsqlLegacyTableHintParenAhead() {
+		this.Set("hints", p.parseTableHints())
+	}
 	mysqlIndexHint := p.dialectIs("mysql") && tableIndexHintTokens[p.curr.TokenType]
-	if p.curr.TokenType == tokens.ALIAS || (!mysqlIndexHint && !joinKinds[p.curr.TokenType] && !joinMethods[p.curr.TokenType] && !joinSides[p.curr.TokenType]) {
+	if p.curr.TokenType == tokens.ALIAS || (!mysqlIndexHint && !joinKinds[p.curr.TokenType] && !joinMethods[p.curr.TokenType] && !joinSides[p.curr.TokenType] && !p.tsqlLegacyTableHintParenAhead()) {
 		if alias := p.parseTableAlias(aliasTokens); alias != nil {
 			this.Set("alias", alias)
 		}
@@ -1724,6 +1729,11 @@ func (p *Parser) parseTableCore(schema bool, joins bool, aliasTokens map[tokens.
 	}
 	if hints := p.parseTableHints(); len(hints) > 0 {
 		this.Set("hints", hints)
+	}
+	// parsers/tsql.py:777-786: a bare hint consumed as the alias's single column list
+	// (`FROM t AS s (NOLOCK)`) is promoted to a WITH table hint on the base table.
+	if p.dialectIs("tsql") {
+		p.tsqlConvertAliasHintColumns(this, aliasTokens)
 	}
 	if this.Arg("pivots") == nil {
 		if pivots := p.parsePivots(); pivots != nil {
@@ -1872,6 +1882,11 @@ func (p *Parser) parseTablePartBase(schema bool) exp.Expression {
 	// or `FROM JSON_TABLE(...)`: outside schema position, a function call takes priority over
 	// a plain identifier so the parsed Func node becomes exp.Table's "this" arg.
 	if !schema {
+		// T-SQL permits legacy table hints without WITH, e.g. `FROM t (NOLOCK)`.
+		// Do not consume the table name and hint list as a table-valued function.
+		if p.tsqlLegacyTableHintCallAhead() {
+			goto parseIdentifier
+		}
 		if p.dialectIs("snowflake") && stringsUpper(p.curr.Text) == "DIRECTORY" && p.next.TokenType == tokens.L_PAREN {
 			p.advance(2)
 			table := p.parseTableParts(false, false, false, false)
@@ -1894,6 +1909,7 @@ func (p *Parser) parseTablePartBase(schema bool) exp.Expression {
 			return expression
 		}
 	}
+parseIdentifier:
 	if expression := p.parseIdVar(false, nil); expression != nil {
 		return expression
 	}
@@ -1905,6 +1921,27 @@ func (p *Parser) parseTablePartBase(schema bool) exp.Expression {
 		}
 	}
 	return p.parsePlaceholder()
+}
+
+func (p *Parser) tsqlLegacyTableHintParenAhead() bool {
+	if !p.dialectIs("tsql") {
+		return false
+	}
+	return p.curr.TokenType == tokens.L_PAREN && tsqlTableHintNames[stringsUpper(p.next.Text)]
+}
+
+func (p *Parser) tsqlLegacyTableHintCallAhead() bool {
+	if !p.dialectIs("tsql") || p.next.TokenType != tokens.L_PAREN || p.index+2 >= len(p.tokens) {
+		return false
+	}
+	// parsers/tsql.py:746-755 only accepts a bare hint token here: a STRING payload
+	// (`dbo.FN('NOLOCK')`) or a quoted identifier (`t ("NOLOCK")`) must keep parsing as
+	// a function call, because the tokenizer decodes both to the bare text NOLOCK.
+	arg := p.tokens[p.index+2]
+	if arg.TokenType == tokens.STRING || arg.TokenType == tokens.IDENTIFIER {
+		return false
+	}
+	return tsqlTableHintNames[stringsUpper(arg.Text)]
 }
 
 // versionPhrases ports VERSION_PHRASES (parser.py:1738-1745); each phrase maps to Version.this.

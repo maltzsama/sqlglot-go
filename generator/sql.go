@@ -3198,6 +3198,9 @@ func (g *Generator) tableSQLSep(e expressions.Expression, sep string) string {
 	}
 	hints := g.expressions(exprsOptions{expression: e, key: "hints", sep: " "})
 	if hints != "" {
+		if g.isDialect("tsql") {
+			hints = "WITH " + strings.TrimSpace(hints)
+		}
 		hints = " " + hints
 	}
 	pivots := g.expressions(exprsOptions{expression: e, key: "pivots", emptySep: true, flat: true})

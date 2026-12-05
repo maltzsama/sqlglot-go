@@ -519,6 +519,14 @@ func (p *Parser) parseSerdeProperties(withKeyword bool) exp.Expression {
 var tableIndexHintTokens = map[tokens.TokenType]bool{tokens.FORCE: true, tokens.IGNORE: true, tokens.USE: true}
 var indexOrKeyTokens = map[tokens.TokenType]bool{tokens.INDEX: true, tokens.KEY: true}
 
+var tsqlTableHintNames = map[string]bool{
+	"NOEXPAND": true, "NOLOCK": true, "NOWAIT": true, "PAGLOCK": true,
+	"READCOMMITTED": true, "READCOMMITTEDLOCK": true, "READPAST": true,
+	"READUNCOMMITTED": true, "REPEATABLEREAD": true, "ROWLOCK": true,
+	"SERIALIZABLE": true, "SNAPSHOT": true, "TABLOCK": true, "TABLOCKX": true,
+	"UPDLOCK": true, "XLOCK": true,
+}
+
 // parseTableHints ports _parse_table_hints (parser.py:4636-4662): T-SQL `WITH (...)` table
 // hints and MySQL `USE|FORCE|IGNORE INDEX [FOR JOIN|ORDER BY|GROUP BY] (...)` index hints.
 // Called from parseTable, right after alias parsing (parser.py:4920).
@@ -542,6 +550,23 @@ func (p *Parser) parseTableHints() []exp.Expression {
 		p.matchRParen(nil)
 		return hints
 	}
+	if p.dialectIs("tsql") && p.match(tokens.L_PAREN) {
+		// divergence (DEVIATIONS.md §1.27): upstream's `_parse_table_part` guard
+		// (parsers/tsql.py:746-755) only spares a paren holding a single bare hint, so a
+		// multi-hint list parses there as a table function (`T(NOLOCK, ROWLOCK)`). Real
+		// T-SQL accepts the bare hint list, so any bare paren after a table name parses
+		// as hints here; single-hint and alias-column forms still match upstream.
+		hints = append(hints, p.expression(exp.WithTableHint(exp.Args{
+			"expressions": p.parseCsv(func() exp.Expression {
+				if fn := p.parseFunction(nil, false, false, false); fn != nil {
+					return fn
+				}
+				return p.parseVar(true, nil, false)
+			}),
+		}), nil, nil))
+		p.matchRParen(nil)
+		return hints
+	}
 	for p.matchSet(tableIndexHintTokens) {
 		args := exp.Args{"this": stringsUpper(p.prev.Text)}
 		p.matchSet(indexOrKeyTokens)
@@ -554,6 +579,50 @@ func (p *Parser) parseTableHints() []exp.Expression {
 		hints = append(hints, p.expression(exp.IndexTableHint(args), nil, nil))
 	}
 	return hints
+}
+
+// tsqlConvertAliasHintColumns ports parsers/tsql.py:777-786: after the ordinary table parse,
+// a single unquoted alias column that names a bare T-SQL hint (`FROM t AS s (NOLOCK)`) is
+// moved out of the alias and into table.hints as a WITH table hint. It only applies to plain
+// tables whose parts are all identifiers, and only when no hints were parsed already — the
+// same conditions as upstream's `_parse_table` post-processing. Subquery aliases are not
+// routed through here, so `FROM (SELECT 1) AS s(nolock)` keeps its column list (upstream
+// converts only inside `_parse_table`, which never sees a Subquery).
+func (p *Parser) tsqlConvertAliasHintColumns(table exp.Expression, aliasTokens map[tokens.TokenType]bool) {
+	if table == nil || table.Kind() != exp.KindTable || table.Arg("hints") != nil {
+		return
+	}
+	alias := asExpr(table.Arg("alias"))
+	if alias == nil || alias.Kind() != exp.KindTableAlias {
+		return
+	}
+	columns, _ := alias.Arg("columns").([]exp.Expression)
+	if len(columns) != 1 {
+		return
+	}
+	hint := columns[0]
+	if hint == nil || hint.Kind() != exp.KindIdentifier {
+		return
+	}
+	if quoted, _ := hint.Arg("quoted").(bool); quoted {
+		return
+	}
+	if !tsqlTableHintNames[stringsUpper(hint.Name())] {
+		return
+	}
+	for _, part := range table.Parts() {
+		if part == nil || part.Kind() != exp.KindIdentifier {
+			return
+		}
+	}
+	variable := exp.Var(exp.Args{"this": hint.Name()})
+	variable.AddComments(hint.PopComments(), false)
+	alias.Set("columns", nil)
+	if asExpr(alias.Arg("this")) == nil {
+		table.AddComments(alias.PopComments(), false)
+		table.Set("alias", p.parseTableAlias(aliasTokens))
+	}
+	table.Set("hints", []exp.Expression{exp.WithTableHint(exp.Args{"expressions": variable})})
 }
 
 // parseMultitableInserts ports _parse_multitable_inserts (parser.py:3545-3582).

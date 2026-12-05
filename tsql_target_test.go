@@ -28,3 +28,21 @@ func TestTSQLTargetTail(t *testing.T) {
 		}
 	}
 }
+
+func TestTSQLLegacyTableHints(t *testing.T) {
+	cases := []struct {
+		sql, want string
+	}{
+		{"SELECT * FROM t (NOLOCK)", "SELECT * FROM t WITH (NOLOCK)"},
+		{"SELECT * FROM t (NOLOCK) AS s", "SELECT * FROM t AS s WITH (NOLOCK)"},
+		{"SELECT * FROM t s (NOLOCK)", "SELECT * FROM t AS s WITH (NOLOCK)"},
+		{"SELECT * FROM t AS s (NOLOCK)", "SELECT * FROM t AS s WITH (NOLOCK)"},
+		{"SELECT * FROM t (NOLOCK, ROWLOCK)", "SELECT * FROM t WITH (NOLOCK, ROWLOCK)"},
+	}
+	for _, tc := range cases {
+		out, err := sqlglot.Transpile(tc.sql, "tsql", "tsql", generator.Options{})
+		if err != nil || len(out) != 1 || out[0] != tc.want {
+			t.Errorf("%s\n got: %v %v\nwant: %s", tc.sql, out, err, tc.want)
+		}
+	}
+}
