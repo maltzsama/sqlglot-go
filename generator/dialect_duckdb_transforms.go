@@ -3049,12 +3049,13 @@ func duckDBArrayAnySQL(g *Generator, e expressions.Expression) string {
 	return "(ARRAY_LENGTH(" + arr + ") = 0 OR ARRAY_LENGTH(LIST_FILTER(" + arr + ", " + g.gen(pred) + ")) <> 0)"
 }
 
-// duckDBArrayAllSQL ports the DuckDB ARRAY_ALL transform (generators/duckdb.py).
+// duckDBArrayAllSQL ports the DuckDB ARRAY_ALL transform (generators/duckdb.py:3690-3699);
+// the reduce lambda renders through duckDBLambda so pre-1.3 DuckDB gets the arrow form.
 func duckDBArrayAllSQL(g *Generator, e expressions.Expression) string {
 	arr := g.gen(e.This())
 	pred := asExpression(e.Arg("expression"))
-	return "LIST_REDUCE(LIST_TRANSFORM(" + arr + ", " + g.gen(pred) +
-		"), LAMBDA _a, _b : _a AND _b, TRUE)"
+	return "LIST_REDUCE(LIST_TRANSFORM(" + arr + ", " + g.gen(pred) + "), " +
+		duckDBLambda(g, "_a, _b", "_a AND _b") + ", TRUE)"
 }
 
 // duckDBCountSQL ports the DuckDB MULTI_ARG_DISTINCT=False behavior for COUNT: a multi-argument
