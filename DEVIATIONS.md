@@ -260,16 +260,18 @@ raises `AttributeError`, e.g. for `SELECT x.a + (SELECT 1 UNION ALL SELECT 2) FR
 The port returns without rewriting, leaving the query unchanged. Test
 `TestUnnestSubqueriesSetOperationScalar` (`optimizer/unnest_subqueries_test.go`).
 
-### 1.27 T-SQL bare multi-hint list parses as table hints
+### 1.27 T-SQL bare multi-hint list parses as table hints (retired)
 
-Upstream's `_parse_table_part` guard (`parsers/tsql.py:746-755`) only spares a paren that holds a
-single bare hint, so `SELECT * FROM t (NOLOCK, ROWLOCK)` falls through to the function parser and
-becomes `Table(this=Anonymous(t, ...))`, generating `T(NOLOCK, ROWLOCK)`. Real T-SQL accepts the
-bare hint *list* (`FROM t (NOLOCK, ROWLOCK)` is valid legacy syntax), so the port parses any bare
-paren whose first token is a hint name as `WithTableHint`s and generates
-`t WITH (NOLOCK, ROWLOCK)`. String and quoted-identifier payloads stay function calls
-(`dbo.FN('NOLOCK')`), and the single-hint (`t (NOLOCK)`), alias-column (`t AS s (NOLOCK)`) and
-`WITH (...)` forms all match upstream exactly. Test `TestTSQLLegacyTableHints` (`tsql_target_test.go`).
+Retired: the port now matches upstream exactly. The original rationale — that real T-SQL
+accepts the bare hint *list* (`FROM t (NOLOCK, ROWLOCK)`) — is wrong: T-SQL table hints
+require the `WITH (...)` form, and `NOLOCK`/`ROWLOCK` are hints of the same granularity
+group, which SQL Server does not accept together anyway. The port therefore spares only the
+single bare hint form upstream's `_parse_table_part` guard accepts
+(`parsers/tsql.py:746-755`) and leaves everything else to the function parser, as upstream
+does: a multi-hint list parses as a table function (`t (NOLOCK, ROWLOCK)` →
+`T(NOLOCK, ROWLOCK)`), and a hint-shaped function argument keeps its arguments
+(`dbo.fn(rowlock + 1)` → `dbo.FN(rowlock + 1)`). Test `TestTSQLLegacyTableHints`
+(`tsql_target_test.go`).
 
 ## Opt-in behavioral extensions beyond upstream
 

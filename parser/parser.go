@@ -1927,7 +1927,7 @@ func (p *Parser) tsqlLegacyTableHintParenAhead() bool {
 	if !p.dialectIs("tsql") {
 		return false
 	}
-	return p.curr.TokenType == tokens.L_PAREN && tsqlTableHintNames[stringsUpper(p.next.Text)]
+	return p.tsqlLegacyTableHintListAt(p.index)
 }
 
 func (p *Parser) tsqlLegacyTableHintCallAhead() bool {
@@ -1941,7 +1941,20 @@ func (p *Parser) tsqlLegacyTableHintCallAhead() bool {
 	if arg.TokenType == tokens.STRING || arg.TokenType == tokens.IDENTIFIER {
 		return false
 	}
-	return tsqlTableHintNames[stringsUpper(arg.Text)]
+	return p.tsqlLegacyTableHintListAt(p.index + 1)
+}
+
+// tsqlLegacyTableHintListAt reports whether the token at index i opens a paren holding
+// exactly one bare hint name followed by `)` — the complete form upstream's
+// `_parse_table_part` guard accepts (`_match_texts(BARE_TABLE_HINTS) and _match(R_PAREN)`,
+// parsers/tsql.py:746-755). Anything else — a multi-hint list (`t (NOLOCK, ROWLOCK)`) or a
+// hint-shaped function argument (`dbo.fn(rowlock + 1)`) — keeps parsing as a function call,
+// as upstream does.
+func (p *Parser) tsqlLegacyTableHintListAt(i int) bool {
+	return i+2 < len(p.tokens) &&
+		p.tokens[i].TokenType == tokens.L_PAREN &&
+		tsqlTableHintNames[stringsUpper(p.tokens[i+1].Text)] &&
+		p.tokens[i+2].TokenType == tokens.R_PAREN
 }
 
 // versionPhrases ports VERSION_PHRASES (parser.py:1738-1745); each phrase maps to Version.this.

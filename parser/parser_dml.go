@@ -551,11 +551,10 @@ func (p *Parser) parseTableHints() []exp.Expression {
 		return hints
 	}
 	if p.dialectIs("tsql") && p.match(tokens.L_PAREN) {
-		// divergence (DEVIATIONS.md §1.27): upstream's `_parse_table_part` guard
-		// (parsers/tsql.py:746-755) only spares a paren holding a single bare hint, so a
-		// multi-hint list parses there as a table function (`T(NOLOCK, ROWLOCK)`). Real
-		// T-SQL accepts the bare hint list, so any bare paren after a table name parses
-		// as hints here; single-hint and alias-column forms still match upstream.
+		// parsers/tsql.py:746-755 spares only a paren holding a single bare hint from
+		// function parsing, and the strict tsqlLegacyTableHint* lookaheads mirror that
+		// guard — so the only bare paren left here is that single-hint form, which
+		// parses as a WITH table hint, as upstream does.
 		hints = append(hints, p.expression(exp.WithTableHint(exp.Args{
 			"expressions": p.parseCsv(func() exp.Expression {
 				if fn := p.parseFunction(nil, false, false, false); fn != nil {

@@ -37,7 +37,13 @@ func TestTSQLLegacyTableHints(t *testing.T) {
 		{"SELECT * FROM t (NOLOCK) AS s", "SELECT * FROM t AS s WITH (NOLOCK)"},
 		{"SELECT * FROM t s (NOLOCK)", "SELECT * FROM t AS s WITH (NOLOCK)"},
 		{"SELECT * FROM t AS s (NOLOCK)", "SELECT * FROM t AS s WITH (NOLOCK)"},
-		{"SELECT * FROM t (NOLOCK, ROWLOCK)", "SELECT * FROM t WITH (NOLOCK, ROWLOCK)"},
+		// Upstream's guard (parsers/tsql.py:746-755) spares only a single bare hint; a
+		// multi-hint list or a hint-shaped argument keeps parsing as a function call.
+		{"SELECT * FROM t (NOLOCK, ROWLOCK)", "SELECT * FROM T(NOLOCK, ROWLOCK)"},
+		{"SELECT * FROM t (NOLOCK, ROWLOCK) AS s", "SELECT * FROM T(NOLOCK, ROWLOCK) AS s"},
+		{"SELECT * FROM t (rowlock + 1)", "SELECT * FROM T(rowlock + 1)"},
+		{"SELECT * FROM fn(snapshot, x)", "SELECT * FROM FN(snapshot, x)"},
+		{"SELECT * FROM dbo.fn(rowlock + 1)", "SELECT * FROM dbo.FN(rowlock + 1)"},
 	}
 	for _, tc := range cases {
 		out, err := sqlglot.Transpile(tc.sql, "tsql", "tsql", generator.Options{})
