@@ -118,6 +118,7 @@ func init() {
 			}, "(", ")", true)
 		},
 		expressions.KindDateAdd:      mysqlDateAddSQL,
+		expressions.KindDateSub:      mysqlDateAddSQL,
 		expressions.KindTsOrDsAdd:    mysqlDateAddSQL,
 		expressions.KindDateTrunc:    mysqlDateTruncSQL,
 		expressions.KindTsOrDsToDate: mysqlTsOrDsToDateSQL,
@@ -183,9 +184,13 @@ func init() {
 
 // mysqlDateAddSQL ports date_add_sql for MySQL: DATE_ADD(x, INTERVAL n UNIT).
 func mysqlDateAddSQL(g *Generator, e expressions.Expression) string {
+	name := "DATE_ADD"
+	if e.Kind() == expressions.KindDateSub {
+		name = "DATE_SUB"
+	}
 	count := asExpression(e.Arg("expression"))
 	if count != nil && count.Kind() == expressions.KindInterval {
-		return "DATE_ADD(" + g.gen(mysqlStripDateCastArg(asExpression(e.This()))) + ", " + g.gen(count) + ")"
+		return name + "(" + g.gen(mysqlStripDateCastArg(asExpression(e.This()))) + ", " + g.gen(count) + ")"
 	}
 	unit := asExpression(e.Arg("unit"))
 	unitName := "DAY"
@@ -195,11 +200,8 @@ func mysqlDateAddSQL(g *Generator, e expressions.Expression) string {
 	if count == nil {
 		count = expressions.LiteralNumber("1")
 	}
-	countSQL := g.gen(count)
-	if count.Kind() != expressions.KindLiteral && count.Kind() != expressions.KindNeg {
-		countSQL = "(" + countSQL + ")"
-	}
-	return "DATE_ADD(" + g.gen(mysqlStripDateCastArg(asExpression(e.This()))) + ", INTERVAL " + countSQL + " " + unitName + ")"
+	interval := expressions.Interval(expressions.Args{"this": count, "unit": expressions.Var(expressions.Args{"this": unitName})})
+	return g.funcCall(name, []any{mysqlStripDateCastArg(e.This()), interval}, "(", ")", true)
 }
 
 // mysqlDateTruncSQL ports MySQL's DATE_TRUNC emulation through STR_TO_DATE/CONCAT.

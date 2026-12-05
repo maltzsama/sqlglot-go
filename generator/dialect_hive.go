@@ -137,7 +137,7 @@ func init() {
 		expressions.KindStrToTime: func(g *Generator, e expressions.Expression) string {
 			return "CAST(" + hiveStrToTimeInner(g, e) + " AS TIMESTAMP)"
 		},
-		expressions.KindDateAdd: (*Generator).hiveAddDateSQL,
+		expressions.KindDateAdd: hiveDateArithmeticSQL,
 		// generators/hive.py:587-591: EXISTS over an array lambda is a function call.
 		expressions.KindExists: func(g *Generator, e expressions.Expression) string {
 			if e.Arg("expression") != nil {
@@ -234,7 +234,7 @@ func init() {
 			}
 			return "LOWER(" + g.sqlKey(e, "this") + ") " + op + " LOWER(" + g.sqlKey(e, "expression") + ")"
 		},
-		expressions.KindDateSub:      hiveDateSubSQL,
+		expressions.KindDateSub:      hiveDateArithmeticSQL,
 		expressions.KindConcatWs:     hiveConcatWsSQL,
 		expressions.KindTsOrDsAdd:    (*Generator).hiveAddDateSQL,
 		expressions.KindTsOrDsToDate: (*Generator).hiveToDateSQL,
@@ -565,6 +565,9 @@ func (g *Generator) hiveAddDateSQL(e expressions.Expression) string {
 		name = "ADD_MONTHS"
 		mult = 12
 	}
+	if e.Kind() == expressions.KindDateSub {
+		mult *= -1
+	}
 	inc := e.Expr()
 	sql := g.gen(inc)
 	if inc != nil && inc.Kind() == expressions.KindLiteral {
@@ -580,7 +583,7 @@ func (g *Generator) hiveAddDateSQL(e expressions.Expression) string {
 				g.unsupported("Invalid date increment")
 			}
 		} else {
-			sql = "(" + sql + ") * " + strconv.Itoa(mult)
+			sql = g.gen(expressions.Mul(expressions.Args{"this": inc, "expression": expressions.LiteralNumber(mult)}))
 		}
 	}
 	return g.funcCall(name, []any{e.This(), sql}, "(", ")", true)
@@ -805,23 +808,29 @@ func hiveUnixToTimeSQL(g *Generator, e expressions.Expression) string {
 	return g.funcCall("FROM_UNIXTIME", []any{e.This()}, "(", ")", true)
 }
 
-// hiveDateSubSQL ports the Hive DATE_SUB forms: DATE_ADD(x, -n), or ADD_MONTHS(x, -n).
-func hiveDateSubSQL(g *Generator, e expressions.Expression) string {
-	count := asExpression(e.Arg("expression"))
-	if count != nil {
-		if count.IsInt() {
-			count = expressions.LiteralNumber("-" + count.Name())
-		} else {
-			count = expressions.Mul(expressions.Args{
-				"this": count, "expression": expressions.LiteralNumber("-1"),
-			})
-		}
+// hiveDateArithmeticSQL ports generators/hive.py:415-436.
+func hiveDateArithmeticSQL(g *Generator, e expressions.Expression) string {
+	unit := strings.ToUpper(e.Text("unit"))
+	if unit != "HOUR" && unit != "MINUTE" && unit != "SECOND" {
+		return g.hiveAddDateSQL(e)
 	}
-	unit := asExpression(e.Arg("unit"))
-	if unit != nil && strings.EqualFold(unit.Name(), "MONTH") {
-		return g.funcCall("ADD_MONTHS", []any{e.This(), count}, "(", ")", true)
+	this := expressions.Cast(expressions.Args{"this": e.This().Copy(), "to": expressions.DTypeTimestamp.IntoExpr(nil)})
+	amount := e.Expr().Copy()
+	if amount.IsNumber() {
+		amount = expressions.LiteralString(amount.Name())
+	} else if !amount.IsString() {
+		this = expressions.If(expressions.Args{
+			"this": expressions.Is(expressions.Args{"this": amount.Copy(), "expression": expressions.Null()}),
+			"true": expressions.Null(), "false": this,
+		})
+		amount = expressions.Coalesce(expressions.Args{"this": amount, "expressions": []expressions.Expression{expressions.LiteralNumber("0")}})
 	}
-	return g.funcCall("DATE_ADD", []any{e.This(), count}, "(", ")", true)
+	interval := expressions.Interval(expressions.Args{"this": amount, "unit": e.Arg("unit")})
+	op := " + "
+	if e.Kind() == expressions.KindDateSub {
+		op = " - "
+	}
+	return dateDeltaToBinarySQL(g, e, g.gen(this)+op+g.gen(interval))
 }
 
 // hiveConcatWsSQL ports concatws_sql's CONCAT_WS_COALESCE branch (generator.py:3726-3736).

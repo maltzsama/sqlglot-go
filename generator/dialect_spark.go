@@ -40,6 +40,8 @@ func init() {
 		expressions.KindSafeMultiply:          clickhouseRename("TRY_MULTIPLY"),
 		expressions.KindSafeSubtract:          clickhouseRename("TRY_SUBTRACT"),
 		expressions.KindTimestampFromParts:    clickhouseRename("MAKE_TIMESTAMP"),
+		expressions.KindDateAdd:               sparkDateArithmeticSQL,
+		expressions.KindDateSub:               sparkDateArithmeticSQL,
 		expressions.KindTsOrDsAdd:             sparkDateAddSQL,
 		expressions.KindTimestampAdd:          sparkDateAddSQL,
 		expressions.KindDatetimeDiff:          sparkTimestampDiffSQL,
@@ -231,6 +233,23 @@ func sparkDateAddSQL(g *Generator, e expressions.Expression) string {
 		return "CAST(" + dateAdd + " AS " + g.gen(returnType) + ")"
 	}
 	return dateAdd
+}
+
+// sparkDateArithmeticSQL ports Spark's DateAdd/DateSub timestamp-unit override.
+func sparkDateArithmeticSQL(g *Generator, e expressions.Expression) string {
+	unit := strings.ToUpper(e.Text("unit"))
+	switch unit {
+	case "HOUR", "MINUTE", "SECOND", "MILLISECOND", "MICROSECOND":
+		amount := asExpression(e.Arg("expression"))
+		if e.Kind() == expressions.KindDateSub {
+			amount = expressions.Neg(expressions.Args{"this": amount})
+		}
+		return g.funcCall("TIMESTAMPADD", []any{
+			unitToVarValue(asExpression(e.Arg("unit"))), amount, e.Arg("this"),
+		}, "(", ")", true)
+	default:
+		return g.hiveAddDateSQL(e)
+	}
 }
 
 // sparkDateDiffSQL ports datediff_sql (generators/spark.py:165-172).

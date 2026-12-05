@@ -167,6 +167,9 @@ func MySQL() *Dialect {
 	// parsers/mysql.py:106-148 FUNCTIONS overlay. MySQL date-part functions
 	// coerce their first argument to a date, including WEEK with an optional mode.
 	d.Functions = map[string]func([]exp.Expression) exp.Expression{
+		// parsers/mysql.py:131-136 uses the shared interval-aware date delta builder.
+		"DATE_ADD":         starRocksBuildDateDeltaWithInterval(exp.KindDateAdd, ""),
+		"DATE_SUB":         starRocksBuildDateDeltaWithInterval(exp.KindDateSub, ""),
 		"CHAR_LENGTH":      exp.FromArgListFunc(exp.KindLength),
 		"STR_TO_DATE":      mysqlBuildStrToDate,
 		"CHARACTER_LENGTH": exp.FromArgListFunc(exp.KindLength),
