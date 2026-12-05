@@ -1116,6 +1116,17 @@ func (g *Generator) windowSQL(e expressions.Expression) string {
 	this := g.sqlKey(e, "this")
 	partition := g.partitionBySQL(e)
 	orderExpr := asExpression(e.Arg("order"))
+	if orderExpr == nil && e.Arg("alias") == nil && g.windowRequiresOrder(e.This()) {
+		keys := exprList(e.Arg("partition_by"))
+		items := make([]expressions.Expression, 0, len(keys))
+		for _, key := range keys {
+			items = append(items, key.Copy())
+		}
+		if len(items) == 0 {
+			items = append(items, expressions.Null())
+		}
+		orderExpr = expressions.Order(expressions.Args{"expressions": items})
+	}
 	order := ""
 	if orderExpr != nil {
 		order = g.orderSQLFlat(orderExpr, true)
@@ -1140,6 +1151,9 @@ func (g *Generator) windowSQL(e expressions.Expression) string {
 		}
 	}
 	if partition == "" && order == "" && spec == "" && alias != "" {
+		if e.ArgKey() == "windows" {
+			return this + " (" + alias + ")"
+		}
 		return this + " " + alias
 	}
 	args := []any{}
@@ -1149,6 +1163,29 @@ func (g *Generator) windowSQL(e expressions.Expression) string {
 		}
 	}
 	return this + " (" + g.formatArgs(args, " ") + ")"
+}
+
+// generator.py:3799-3809 and the per-dialect WINDOW_FUNCS_REQUIRING_ORDER tables.
+func (g *Generator) windowRequiresOrder(function expressions.Expression) bool {
+	if function == nil {
+		return false
+	}
+	if function.Kind() == expressions.KindIgnoreNulls || function.Kind() == expressions.KindRespectNulls {
+		function = function.This()
+	}
+	if function == nil || (!g.isDialect("bigquery") && !g.isDialect("snowflake") && !g.isDialect("databricks")) {
+		return false
+	}
+	switch function.Kind() {
+	case expressions.KindCumeDist, expressions.KindDenseRank, expressions.KindNthValue,
+		expressions.KindNtile, expressions.KindPercentRank, expressions.KindRank:
+		return true
+	case expressions.KindFirstValue, expressions.KindLastValue:
+		return !g.isDialect("databricks")
+	case expressions.KindRowNumber:
+		return !g.isDialect("bigquery")
+	}
+	return false
 }
 
 func (g *Generator) partitionBySQL(e expressions.Expression) string {
