@@ -1143,7 +1143,7 @@ func duckDBDataTypeSQL(g *Generator, e expressions.Expression) string {
 	}
 	// generators/duckdb.py:658-660: modifiers are not supported for TIME,
 	// [TIME | TIMESTAMP] WITH TIME ZONE.
-	if dtype == expressions.DTypeTime || dtype == expressions.DTypeTimeTz || dtype == expressions.DTypeTimestampTz {
+	if dtype == expressions.DTypeTime || dtype == expressions.DTypeTimeTz || dtype == expressions.DTypeTimestampTz || dtype == expressions.DTypeTimestampLtz {
 		if mapped, ok := g.lookupTypeMapping(dtype); ok {
 			return mapped
 		}

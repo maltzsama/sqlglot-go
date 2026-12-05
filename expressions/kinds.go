@@ -1512,7 +1512,7 @@ var argTypes = map[Kind][]argSpec{
 	KindToBoolean:             {{"this", true}, {"safe", false}},
 	KindToDouble:              {{"this", true}, {"format", false}, {"safe", false}},
 	KindToFile:                {{"this", true}, {"path", false}, {"format", false}, {"safe", false}},
-	KindTimeSlice:             {{"this", true}, {"expression", true}, {"unit", true}, {"kind", false}},
+	KindTimeSlice:             {{"this", true}, {"expression", true}, {"unit", true}, {"kind", false}, {"origin", false}},
 	KindBoolnot:               {{"this", true}, {"round_input", false}},
 	// JSONTable/JSONColumnDef/JSONSchema/FormatJson port JSON_TABLE(...) (parser.py:8166;
 	// expressions/json.py:206, expressions/query.py:2022-2042).

@@ -131,6 +131,7 @@ func init() {
 		expressions.KindBitmapConstructAgg:    duckDBBitmapConstructAggSQL,
 		expressions.KindStrtok:                duckDBStrtokSQL,
 		expressions.KindCount:                 duckDBCountSQL,
+		expressions.KindArrayAll:              duckDBArrayAllSQL,
 		expressions.KindArrayAny:              duckDBArrayAnySQL,
 		expressions.KindAnonymous:             duckDBAnonymousSQL,
 		expressions.KindInt64: func(g *Generator, e expressions.Expression) string {
@@ -655,7 +656,7 @@ func duckDBArrayToStringSQL(g *Generator, e expressions.Expression) string {
 		param := duckDBCollisionFreeName("x", nullText)
 		transform := g.funcCall("LIST_TRANSFORM", []any{this, expressions.Lambda(expressions.Args{
 			"this": expressions.Coalesce(expressions.Args{
-				"this":        expressions.ToIdentifier(param),
+				"this":        expressions.Cast(expressions.Args{"this": expressions.ToIdentifier(param), "to": expressions.DTypeText.IntoExpr(nil)}),
 				"expressions": []expressions.Expression{nullText},
 			}),
 			"expressions": []expressions.Expression{expressions.ToIdentifier(param)},
@@ -719,10 +720,10 @@ func duckDBArraySliceSQL(g *Generator, e expressions.Expression) string {
 			end = expressions.LiteralNumber(start.ToPy().(int64) + end.ToPy().(int64) - 1)
 		} else {
 			end = expressions.Sub(expressions.Args{
-				"this": expressions.Add(expressions.Args{
+				"this": expressions.Paren(expressions.Args{"this": expressions.Add(expressions.Args{
 					"this":       start.Copy(),
 					"expression": expressions.Cast(expressions.Args{"this": end.Copy(), "to": expressions.DTypeBigInt.IntoExpr(nil)}),
-				}),
+				})}),
 				"expression": expressions.LiteralNumber("1"),
 			})
 		}
@@ -1244,10 +1245,22 @@ func duckDBTimeSliceSQL(g *Generator, e expressions.Expression) string {
 	length := e.Arg("expression")
 	unit := asExpression(e.Arg("unit"))
 	if unit != nil && (unit.Kind() == expressions.KindLiteral || unit.Kind() == expressions.KindVar) {
-		unit = expressions.Var(expressions.Args{"this": strings.ToUpper(unit.Name())})
+		name := strings.ToUpper(unit.Name())
+		if mapped := g.dialect.DatePartMapping[name]; mapped != "" {
+			name = mapped
+		}
+		unit = expressions.Var(expressions.Args{"this": name})
 	}
 	interval := expressions.Interval(expressions.Args{"this": length, "unit": unit})
-	bucket := duckDBAnon("time_bucket", interval, e.This())
+	origin := asExpression(e.Arg("origin"))
+	if origin == nil {
+		date := "1970-01-01"
+		if unit != nil && strings.EqualFold(unit.Name(), "WEEK") {
+			date = "1969-12-29"
+		}
+		origin = expressions.LiteralString(date)
+	}
+	bucket := duckDBAnon("time_bucket", interval, e.This(), expressions.Cast(expressions.Args{"this": origin, "to": expressions.DTypeDate.IntoExpr(nil)}))
 	if !strings.EqualFold(e.Text("kind"), "END") {
 		return g.gen(bucket)
 	}
@@ -1820,6 +1833,7 @@ func duckDBRegexpExtractSQL(g *Generator, e expressions.Expression) string {
 	position := asExpression(e.Arg("position"))
 	occurrence := asExpression(e.Arg("occurrence"))
 	nullIfOverflow := truthy(e.Arg("null_if_pos_overflow"))
+	nullIfNoMatch := truthy(e.Arg("null_if_no_match"))
 
 	if params != nil && params.IsString() && strings.Contains(params.Name(), "e") {
 		params = expressions.LiteralString(strings.ReplaceAll(params.Name(), "e", ""))
@@ -1840,7 +1854,7 @@ func duckDBRegexpExtractSQL(g *Generator, e expressions.Expression) string {
 	isExtractAll := e.Kind() == expressions.KindRegexpExtractAll
 	nonSingleOccurrence := occurrence != nil && (!occurrence.IsInt() || duckDBIntLiteralGT1(occurrence))
 	name := "REGEXP_EXTRACT"
-	if isExtractAll || nonSingleOccurrence {
+	if isExtractAll || nonSingleOccurrence || nullIfNoMatch {
 		name = "REGEXP_EXTRACT_ALL"
 	}
 	argNodes := []expressions.Expression{this, asExpression(e.Arg("expression"))}
@@ -1857,7 +1871,19 @@ func duckDBRegexpExtractSQL(g *Generator, e expressions.Expression) string {
 			"expressions": []expressions.Expression{expressions.Slice(expressions.Args{"this": occurrence})},
 		}))
 	}
-	if nonSingleOccurrence {
+	if !isExtractAll && (nonSingleOccurrence || nullIfNoMatch) {
+		if truthy(e.Arg("empty_if_group_missing")) && group != nil && (!group.IsInt() || group.Name() != "0") {
+			callNode = expressions.Transform(expressions.Args{
+				"this": callNode,
+				"expression": expressions.Lambda(expressions.Args{
+					"this":        expressions.Coalesce(expressions.Args{"this": expressions.Column_("x", nil, nil, nil, nil), "expressions": []expressions.Expression{expressions.LiteralString("")}}),
+					"expressions": []expressions.Expression{expressions.ToIdentifier("x")},
+				}),
+			})
+		}
+		if !nonSingleOccurrence {
+			occurrence = expressions.LiteralNumber("1")
+		}
 		return g.funcCall("ARRAY_EXTRACT", []any{callNode, occurrence}, "(", ")", true)
 	}
 	return g.gen(callNode)
@@ -3021,6 +3047,14 @@ func duckDBArrayAnySQL(g *Generator, e expressions.Expression) string {
 	pred := asExpression(e.Arg("expression"))
 	arr := g.gen(this)
 	return "(ARRAY_LENGTH(" + arr + ") = 0 OR ARRAY_LENGTH(LIST_FILTER(" + arr + ", " + g.gen(pred) + ")) <> 0)"
+}
+
+// duckDBArrayAllSQL ports the DuckDB ARRAY_ALL transform (generators/duckdb.py).
+func duckDBArrayAllSQL(g *Generator, e expressions.Expression) string {
+	arr := g.gen(e.This())
+	pred := asExpression(e.Arg("expression"))
+	return "LIST_REDUCE(LIST_TRANSFORM(" + arr + ", " + g.gen(pred) +
+		"), LAMBDA _a, _b : _a AND _b, TRUE)"
 }
 
 // duckDBCountSQL ports the DuckDB MULTI_ARG_DISTINCT=False behavior for COUNT: a multi-argument
