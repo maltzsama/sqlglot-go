@@ -394,9 +394,6 @@
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT ISNULL(NULL = NULL)"}
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT TRUE XOR FALSE AND FALSE"}
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"a % b"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 HOUR) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 MINUTE) FROM t"}
-{"read":"mysql","write":"spark","category":"gen: transpile mismatch","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 SECOND) FROM t"}
 {"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB('2024-01-01 10:00:00.123456', INTERVAL 2 HOUR)"}
 {"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' HOUR) FROM t"}
 {"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' MINUTE) FROM t"}
@@ -680,12 +677,6 @@
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION ALL SELECT TOP 1 2 AS x"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION SELECT TOP 1 2 AS x"}
 {"read":"snowflake","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT x, y FROM t ORDER BY all DESC NULLS LAST"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, -2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, -2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, n + 1, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, -2, ts) FROM t"}
-{"read":"snowflake","write":"hive","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, n + 1, ts) FROM t"}
 {"read":"snowflake","write":"mysql","category":"gen: transpile mismatch","sql":"TRUNC(3.14159)"}
 {"read":"snowflake","write":"oracle","category":"gen: ddl/properties","sql":"CREATE SCOPED TEMPORARY TABLE t (a INT)"}
 {"read":"snowflake","write":"oracle","category":"gen: transpile mismatch","sql":"SELECT t1.c1, t2.c2 FROM t1, t2 WHERE t1.c1 = t2.c2 (+)"}
@@ -708,9 +699,6 @@
 {"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT ARRAY_INSERT(['a', 'b', 'c'], -1, 'z')"}
 {"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT ARRAY_INSERT(['a', 'b', 'c'], 2, 'z')"}
 {"read":"snowflake","write":"spark","category":"gen: transpile mismatch","sql":"SELECT TO_TIMESTAMP(x, 'YYYY-MM-DD HH24:MI:SS.FF3')"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(HOUR, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(MINUTE, -2, ts) FROM t"}
-{"read":"snowflake","write":"spark2","category":"gen: cast/type","sql":"SELECT DATEADD(SECOND, -2, ts) FROM t"}
 {"read":"snowflake","write":"sqlite","category":"gen: cast/type","sql":"DATEDIFF(DAY, b, a)"}
 {"read":"snowflake","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT CONCAT_WS(',', a, b) FROM t"}
 {"read":"snowflake","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT TIME_SLICE(dt, 1, 'DAY', 'START')"}
