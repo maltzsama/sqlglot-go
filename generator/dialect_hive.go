@@ -583,7 +583,9 @@ func (g *Generator) hiveAddDateSQL(e expressions.Expression) string {
 				g.unsupported("Invalid date increment")
 			}
 		} else {
-			sql = g.gen(expressions.Mul(expressions.Args{"this": inc, "expression": expressions.LiteralNumber(mult)}))
+			// generators/hive.py:120 multiplies with `increment *= ...`, whose _binop
+			// wraps a Binary operand in Paren: `DATE_ADD(ts, (n + 1) * 7)`.
+			sql = g.gen(expressions.Mul(expressions.Args{"this": wrapBinaryExpr(inc), "expression": expressions.LiteralNumber(mult)}))
 		}
 	}
 	return g.funcCall(name, []any{e.This(), sql}, "(", ")", true)
@@ -817,10 +819,16 @@ func hiveDateArithmeticSQL(g *Generator, e expressions.Expression) string {
 	this := expressions.Cast(expressions.Args{"this": e.This().Copy(), "to": expressions.DTypeTimestamp.IntoExpr(nil)})
 	amount := e.Expr().Copy()
 	if amount.IsNumber() {
-		amount = expressions.LiteralString(amount.Name())
+		// generators/hive.py:415 formats the amount with str(amount.to_py()), so a unary
+		// minus survives as `INTERVAL '-5' HOUR`; Name() would drop the sign.
+		if amount.Kind() == expressions.KindNeg {
+			amount = expressions.LiteralString("-" + amount.Name())
+		} else {
+			amount = expressions.LiteralString(amount.Name())
+		}
 	} else if !amount.IsString() {
 		this = expressions.If(expressions.Args{
-			"this": expressions.Is(expressions.Args{"this": amount.Copy(), "expression": expressions.Null()}),
+			"this": expressions.Is(expressions.Args{"this": wrapBinaryExpr(amount.Copy()), "expression": expressions.Null()}),
 			"true": expressions.Null(), "false": this,
 		})
 		amount = expressions.Coalesce(expressions.Args{"this": amount, "expressions": []expressions.Expression{expressions.LiteralNumber("0")}})
