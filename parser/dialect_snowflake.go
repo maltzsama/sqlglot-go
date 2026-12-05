@@ -18,7 +18,14 @@ func init() {
 			// parsers/snowflake.py:736-742 FUNCTION_PARSERS.
 			"DATE_PART": (*Parser).parseSnowflakeDatePart,
 			// parsers/snowflake.py:740 LISTAGG via _parse_string_agg.
-			"LISTAGG": (*Parser).parseStringAgg,
+			"LISTAGG": func(p *Parser) exp.Expression {
+				// parsers/snowflake.py:1119-1123: LISTAGG defaults to an empty separator.
+				e := p.parseStringAgg()
+				if e != nil && e.Arg("separator") == nil {
+					e.Set("separator", exp.LiteralString(""))
+				}
+				return e
+			},
 		},
 		// parsers/snowflake.py:382-387 NO_PAREN_FUNCTIONS.
 		NoParenFunctions: map[tokens.TokenType]func(exp.Args) exp.Expression{

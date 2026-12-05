@@ -2,6 +2,7 @@ package dialects
 
 import (
 	"maps"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -17,10 +18,10 @@ func init() {
 func registerDialectTypeAndParser() {}
 
 // snowflakeTimeMapping ports Snowflake.TIME_MAPPING (dialects/snowflake.py:78-121).
-var snowflakeTimeMapping = map[string]string{
+var snowflakeTimeMapping = snowflakeTimeVariants(map[string]string{
 	"YYYY": "%Y", "yyyy": "%Y", "YY": "%y", "yy": "%y",
 	"MMMM": "%B", "mmmm": "%B", "MON": "%b", "mon": "%b", "MM": "%m", "mm": "%m",
-	"DD": "%d", "dd": "%-d", "DY": "%a", "dy": "%w",
+	"DD": "%d", "dd": "%d", "DY": "%a", "dy": "%a",
 	"HH24": "%H", "hh24": "%H", "HH12": "%I", "hh12": "%I",
 	"MI": "%M", "mi": "%M", "SS": "%S", "ss": "%S",
 	"FF": "%f_nine", "ff": "%f_nine",
@@ -32,6 +33,30 @@ var snowflakeTimeMapping = map[string]string{
 	"TZHTZM": "%z", "tzhtzm": "%z", "TZH:TZM": "%:z", "tzh:tzm": "%:z",
 	"TZH": "%-z", "tzh": "%-z", "\"T\"": "T",
 	"AM": "%p", "am": "%p", "PM": "%p", "pm": "%p",
+})
+
+// Snowflake accepts every mixture of letter case (snowflake.py:66-100).
+func snowflakeTimeVariants(mapping map[string]string) map[string]string {
+	result := make(map[string]string)
+	for key, value := range mapping {
+		variants := []string{""}
+		for _, c := range key {
+			var next []string
+			for _, prefix := range variants {
+				next = append(next, prefix+strings.ToUpper(string(c)))
+				if strings.ToLower(string(c)) != strings.ToUpper(string(c)) {
+					next = append(next, prefix+strings.ToLower(string(c)))
+				}
+			}
+			variants = next
+		}
+		for _, variant := range variants {
+			result[variant] = value
+		}
+	}
+	// The quoted T is a literal, not a case-insensitive format specifier.
+	delete(result, "\"t\"")
+	return result
 }
 
 // Snowflake ports dialects/snowflake.py (class Snowflake): the tokenizer, parser flags and
@@ -106,7 +131,7 @@ func Snowflake() *Dialect {
 	// canonicalized output (e.g. `%m-%d-%Y` -> `mm-DD-yyyy`).
 	d.InverseTimeMapping = withStrictTimeInverse(map[string]string{
 		"T": "T", "%Y": "yyyy", "%y": "yy", "%B": "mmmm", "%b": "mon",
-		"%m": "mm", "%d": "DD", "%-d": "dd", "%a": "DY", "%w": "dy",
+		"%m": "mm", "%d": "DD", "%-d": "DD", "%a": "DY",
 		"%H": "hh24", "%I": "hh12", "%M": "mi", "%S": "ss", "%f": "ff6",
 		"%f_zero": "ff0", "%f_one": "ff1", "%f_two": "ff2", "%f_three": "ff3",
 		"%f_four": "ff4", "%f_five": "ff5", "%f_seven": "ff7", "%f_eight": "ff8",
@@ -634,10 +659,25 @@ func snowflakeFunctions(d *Dialect) map[string]func([]exp.Expression) exp.Expres
 				"group":      seqGet(args, 5),
 			}
 			if m["group"] == nil {
+				m["inferred_group"] = true
 				m["group"] = exp.LiteralNumber("0")
+				if params := seqGet(args, 4); params != nil && params.IsString() && strings.Contains(params.Name(), "e") {
+					pattern := seqGet(args, 1)
+					group := "1"
+					if pattern != nil && pattern.IsString() {
+						if re, err := regexp.Compile(pattern.Name()); err == nil && re.NumSubexp() == 0 {
+							group = "0"
+						}
+					}
+					m["group"] = exp.LiteralNumber(group)
+				}
+			} else {
+				m["inferred_group"] = false
 			}
 			if kind == exp.KindRegexpExtract {
 				m["null_if_pos_overflow"] = d.RegexpExtractPositionOverflowReturnsNull
+				m["null_if_no_match"] = true
+				m["empty_if_group_missing"] = true
 			}
 			return exp.New(kind, m)
 		}

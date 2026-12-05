@@ -795,7 +795,9 @@ func snowflakeRegexpExtractSQL(g *Generator, e expressions.Expression) string {
 		name = "REGEXP_SUBSTR_ALL"
 	}
 	args := []any{e.Arg("this"), e.Arg("expression"), e.Arg("position"), e.Arg("occurrence"), e.Arg("parameters")}
-	if group := asExpression(e.Arg("group")); group != nil && (!group.IsNumber() || group.Name() != "0") {
+	parameters := asExpression(e.Arg("parameters"))
+	hasE := parameters != nil && parameters.IsString() && strings.Contains(parameters.Name(), "e")
+	if group := asExpression(e.Arg("group")); group != nil && !truthy(e.Arg("inferred_group")) && (hasE || group.Name() != "0") {
 		if args[2] == nil {
 			args[2] = expressions.LiteralNumber("1")
 		}
@@ -806,6 +808,12 @@ func snowflakeRegexpExtractSQL(g *Generator, e expressions.Expression) string {
 			args[4] = expressions.LiteralString("c")
 		}
 		args = append(args, group)
+	}
+	if args[4] != nil && args[3] == nil {
+		args[3] = expressions.LiteralNumber("1")
+	}
+	if args[3] != nil && args[2] == nil {
+		args[2] = expressions.LiteralNumber("1")
 	}
 	return g.funcCall(name, args, "(", ")", true)
 }
