@@ -242,7 +242,9 @@ func sparkDateArithmeticSQL(g *Generator, e expressions.Expression) string {
 	case "HOUR", "MINUTE", "SECOND", "MILLISECOND", "MICROSECOND":
 		amount := asExpression(e.Arg("expression"))
 		if e.Kind() == expressions.KindDateSub {
-			amount = expressions.Neg(expressions.Args{"this": amount})
+			// generators/spark.py:151 __neg__ wraps a Binary copy in Paren so a compound
+			// amount negates as a whole: TIMESTAMPADD(HOUR, -(n + 1), ts).
+			amount = expressions.Neg(expressions.Args{"this": wrapBinaryExpr(amount)})
 		}
 		return g.funcCall("TIMESTAMPADD", []any{
 			unitToVarValue(asExpression(e.Arg("unit"))), amount, e.Arg("this"),
