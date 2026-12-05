@@ -448,11 +448,23 @@ func sqliteDateSubSQL(g *Generator, e exp.Expression) string {
 	}))
 }
 
-// sqliteCastSQL ports cast_sql (generators/sqlite.py:252-256): a DATE cast renders as
-// DATE(<this>).
+// sqliteCastSQL ports cast_sql (generators/sqlite.py:438-448).
 func sqliteCastSQL(g *Generator, e exp.Expression) string {
-	if to := asExpression(e.Arg("to")); to != nil && to.Kind() == exp.KindDataType && to.Arg("this") == exp.DTypeDate {
-		return g.funcCall("DATE", []any{e.This()}, "(", ")", true)
+	if to := asExpression(e.Arg("to")); to != nil && to.Kind() == exp.KindDataType {
+		name := ""
+		switch to.Arg("this") {
+		case exp.DTypeDate:
+			name = "DATE"
+		case exp.DTypeDatetime, exp.DTypeTimestamp, exp.DTypeTimestampNtz, exp.DTypeTimestampTz, exp.DTypeTimestampLtz:
+			name = "DATETIME"
+		case exp.DTypeTime:
+			name = "TIME"
+		case exp.DTypeJSON, exp.DTypeJSONB:
+			name = "JSON"
+		}
+		if name != "" {
+			return g.funcCall(name, []any{e.This()}, "(", ")", true)
+		}
 	}
 	return g.castSQLWithPrefix(e, "")
 }
