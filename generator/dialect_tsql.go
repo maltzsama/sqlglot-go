@@ -104,6 +104,7 @@ func init() {
 			}
 			return g.funcCall("DATETRUNC", []any{unit, e.This()}, "(", ")", true)
 		},
+		exp.KindDateTrunc: (*Generator).tsqlDateTruncSQL,
 		exp.KindTrunc: func(g *Generator, e exp.Expression) string {
 			decimals := e.Arg("decimals")
 			if decimals == nil {
@@ -945,6 +946,51 @@ func (g *Generator) tsqlCountSQL(e exp.Expression) string {
 func tsqlCountIfSQL(g *Generator, e exp.Expression) string {
 	iff := g.funcCall("IIF", []any{e.This(), exp.LiteralNumber("1"), exp.Null()}, "(", ")", true)
 	return g.funcCall("COUNT", []any{iff}, "(", ")", true)
+}
+
+// tsqlDateTruncSQL ports datetrunc_sql (generators/tsql.py:295-309): DATETRUNC(unit, this).
+// The zone and century_from_zero args are dropped (upstream only warns about them), and
+// WEEK_OF_MONTH/WEEK_OF_YEAR have no T-SQL form.
+func (g *Generator) tsqlDateTruncSQL(e exp.Expression) string {
+	unit := asExpression(e.Arg("unit"))
+	var unitExpr exp.Expression
+	if unit != nil && unit.Kind() == exp.KindWeekStart {
+		// WEEK(<day>) degrades to a plain unit: MONDAY is T-SQL's ISO week start and any
+		// other day falls back to WEEK (generators/tsql.py:300-302, weekstart_name).
+		if strings.EqualFold(unit.Name(), "MONDAY") {
+			unitExpr = exp.Var(exp.Args{"this": "ISO_WEEK"})
+		} else {
+			unitExpr = exp.Var(exp.Args{"this": "WEEK"})
+		}
+	} else {
+		if unit != nil && unit.IsString() {
+			name := unit.Name()
+			if upper := strings.ToUpper(name); upper == "WEEK_OF_MONTH" || upper == "WEEK_OF_YEAR" {
+				g.unsupported("Unexpected interval unit: " + name)
+			}
+		}
+		unitExpr = tsqlUnitToVar(unit)
+		if unitExpr != nil && unitExpr.Kind() == exp.KindVar && strings.EqualFold(unitExpr.Name(), "ISOWEEK") {
+			unitExpr = exp.Var(exp.Args{"this": "ISO_WEEK"})
+		}
+	}
+	return g.funcCall("DATETRUNC", []any{unitExpr, e.This()}, "(", ")", true)
+}
+
+// tsqlUnitToVar ports unit_to_var (dialects/dialect.py:2547-2554): a non-literal unit passes
+// through, a literal becomes a Var of its name, and a missing unit defaults to DAY.
+func tsqlUnitToVar(unit exp.Expression) exp.Expression {
+	if unit != nil && unit.Kind() != exp.KindLiteral {
+		return unit
+	}
+	value := "DAY"
+	if unit != nil {
+		value = unit.Name()
+	}
+	if value == "" {
+		return nil
+	}
+	return exp.Var(exp.Args{"this": value})
 }
 
 func (g *Generator) tsqlDateDiffSQL(e exp.Expression) string {
