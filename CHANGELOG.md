@@ -18,6 +18,84 @@ merged, tags the version and publishes the GitHub release. See
 [AGENTS.md § Releasing](./AGENTS.md#releasing). Entries for **v0.5.0 and earlier** were written by hand
 before release-please was adopted.
 
+## [0.44.0](https://github.com/maltzsama/sqlglot-go/compare/v0.43.0...v0.44.0) (2026-12-06)
+
+
+### Features
+
+* **dialects:** add table query, intersect and array remove flags ([83ceca0](https://github.com/maltzsama/sqlglot-go/commit/83ceca04fdfd1553657d869891a58274e024cfc1))
+* **duckdb:** port JOIN BY, NEAREST joins and CONNECT statements ([b626ab2](https://github.com/maltzsama/sqlglot-go/commit/b626ab2e3c2b1455c8003f178f3e85b7c5403433))
+* **generator:** port array remove, slice length and joda format ([c375c89](https://github.com/maltzsama/sqlglot-go/commit/c375c89e8ef5afb7dbc4d47328149ce35e1b553d))
+* **generator:** port databricks unnest and bigquery transpile rules ([e62772e](https://github.com/maltzsama/sqlglot-go/commit/e62772e6deaa0a2aa100723a86feb8159cd7e72c))
+* **parser:** parse TABLE queries and port set operation precedence ([27337da](https://github.com/maltzsama/sqlglot-go/commit/27337da2eb26cfed576474e070b51f0db14db82f))
+* **teradata:** improve function and type parity ([d1d61d5](https://github.com/maltzsama/sqlglot-go/commit/d1d61d5c3a8c4c8c7053c5be33370d554562c5a0))
+* **teradata:** parse and render character hex literals ([32e1174](https://github.com/maltzsama/sqlglot-go/commit/32e1174105a0889475da008409c0f361ac784576))
+* **teradata:** parse conversion attributes and TABLE function calls ([fed4b49](https://github.com/maltzsama/sqlglot-go/commit/fed4b49fe026e5f0f2b9651412a7eb7719df61aa))
+* **teradata:** parse DELETE with a trailing ALL and EXEC macro calls ([d052425](https://github.com/maltzsama/sqlglot-go/commit/d0524253101cb2204d72bec6ee852d8b8daa56a9))
+
+
+### Bug Fixes
+
+* **clickhouse:** move set operation offsets into wrapper ([15766ea](https://github.com/maltzsama/sqlglot-go/commit/15766eae6603fe56b6d15b11114db051fc9755a3))
+* **dates:** render interval aware date arithmetic for mysql hive spark and databricks ([539a85d](https://github.com/maltzsama/sqlglot-go/commit/539a85d20615b078826a5f1adfd39415cfb8a159))
+* **dialects:** map oracle TRUNC format tokens to date units ([292749e](https://github.com/maltzsama/sqlglot-go/commit/292749ee9753e1673b91f76743bf2c6eafde0f3c))
+* **dialects:** raise parse errors from the date-delta builder ([ccef497](https://github.com/maltzsama/sqlglot-go/commit/ccef49721576a311fd406cd9bb0cfdc23229ce03))
+* **duckdb:** align time slice origin timetz naming and array transforms ([28ccca5](https://github.com/maltzsama/sqlglot-go/commit/28ccca5583f4b1762a916685cfa8645e0d93bf0e))
+* **duckdb:** guard the JOIN BY type and match quoted APPROX as an alias ([5ab3a98](https://github.com/maltzsama/sqlglot-go/commit/5ab3a98bc748254dfd8165ce6642d882cb719179))
+* **duckdb:** match v30.35.0 array, sort, regex, format and interval output ([f75b69d](https://github.com/maltzsama/sqlglot-go/commit/f75b69df264f1f1b7aadf68f94e45bbac331bd47))
+* **duckdb:** match v30.35.0 pivot, sample, SORT BY and join keyword output ([8beb621](https://github.com/maltzsama/sqlglot-go/commit/8beb621a01dc978784bce4b03752cf870455e9ab))
+* **duckdb:** route every raw lambda template through one version-aware helper ([1988f13](https://github.com/maltzsama/sqlglot-go/commit/1988f132c3144e7d98dd1617f7d2ae98bfeffd8f))
+* **duckdb:** version the array all reduce lambda ([0190178](https://github.com/maltzsama/sqlglot-go/commit/0190178285e583e406e3cb856fcc2e7828748769))
+* **expressions:** normalize time unit args at construction ([b872b9a](https://github.com/maltzsama/sqlglot-go/commit/b872b9ab61553b49f76731ce27b2d20e28d89c27))
+* **generator:** emit implicit window order for ranking functions ([cee248e](https://github.com/maltzsama/sqlglot-go/commit/cee248e1be49d6b5ecb4fd19b865dc4cb670c2d9))
+* **generator:** gate time slice origin serialization to the base dialect ([ebaf269](https://github.com/maltzsama/sqlglot-go/commit/ebaf26944f27baba20b38257957355aca96ec5c5))
+* **generator:** match upstream for BigQuery approximate, escape and filter rules ([0ee18f4](https://github.com/maltzsama/sqlglot-go/commit/0ee18f4073fbc0b12807d840eb0c188f98d24a45))
+* **generator:** quote the snowflake time slice unit ([97d8d15](https://github.com/maltzsama/sqlglot-go/commit/97d8d150f71c044bd5cce382e8c011eaf83c398e))
+* **generator:** render presto generate_series as unnest of sequence ([b1bb286](https://github.com/maltzsama/sqlglot-go/commit/b1bb2869ef76000d856bf8c4f9cf8e60c48f4585))
+* **generator:** stop null-ordering resolution from recursing into its own ORDER BY ([ff951b7](https://github.com/maltzsama/sqlglot-go/commit/ff951b78c6f6c74bfc9f580b2653acb722880fe4))
+* **generator:** stop null-ordering resolution from recursing into its own ORDER BY ([6efadeb](https://github.com/maltzsama/sqlglot-go/commit/6efadeb41cc157b4960aa4f4eed9fccbf3048501))
+* **generator:** wrap MODE order keys in the shared FILTER rewrite ([ff27eff](https://github.com/maltzsama/sqlglot-go/commit/ff27effb0f0ee26711f6079acb985366bc8d365e))
+* **hive:** parenthesize compound date increments and keep amount signs ([64fa492](https://github.com/maltzsama/sqlglot-go/commit/64fa4929cfb77492f4421298497100fde2c2eb26))
+* **mysql:** generate TRUNCATE with explicit zero decimals ([0136a86](https://github.com/maltzsama/sqlglot-go/commit/0136a86ec37558183075c50fc2f35d68c55d0630))
+* **parser:** lift set operation modifiers and keep the WITH OFFSET base ([1aa892e](https://github.com/maltzsama/sqlglot-go/commit/1aa892ed1fd17761ee12654f95ae76f1e5a8dd9c))
+* **parser:** normalize postgres generate_series step intervals ([eaa5745](https://github.com/maltzsama/sqlglot-go/commit/eaa5745c362a1780c3ab7e9c41622f95adb7de98))
+* **parser:** port IS predicate precedence for DuckDB, Postgres and Dremio ([69bee44](https://github.com/maltzsama/sqlglot-go/commit/69bee44fe76d85466392ff0ceecfd1b3f276e66c))
+* **parser:** port VALUES operand wrapping, slice defaults and IS operands ([030068d](https://github.com/maltzsama/sqlglot-go/commit/030068d5488eee2823e4bdd3d4cfe9f1d278839b))
+* **parser:** restore the CTE statement flag with defer ([098330e](https://github.com/maltzsama/sqlglot-go/commit/098330e1de332ab3ac6076707d1d0ab647f69158))
+* **parser:** set the IS predicate precedence for every pinned dialect ([c995b5d](https://github.com/maltzsama/sqlglot-go/commit/c995b5d01c09c591d1bb0a15f4abaa3b3c69b6a2))
+* **reference:** point the tripwire and fidelity audit at the v30.33.0 reference ([b10a5ef](https://github.com/maltzsama/sqlglot-go/commit/b10a5efb700703678d121a35759451694e342741))
+* **snowflake:** accept case variants in time formats and default regexp groups ([7500e04](https://github.com/maltzsama/sqlglot-go/commit/7500e047c2ead85ff38986db122472842c9afe53))
+* **snowflake:** accept raw string patterns in regexp group inference ([1c9b44b](https://github.com/maltzsama/sqlglot-go/commit/1c9b44bf4b28df360bdb6f258f82ed326f95936d))
+* **snowflake:** guard the listagg separator default for opaque calls ([2096ead](https://github.com/maltzsama/sqlglot-go/commit/2096ead40fc459aa8cd9bd4c4ec472a0886ea3f2))
+* **spark:** parenthesize compound amounts before timestamp negation ([5ef2952](https://github.com/maltzsama/sqlglot-go/commit/5ef2952d4ce535b6fbb5659647d6a158f2769928))
+* **sqlite:** cast datetime time and json through sqlite functions ([74bf234](https://github.com/maltzsama/sqlglot-go/commit/74bf2349ba1d43688512aa3d98c19d0fc1f3145c))
+* **sqlite:** close remaining identity corpus gaps ([ae20273](https://github.com/maltzsama/sqlglot-go/commit/ae20273be2da2c774c165bfcdc3a61c7de2f749c))
+* **sqlite:** preserve quoted pragma identifiers ([ce4a6ce](https://github.com/maltzsama/sqlglot-go/commit/ce4a6ce256f187c531153c85a22e388efc1b5168))
+* **sqlite:** preserve semantics across dialects ([c957cc9](https://github.com/maltzsama/sqlglot-go/commit/c957cc9eab5ac5ce73bbf1a525e2b0fddd437582))
+* **sqlite:** preserve unary plus and null-safe predicates ([ad67c79](https://github.com/maltzsama/sqlglot-go/commit/ad67c7972748e9495822ab0f5573257b1eff224e))
+* **sqlite:** support update conflict algorithms ([eff2452](https://github.com/maltzsama/sqlglot-go/commit/eff2452318694939bd86cb4549edc97ec8d8bde2))
+* **teradata:** preserve column-valued trunc formats ([b879521](https://github.com/maltzsama/sqlglot-go/commit/b879521416abbf32489a5f0a25b732d119378e0b))
+* **trino:** close remaining identity corpus gaps ([0db93bc](https://github.com/maltzsama/sqlglot-go/commit/0db93bc754ece9e3afc50bcee30a3c42e43e0775))
+* **tsql:** generate DATETRUNC for DateTrunc with ISO week units ([b65f2ad](https://github.com/maltzsama/sqlglot-go/commit/b65f2ad8bdb7cb87fbf0e93cc4faf16075e9ca0b))
+* **tsql:** generate FILTER aggregates and lower COUNT_IF to IIF ([70fbce8](https://github.com/maltzsama/sqlglot-go/commit/70fbce84baed18e1dec83a19ea3282ee60f7daa6))
+* **tsql:** parse legacy table hints without WITH ([ac6de61](https://github.com/maltzsama/sqlglot-go/commit/ac6de61db64e0a0664c706a458b32b2674e276a4))
+* **tsql:** preserve set operation modifiers and top limits ([02c3d08](https://github.com/maltzsama/sqlglot-go/commit/02c3d08500aa89de41372f855cb10bfe27beef1b))
+* **tsql:** spare only a single bare hint from function parsing ([c10065b](https://github.com/maltzsama/sqlglot-go/commit/c10065bc3e938b8903c9405e87728eae7e7d3d62))
+
+
+### Documentation
+
+* **coverage:** refresh the v30.35.0 figures and state the floor rule ([f73c93a](https://github.com/maltzsama/sqlglot-go/commit/f73c93a927e3ff5fe00ff3b6c6c2090b391ed7e5))
+* **deviations:** retire table deviation and regenerate transpile gaps ([e109967](https://github.com/maltzsama/sqlglot-go/commit/e10996744445d830b892566e5b977e3d29c531ba))
+* **generator:** cite v30.35.0 for the snowflake filtered COUNT deviation ([f7e4fed](https://github.com/maltzsama/sqlglot-go/commit/f7e4fed75343b85ed52de02d658fd067fda904c7))
+* **roadmap:** refresh transpile gap count ([1aa1661](https://github.com/maltzsama/sqlglot-go/commit/1aa1661a241874983a260bb57483374d981ddd15))
+* state that the upstream is maintained by its authors ([567712f](https://github.com/maltzsama/sqlglot-go/commit/567712fa55067a898f33a41b395425d5c92dd015))
+
+
+### Refactoring
+
+* **lint:** simplify three conditions flagged by staticcheck ([3c0c8df](https://github.com/maltzsama/sqlglot-go/commit/3c0c8df426c68daa2c976051f149c63203b927ee))
+
 ## [0.43.0](https://github.com/maltzsama/sqlglot-go/compare/v0.42.2...v0.43.0) (2026-11-28)
 
 
