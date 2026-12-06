@@ -278,7 +278,7 @@ const (
 	minPassTranspileDoris       = 104
 	minPassTranspileDremio      = 31
 	minPassTranspileDuckDB      = 1672
-	minPassTranspileHive        = 529
+	minPassTranspileHive        = 549
 	minPassTranspileMaterialize = 32
 	minPassTranspileMySQL       = 398
 	minPassTranspileOracle      = 203
@@ -288,7 +288,7 @@ const (
 	minPassTranspileRisingWave  = 6
 	minPassTranspileSnowflake   = 1089
 	minPassTranspileSpark       = 907
-	minPassTranspileSpark2      = 103
+	minPassTranspileSpark2      = 114
 	minPassTranspileSQLite      = 315
 	minPassTranspileStarrocks   = 102
 	minPassTranspileTeradata    = 136

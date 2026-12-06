@@ -342,26 +342,6 @@
 {"read":"mysql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT LEFT(x, n), RIGHT(x, -1)"}
 {"read":"mysql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT MID('abcdef', 2, 3)"}
 {"read":"mysql","write":"duckdb","category":"gen: transpile mismatch","sql":"a % b"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB('2024-01-01 10:00:00.123456', INTERVAL 2 HOUR)"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' HOUR) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' MINUTE) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' SECOND) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '0' HOUR) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '0' MINUTE) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '0' SECOND) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '2' HOUR) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '2' MINUTE) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '2' SECOND) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL NULL HOUR) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL NULL MINUTE) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL NULL SECOND) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 HOUR) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 MINUTE) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL n + 1 SECOND) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL n HOUR) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL n MINUTE) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL n SECOND) FROM t"}
-{"read":"mysql","write":"hive","category":"gen: cast/type","sql":"SELECT ts < DATE_SUB(ts, INTERVAL 2 HOUR) FROM t"}
 {"read":"mysql","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT !2 + 1"}
 {"read":"mysql","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT ISNULL(NOT TRUE)"}
 {"read":"mysql","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT ISNULL(NULL = NULL)"}
@@ -394,17 +374,6 @@
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT ISNULL(NULL = NULL)"}
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT TRUE XOR FALSE AND FALSE"}
 {"read":"mysql","write":"snowflake","category":"gen: transpile mismatch","sql":"a % b"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB('2024-01-01 10:00:00.123456', INTERVAL 2 HOUR)"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' HOUR) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' MINUTE) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '-2' SECOND) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '0' HOUR) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '0' MINUTE) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '0' SECOND) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '2' HOUR) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '2' MINUTE) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT DATE_SUB(ts, INTERVAL '2' SECOND) FROM t"}
-{"read":"mysql","write":"spark2","category":"gen: cast/type","sql":"SELECT ts < DATE_SUB(ts, INTERVAL 2 HOUR) FROM t"}
 {"read":"mysql","write":"sqlite","category":"gen: cast/type","sql":"DATEDIFF(a, b)"}
 {"read":"mysql","write":"sqlite","category":"gen: cast/type","sql":"SELECT RAND() < 0.1"}
 {"read":"mysql","write":"sqlite","category":"gen: transpile mismatch","sql":"(SELECT 1 AS x UNION ALL SELECT 2 LIMIT 1) LIMIT 2"}
