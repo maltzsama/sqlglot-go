@@ -200,6 +200,7 @@ func init() {
 		expressions.KindTimestampDiff: func(g *Generator, e expressions.Expression) string {
 			return g.funcCall("TIMESTAMPDIFF", []any{e.Arg("unit"), e.Arg("expression"), e.This()}, "(", ")", true)
 		},
+		expressions.KindTimeSlice:          snowflakeTimeSliceSQL,
 		expressions.KindTryCast:            snowflakeTryCastSQL,
 		expressions.KindWhen:               snowflakeWhenSQL,
 		expressions.KindDot:                snowflakeDotSQL,
@@ -1224,6 +1225,13 @@ func snowflakeDateDeltaSQL(name string) func(*Generator, expressions.Expression)
 			e.This(),
 		}, "(", ")", true)
 	}
+}
+
+// snowflakeTimeSliceSQL ports snowflake's TimeSlice transform (generators/snowflake.py:593-599):
+// the unit is rendered through unit_to_str, so a Var unit comes out as a quoted string, and the
+// internal origin arg is dropped (only the base dialect serializes it).
+func snowflakeTimeSliceSQL(g *Generator, e expressions.Expression) string {
+	return g.funcCall("TIME_SLICE", []any{e.This(), e.Arg("expression"), unitToStr(e), e.Arg("kind")}, "(", ")", true)
 }
 
 // snowflakeDateTruncSQL ports timestamptrunc_sql (dialects/dialect.py:1700-1710) with the
