@@ -28,3 +28,12 @@ func TestTSQLSetOperationsModifiers(t *testing.T) {
 		})
 	}
 }
+
+func TestClickHouseSetOperationOffset(t *testing.T) {
+	sql := "SELECT * FROM a UNION SELECT * FROM b ORDER BY x LIMIT 1 OFFSET 1"
+	want := "SELECT * FROM (SELECT * FROM a UNION DISTINCT SELECT * FROM b) AS _l_0 ORDER BY x NULLS FIRST LIMIT 1 OFFSET 1"
+	got, err := sqlglot.Transpile(sql, "", "clickhouse", generator.Options{})
+	if err != nil || len(got) != 1 || got[0] != want {
+		t.Fatalf("got %v, error %v; want %s", got, err, want)
+	}
+}

@@ -61,7 +61,8 @@ func (g *Generator) setOperationSQL(e expressions.Expression) string {
 func (g *Generator) setOperationsWithWrappedModifiers(e expressions.Expression) string {
 	limit := asExpression(e.Arg("limit"))
 	order := asExpression(e.Arg("order"))
-	if limit == nil && order == nil {
+	offset := asExpression(e.Arg("offset"))
+	if limit == nil && order == nil && offset == nil {
 		return g.setOperationsSQL(e)
 	}
 	if limit != nil {
@@ -69,6 +70,9 @@ func (g *Generator) setOperationsWithWrappedModifiers(e expressions.Expression) 
 	}
 	if order != nil {
 		order.Pop()
+	}
+	if offset != nil {
+		offset.Pop()
 	}
 	source := expressions.Subquery(expressions.Args{
 		"this":  e,
@@ -79,6 +83,7 @@ func (g *Generator) setOperationsWithWrappedModifiers(e expressions.Expression) 
 		"from_":       expressions.From(expressions.Args{"this": source}),
 		"limit":       limit,
 		"order":       order,
+		"offset":      offset,
 	})
 	return g.gen(g.preprocess(selectExpr))
 }

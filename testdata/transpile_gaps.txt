@@ -11,8 +11,6 @@
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"JSON_EXTRACT(x, '$.y[*]')"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"JSON_EXTRACT(x, '$.y[0].z')"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"JSON_EXTRACT(x, '$[\"a b\"]')"}
-{"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT * FROM a UNION SELECT * FROM b OFFSET 1"}
-{"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT * FROM a UNION SELECT * FROM b ORDER BY x LIMIT 1 OFFSET 1"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y FETCH FIRST 2 ROWS ONLY"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"VAR_POP(x)"}
 {"read":"","write":"clickhouse","category":"gen: transpile mismatch","sql":"WEEK_OF_YEAR(x)"}
@@ -808,8 +806,6 @@
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT COUNT(*) OVER (ORDER BY d) FROM t"}
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SUM(x) OVER (PARTITION BY p ORDER BY d) FROM t"}
 {"read":"teradata","write":"snowflake","category":"generate: error","sql":"LOCKING ROW FOR ACCESS SELECT * FROM t"}
-{"read":"tsql","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT TOP 1 a FROM y ORDER BY a OFFSET 1 ROWS"}
-{"read":"tsql","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA1', x)"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_256', x)"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"JSON_VALUE(x, '$.a')"}

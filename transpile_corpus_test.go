@@ -273,7 +273,7 @@ const (
 	minPassTranspileBase        = 1093
 	minPassTranspileAthena      = 12
 	minPassTranspileBigQuery    = 810
-	minPassTranspileClickhouse  = 262
+	minPassTranspileClickhouse  = 266
 	minPassTranspileDatabricks  = 337
 	minPassTranspileDoris       = 104
 	minPassTranspileDremio      = 31
