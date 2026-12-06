@@ -232,11 +232,11 @@ func Snowflake() *Dialect {
 
 // snowflakeDateUnit ports the unit arg of snowflake's date-delta builders
 // (parsers/snowflake.py:506-623): map_date_part first — with the default dialect, so the
-// base DATE_PART_MAPPING — then the TimeUnit constructor's normalization
-// (expressions/core.py:2055-2066), which turns a single-part Column/Literal/Var unit into
-// an uppercase, unabbreviated Var. exp.TimeUnitVar ports that constructor.
+// base DATE_PART_MAPPING. The result is passed raw into the constructor, whose
+// TimeUnit.__init__ (expressions/core.py:2089-2106) then turns a single-part
+// Column/Literal/Var unit into an uppercase, unabbreviated Var — exactly once, like upstream.
 func snowflakeDateUnit(unit exp.Expression) exp.Expression {
-	return exp.TimeUnitVar(mapDatePart(unit))
+	return mapDatePart(unit)
 }
 
 // snowflakeFunctions builds the SnowflakeParser.FUNCTIONS overlay

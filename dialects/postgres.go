@@ -297,13 +297,12 @@ func seqGet(args []exp.Expression, i int) exp.Expression {
 }
 
 // postgresBuildTimestampTrunc ports build_timestamp_trunc (dialects/dialect.py:1903-1904):
-// TimestampTrunc(this=args[1], unit=args[0]). The unit additionally runs through
-// TimeUnit.__init__ (core.py:2055-2066), which uppercases literal/var units into a Var —
-// exp.TimeUnitVar carries that normalization into this port.
+// TimestampTrunc(this=args[1], unit=args[0]). The unit is passed raw — TimeUnit.__init__
+// (expressions/core.py:2089-2106) performs the normalization on construction, exactly once.
 func postgresBuildTimestampTrunc(args []exp.Expression) exp.Expression {
 	return exp.TimestampTrunc(exp.Args{
 		"this": seqGet(args, 1),
-		"unit": exp.TimeUnitVar(seqGet(args, 0)),
+		"unit": seqGet(args, 0),
 	})
 }
 

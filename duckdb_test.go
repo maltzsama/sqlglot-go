@@ -273,7 +273,10 @@ var _ = generator.Options{}
 // ordered ARRAY_AGG within group.
 func TestDuckDBReviewRegressions(t *testing.T) {
 	assertRoundTrip(t, "duckdb", "SELECT DATE_DIFF('day', a, b)", "SELECT DATE_DIFF('DAY', a, b)")
-	assertRoundTrip(t, "duckdb", "SELECT DATE_DIFF(unit_col, a, b)", "SELECT DATE_DIFF(unit_col, a, b)")
+	// Upstream normalizes the single-part column unit to Var(UNIT_COL) in the DateDiff
+	// constructor (expressions/core.py:2089-2106) and the duckdb generator quotes it, so
+	// v30.35.0 itself emits DATE_DIFF('UNIT_COL', a, b) for this input.
+	assertRoundTrip(t, "duckdb", "SELECT DATE_DIFF(unit_col, a, b)", "SELECT DATE_DIFF('UNIT_COL', a, b)")
 	assertRoundTrip(t, "duckdb",
 		"SELECT ARRAY_AGG(x) WITHIN GROUP (ORDER BY y)",
 		"SELECT ARRAY_AGG(x ORDER BY y)")

@@ -150,13 +150,13 @@ func sparkBuildDateAdd(args []exp.Expression) exp.Expression {
 		return exp.TsOrDsAdd(exp.Args{
 			"this":       spark2SeqGet(args, 0),
 			"expression": expression,
-			"unit":       exp.TimeUnitVar(exp.LiteralString("DAY")),
+			"unit":       exp.LiteralString("DAY"),
 		})
 	}
 	return exp.TimestampAdd(exp.Args{
 		"this":       spark2SeqGet(args, 2),
 		"expression": expression,
-		"unit":       exp.TimeUnitVar(spark2SeqGet(args, 0)),
+		"unit":       spark2SeqGet(args, 0),
 	})
 }
 
@@ -167,7 +167,9 @@ func sparkBuildDateDiff(args []exp.Expression) exp.Expression {
 	this := spark2SeqGet(args, 0)
 	expression := spark2SeqGet(args, 1)
 	if len(args) == 3 {
-		unit = exp.TimeUnitVar(this)
+		// Upstream: unit = exp.var(this.name) — a plain Var of the argument's name, which
+		// the DateDiff constructor then normalizes (expressions/core.py:2089-2106).
+		unit = exp.Var(exp.Args{"this": this.Name()})
 		this = args[2]
 	}
 	return exp.DateDiff(exp.Args{
@@ -191,7 +193,7 @@ func sparkBuildDateDelta(kind exp.Kind) func([]exp.Expression) exp.Expression {
 		return exp.New(kind, exp.Args{
 			"this":       this,
 			"expression": spark2SeqGet(args, 1),
-			"unit":       exp.TimeUnitVar(unit),
+			"unit":       unit,
 		})
 	}
 }

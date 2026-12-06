@@ -54,34 +54,20 @@ func bigQueryBuildDateDiff(kind exp.Kind) func([]exp.Expression) exp.Expression 
 		return bigQueryNormalizeBareWeek(exp.New(kind, exp.Args{
 			"this":               seqGet(args, 0),
 			"expression":         seqGet(args, 1),
-			"unit":               exp.TimeUnitVar(seqGet(args, 2)),
+			"unit":               seqGet(args, 2),
 			"date_part_boundary": true,
 		}))
 	}
 }
 
 // bigQueryBuildDateDeltaWithInterval ports build_date_delta_with_interval
-// (dialects/dialect.py:1658-1690): (this, INTERVAL <value> <unit>) becomes
-// XxxAdd(this, expression=<value>, unit=<unit>).
+// (dialects/dialect.py:1981-1995): (this, INTERVAL <value> <unit>) becomes
+// XxxAdd(this, expression=<value>, unit=<unit>). Upstream's bigquery entries pass no
+// default_unit, so a non-interval second argument raises ParseError and a missing argument
+// leaves the required "expression" arg unset — starRocksBuildDateDeltaWithInterval with an
+// empty defaultUnit is that exact upstream behavior (both port the same helper).
 func bigQueryBuildDateDeltaWithInterval(kind exp.Kind) func([]exp.Expression) exp.Expression {
-	return func(args []exp.Expression) exp.Expression {
-		if len(args) < 2 {
-			return nil
-		}
-		interval := seqGet(args, 1)
-		if interval != nil && interval.Kind() == exp.KindInterval {
-			return exp.New(kind, exp.Args{
-				"this":       seqGet(args, 0),
-				"expression": asExpression(interval.Arg("this")),
-				"unit":       exp.TimeUnitVar(asExpression(interval.Arg("unit"))),
-			})
-		}
-		return exp.New(kind, exp.Args{
-			"this":       seqGet(args, 0),
-			"expression": interval,
-			"unit":       exp.LiteralString("DAY"),
-		})
-	}
+	return starRocksBuildDateDeltaWithInterval(kind, "")
 }
 
 // bigQueryBuildDateTrunc ports the DATE_TRUNC lambda (parsers/bigquery.py:237-243).
@@ -101,11 +87,13 @@ func bigQueryBuildDatetimeTrunc(args []exp.Expression) exp.Expression {
 	}))
 }
 
-// bigQueryBuildTimestampTrunc ports the TIMESTAMP_TRUNC lambda (parsers/bigquery.py:311-313).
+// bigQueryBuildTimestampTrunc ports the TIMESTAMP_TRUNC lambda (parsers/bigquery.py:322-324):
+// TimestampTrunc.from_arg_list(args) — the unit is passed raw and normalized once by
+// TimeUnit.__init__ (expressions/core.py:2089-2106).
 func bigQueryBuildTimestampTrunc(args []exp.Expression) exp.Expression {
 	return bigQueryNormalizeBareWeek(exp.New(exp.KindTimestampTrunc, exp.Args{
 		"this": seqGet(args, 0),
-		"unit": exp.TimeUnitVar(seqGet(args, 1)),
+		"unit": seqGet(args, 1),
 		"zone": seqGet(args, 2),
 	}))
 }

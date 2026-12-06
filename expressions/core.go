@@ -171,6 +171,17 @@ func newNode(k Kind, args Args) *Node {
 			pairs = append(pairs, argPair{key, args[key]})
 		}
 		n.args = pairs
+		// Expression classes embedding upstream TimeUnit normalize a var-like unit arg at
+		// construction time (TimeUnit.__init__, expressions/core.py:2089-2106). Doing it in
+		// newNode — rather than only in FromArgList — covers every constructor path,
+		// including dialect builders that call New directly (e.g. mysql's DATE_SUB).
+		switch k {
+		case KindDateAdd, KindDateBin, KindDateDiff, KindDateSub, KindDatetimeAdd, KindDatetimeDiff,
+			KindDatetimeSub, KindDatetimeTrunc, KindInterval, KindLastDay, KindTimeAdd, KindTimeDiff,
+			KindTimeSlice, KindTimeSub, KindTimeTrunc, KindTimestampAdd, KindTimestampDiff,
+			KindTimestampSub, KindTimestampTrunc, KindTsOrDsAdd, KindTsOrDsDiff:
+			normalizeTimeUnitUnit(n)
+		}
 	}
 	if !primitive[k] {
 		for _, pair := range n.args {
@@ -178,6 +189,32 @@ func newNode(k Kind, args Args) *Node {
 		}
 	}
 	return n
+}
+
+// normalizeTimeUnitUnit mirrors TimeUnit.__init__ (expressions/core.py:2089-2106): a var-like
+// unit arg (Column, Literal or Var — a multi-part column passes through) is replaced by an
+// uppercase, unabbreviated Var, and a Week unit's day name is uppercased in place. Upstream
+// runs this in the constructor only — Expression.set bypasses __init__ — so it lives in
+// newNode and deliberately not in Set.
+func normalizeTimeUnitUnit(n *Node) {
+	for i := range n.args {
+		if n.args[i].key != "unit" {
+			continue
+		}
+		unit, ok := n.args[i].value.(Expression)
+		if !ok || unit == nil {
+			return
+		}
+		if unit.Kind() == KindWeek {
+			// unit.set("this", Var(this=unit.this.name.upper()))
+			if inner, ok := unit.Arg("this").(Expression); ok && inner != nil {
+				unit.Set("this", Var(Args{"this": strings.ToUpper(inner.Name())}))
+			}
+			return
+		}
+		n.args[i].value = TimeUnitVar(unit)
+		return
+	}
 }
 
 // newEmptyNodeCapacity creates a bare node with room for size arg pairs, used when the caller

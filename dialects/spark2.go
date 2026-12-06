@@ -155,13 +155,17 @@ func spark2BuildAsCast(toType string) func([]exp.Expression) exp.Expression {
 	}
 }
 
-// spark2BuildDateTrunc ports the DATE_TRUNC lambda (parsers/spark2.py:32-34). Upstream's
-// TimestampTrunc constructor folds the unit through TimeUnit's normalization
-// (expressions/core.py:2055-2066), which exp.TimeUnitVar ports.
+// spark2BuildDateTrunc ports the DATE_TRUNC lambda (parsers/spark2.py:51-53): the unit is
+// wrapped in exp.var(arg) — a plain Var of the argument's name (builders.py:590-606) — and
+// normalized once by the TimestampTrunc constructor (expressions/core.py:2089-2106).
 func spark2BuildDateTrunc(args []exp.Expression) exp.Expression {
+	var unit exp.Expression
+	if unitArg := spark2SeqGet(args, 0); unitArg != nil {
+		unit = exp.Var(exp.Args{"this": unitArg.Name()})
+	}
 	return exp.New(exp.KindTimestampTrunc, exp.Args{
 		"this": spark2SeqGet(args, 1),
-		"unit": exp.TimeUnitVar(spark2SeqGet(args, 0)),
+		"unit": unit,
 	})
 }
 
