@@ -16,7 +16,7 @@ func TestSnowflakeNthValueFromClause(t *testing.T) {
 		"SELECT NTH_VALUE(a, 2) FROM LAST OVER () FROM t",
 	} {
 		t.Run(sql, func(t *testing.T) {
-			assertRoundTrip(t, "snowflake", sql, sql)
+			assertRoundTrip(t, "snowflake", sql, strings.ReplaceAll(sql, "OVER ()", "OVER (ORDER BY NULL)"))
 		})
 	}
 }
@@ -745,7 +745,7 @@ func TestBigQuerySnowflakeTail(t *testing.T) {
 	for _, tc := range []struct{ sql, contains string }{
 		{"SELECT JSON_EXTRACT_ARRAY('{\"fruits\": [1]}', '$.fruits')", "TRANSFORM(GET_PATH(PARSE_JSON('{\"fruits\": [1]}'), 'fruits'), x -> PARSE_JSON(TO_JSON(x)))"},
 		{"SELECT ARRAY(SELECT AS STRUCT 1 AS a, 2 AS b)", "(SELECT ARRAY_AGG(OBJECT_CONSTRUCT('a', 1, 'b', 2)))"},
-		{"SELECT purchases, LAST_VALUE(item) OVER item_window AS p FROM Produce WINDOW item_window AS (PARTITION BY purchases)", "LAST_VALUE(item) OVER (PARTITION BY purchases) AS p"},
+		{"SELECT purchases, LAST_VALUE(item) OVER item_window AS p FROM Produce WINDOW item_window AS (PARTITION BY purchases)", "LAST_VALUE(item) OVER (PARTITION BY purchases ORDER BY purchases) AS p"},
 		{"SELECT x FROM UNNEST([STRUCT('x' AS x)])", "value['x'] AS x"},
 		{"SELECT LAST_VALUE(x) OVER b FROM t WINDOW a AS (PARTITION BY y), b AS (a ORDER BY z)", "OVER (PARTITION BY y ORDER BY z NULLS FIRST)"},
 		{"WITH t AS (SELECT v AS id FROM UNNEST([1, 2]) AS v) SELECT id FROM t", "SELECT id FROM t"},

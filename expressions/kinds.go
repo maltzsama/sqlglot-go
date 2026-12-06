@@ -1512,7 +1512,7 @@ var argTypes = map[Kind][]argSpec{
 	KindToBoolean:             {{"this", true}, {"safe", false}},
 	KindToDouble:              {{"this", true}, {"format", false}, {"safe", false}},
 	KindToFile:                {{"this", true}, {"path", false}, {"format", false}, {"safe", false}},
-	KindTimeSlice:             {{"this", true}, {"expression", true}, {"unit", true}, {"kind", false}},
+	KindTimeSlice:             {{"this", true}, {"expression", true}, {"unit", true}, {"kind", false}, {"origin", false}},
 	KindBoolnot:               {{"this", true}, {"round_input", false}},
 	// JSONTable/JSONColumnDef/JSONSchema/FormatJson port JSON_TABLE(...) (parser.py:8166;
 	// expressions/json.py:206, expressions/query.py:2022-2042).
@@ -1925,8 +1925,8 @@ var argTypes = map[Kind][]argSpec{
 	KindFirstValue:             defaultArgTypes,
 	KindLast:                   {{"this", true}, {"expression", false}},
 	KindLastValue:              defaultArgTypes,
-	KindRegexpExtract:          {{"this", true}, {"expression", true}, {"position", false}, {"occurrence", false}, {"parameters", false}, {"group", false}, {"null_if_pos_overflow", false}},
-	KindRegexpExtractAll:       {{"this", true}, {"expression", true}, {"group", false}, {"parameters", false}, {"position", false}, {"occurrence", false}},
+	KindRegexpExtract:          {{"this", true}, {"expression", true}, {"position", false}, {"occurrence", false}, {"parameters", false}, {"group", false}, {"null_if_pos_overflow", false}, {"null_if_no_match", false}, {"empty_if_group_missing", false}, {"inferred_group", false}},
+	KindRegexpExtractAll:       {{"this", true}, {"expression", true}, {"group", false}, {"parameters", false}, {"position", false}, {"occurrence", false}, {"inferred_group", false}},
 	KindTimestampTrunc:         {{"this", true}, {"unit", true}, {"zone", false}, {"input_type_preserved", false}},
 	KindDateTrunc:              {{"unit", true}, {"this", true}, {"zone", false}, {"input_type_preserved", false}},
 	KindUnixToStr:              {{"this", true}, {"format", false}},

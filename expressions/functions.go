@@ -32,13 +32,8 @@ func FromArgList(kind Kind, args []Expression) Expression {
 			}
 		}
 	}
-	switch kind {
-	case KindDateAdd, KindDateSub, KindDatetimeAdd, KindDatetimeSub, KindTimestampTrunc:
-		// These expression classes embed TimeUnit (expressions/core.py:2037-2066).
-		if unit, ok := m["unit"].(Expression); ok {
-			m["unit"] = TimeUnitVar(unit)
-		}
-	}
+	// Note: the TimeUnit-embedding classes normalize their var-like unit arg inside newNode
+	// (TimeUnit.__init__, expressions/core.py:2089-2106), so no per-kind switch is needed here.
 	return newNode(kind, m)
 }
 
@@ -830,11 +825,10 @@ func buildGenerateDateArray(args []Expression) Expression {
 }
 
 // buildTimestampDiff ports TimestampDiff(Expression, Func, TimeUnit) (expressions/temporal.py:
-// 136): the TimeUnit mixin uppercases the unit into a Var.
+// 136): the unit is normalized by the constructor — FromArgList routes through newNode, which
+// applies TimeUnit.__init__ (expressions/core.py:2089-2106) — so no extra Set is needed.
 func buildTimestampDiff(args []Expression) Expression {
-	built := FromArgList(KindTimestampDiff, args)
-	built.Set("unit", TimeUnitVar(asExpression(built.Arg("unit"))))
-	return built
+	return FromArgList(KindTimestampDiff, args)
 }
 
 // buildTimeToTimeStr ports the base FUNCTIONS entry (parser.py:453-456): TIME_TO_TIME_STR is a

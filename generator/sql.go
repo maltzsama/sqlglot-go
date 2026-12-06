@@ -1116,6 +1116,17 @@ func (g *Generator) windowSQL(e expressions.Expression) string {
 	this := g.sqlKey(e, "this")
 	partition := g.partitionBySQL(e)
 	orderExpr := asExpression(e.Arg("order"))
+	if orderExpr == nil && e.Arg("alias") == nil && g.windowRequiresOrder(e.This()) {
+		keys := exprList(e.Arg("partition_by"))
+		items := make([]expressions.Expression, 0, len(keys))
+		for _, key := range keys {
+			items = append(items, key.Copy())
+		}
+		if len(items) == 0 {
+			items = append(items, expressions.Null())
+		}
+		orderExpr = expressions.Order(expressions.Args{"expressions": items})
+	}
 	order := ""
 	if orderExpr != nil {
 		order = g.orderSQLFlat(orderExpr, true)
@@ -1140,6 +1151,9 @@ func (g *Generator) windowSQL(e expressions.Expression) string {
 		}
 	}
 	if partition == "" && order == "" && spec == "" && alias != "" {
+		if e.ArgKey() == "windows" {
+			return this + " (" + alias + ")"
+		}
 		return this + " " + alias
 	}
 	args := []any{}
@@ -1149,6 +1163,29 @@ func (g *Generator) windowSQL(e expressions.Expression) string {
 		}
 	}
 	return this + " (" + g.formatArgs(args, " ") + ")"
+}
+
+// generator.py:3799-3809 and the per-dialect WINDOW_FUNCS_REQUIRING_ORDER tables.
+func (g *Generator) windowRequiresOrder(function expressions.Expression) bool {
+	if function == nil {
+		return false
+	}
+	if function.Kind() == expressions.KindIgnoreNulls || function.Kind() == expressions.KindRespectNulls {
+		function = function.This()
+	}
+	if function == nil || (!g.isDialect("bigquery") && !g.isDialect("snowflake") && !g.isDialect("databricks")) {
+		return false
+	}
+	switch function.Kind() {
+	case expressions.KindCumeDist, expressions.KindDenseRank, expressions.KindNthValue,
+		expressions.KindNtile, expressions.KindPercentRank, expressions.KindRank:
+		return true
+	case expressions.KindFirstValue, expressions.KindLastValue:
+		return !g.isDialect("databricks")
+	case expressions.KindRowNumber:
+		return !g.isDialect("bigquery")
+	}
+	return false
 }
 
 func (g *Generator) partitionBySQL(e expressions.Expression) string {
@@ -2609,6 +2646,23 @@ func (g *Generator) initcapSQL(e expressions.Expression) string {
 	return g.funcCall("INITCAP", []any{e.Arg("this"), delimiters}, "(", ")", true)
 }
 
+// timesliceSQL ports generator.py:6226-6235: only the base dialect serializes the internal
+// origin for round-tripping, and there a present origin with no kind implies kind=START.
+func (g *Generator) timesliceSQL(e expressions.Expression) string {
+	var kind, origin expressions.Expression
+	if g.dialect.Name == "base" {
+		origin = asExpression(e.Arg("origin"))
+		if origin != nil && e.Arg("kind") == nil {
+			kind = expressions.LiteralString("START")
+		}
+	}
+	if kind == nil {
+		kind = asExpression(e.Arg("kind"))
+	}
+	return g.funcCall("TIME_SLICE", []any{e.This(), e.Arg("expression"), e.Arg("unit"), kind, origin},
+		"(", ")", true)
+}
+
 // dateAddSQL ports the base generator's generic dateadd_sql (generator.py:5158-5164) for
 // exp.DateAdd, plus MySQL's and Postgres's per-dialect overrides
 // (generators/mysql.py:74-83 date_add_sql("ADD"), generators/postgres.py:55-77
@@ -3198,6 +3252,9 @@ func (g *Generator) tableSQLSep(e expressions.Expression, sep string) string {
 	}
 	hints := g.expressions(exprsOptions{expression: e, key: "hints", sep: " "})
 	if hints != "" {
+		if g.isDialect("tsql") {
+			hints = "WITH " + strings.TrimSpace(hints)
+		}
 		hints = " " + hints
 	}
 	pivots := g.expressions(exprsOptions{expression: e, key: "pivots", emptySep: true, flat: true})

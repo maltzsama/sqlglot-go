@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"math/big"
 	"strings"
 
 	"github.com/maltzsama/sqlglot-go/expressions"
@@ -83,16 +82,9 @@ func databricksDatetimeTruncSQL(g *Generator, e expressions.Expression) string {
 	return spark2TimestampTruncSQL(g, e)
 }
 
-// databricksDateSubSQL uses Hive's DATE_ADD/ADD_MONTHS form for an integral interval
-// (generators/hive.py:118-139), including intervals parsed with string payloads.
+// Databricks inherits Spark's datesub_sql / dateadd_sql methods.
 func databricksDateSubSQL(g *Generator, e expressions.Expression) string {
-	if count := e.Expr(); count != nil && count.Kind() == expressions.KindLiteral {
-		if amount, ok := new(big.Int).SetString(strings.TrimSpace(count.Name()), 10); ok {
-			e.Set("expression", expressions.LiteralNumber(amount.Neg(amount).String()))
-			return g.hiveAddDateSQL(e)
-		}
-	}
-	return hiveDateSubSQL(g, e)
+	return sparkDateArithmeticSQL(g, e)
 }
 
 // databricksJSONExtractSQL ports the JSONExtract transform (generators/databricks.py:48): the

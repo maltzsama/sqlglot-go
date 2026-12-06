@@ -407,9 +407,11 @@ func duckDBBuildMakeTimestamp(args []exp.Expression) exp.Expression {
 	})
 }
 
-// duckDBBuildDateTrunc ports date_trunc_to_time (dialects/dialect.py:1682-1688).
+// duckDBBuildDateTrunc ports date_trunc_to_time (dialects/dialect.py:1682-1688). The unit is
+// passed raw: DateTrunc normalizes it in its own constructor and TimestampTrunc through
+// TimeUnit.__init__ (expressions/core.py:2089-2106), exactly like upstream.
 func duckDBBuildDateTrunc(args []exp.Expression) exp.Expression {
-	unit := exp.TimeUnitVar(seqGet(args, 0))
+	unit := seqGet(args, 0)
 	this := seqGet(args, 1)
 	if this != nil && this.Kind() == exp.KindCast && exp.IsType(asExpression(this.Arg("to")), exp.DTypeDate) {
 		return exp.DateTrunc(exp.Args{"unit": unit, "this": this})

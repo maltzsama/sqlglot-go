@@ -200,6 +200,7 @@ func init() {
 		expressions.KindTimestampDiff: func(g *Generator, e expressions.Expression) string {
 			return g.funcCall("TIMESTAMPDIFF", []any{e.Arg("unit"), e.Arg("expression"), e.This()}, "(", ")", true)
 		},
+		expressions.KindTimeSlice:          snowflakeTimeSliceSQL,
 		expressions.KindTryCast:            snowflakeTryCastSQL,
 		expressions.KindWhen:               snowflakeWhenSQL,
 		expressions.KindDot:                snowflakeDotSQL,
@@ -340,7 +341,6 @@ func init() {
 		// generators/snowflake.py function renames (same-dialect spelling).
 		expressions.KindByteLength: renameFunc("OCTET_LENGTH"),
 		expressions.KindSHA2Digest: renameFunc("SHA2_BINARY"),
-		expressions.KindTimeSlice:  renameFunc("TIME_SLICE"),
 		expressions.KindDecodeCase: renameFunc("DECODE"),
 	}
 	registerDialectDispatch("snowflake", handlers)
@@ -795,7 +795,9 @@ func snowflakeRegexpExtractSQL(g *Generator, e expressions.Expression) string {
 		name = "REGEXP_SUBSTR_ALL"
 	}
 	args := []any{e.Arg("this"), e.Arg("expression"), e.Arg("position"), e.Arg("occurrence"), e.Arg("parameters")}
-	if group := asExpression(e.Arg("group")); group != nil && (!group.IsNumber() || group.Name() != "0") {
+	parameters := asExpression(e.Arg("parameters"))
+	hasE := parameters != nil && parameters.IsString() && strings.Contains(parameters.Name(), "e")
+	if group := asExpression(e.Arg("group")); group != nil && !truthy(e.Arg("inferred_group")) && (hasE || group.Name() != "0") {
 		if args[2] == nil {
 			args[2] = expressions.LiteralNumber("1")
 		}
@@ -806,6 +808,12 @@ func snowflakeRegexpExtractSQL(g *Generator, e expressions.Expression) string {
 			args[4] = expressions.LiteralString("c")
 		}
 		args = append(args, group)
+	}
+	if args[4] != nil && args[3] == nil {
+		args[3] = expressions.LiteralNumber("1")
+	}
+	if args[3] != nil && args[2] == nil {
+		args[2] = expressions.LiteralNumber("1")
 	}
 	return g.funcCall(name, args, "(", ")", true)
 }
@@ -1217,6 +1225,13 @@ func snowflakeDateDeltaSQL(name string) func(*Generator, expressions.Expression)
 			e.This(),
 		}, "(", ")", true)
 	}
+}
+
+// snowflakeTimeSliceSQL ports snowflake's TimeSlice transform (generators/snowflake.py:593-599):
+// the unit is rendered through unit_to_str, so a Var unit comes out as a quoted string, and the
+// internal origin arg is dropped (only the base dialect serializes it).
+func snowflakeTimeSliceSQL(g *Generator, e expressions.Expression) string {
+	return g.funcCall("TIME_SLICE", []any{e.This(), e.Arg("expression"), unitToStr(e), e.Arg("kind")}, "(", ")", true)
 }
 
 // snowflakeDateTruncSQL ports timestamptrunc_sql (dialects/dialect.py:1700-1710) with the

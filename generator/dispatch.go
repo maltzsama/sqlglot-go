@@ -242,6 +242,7 @@ func init() {
 	dispatch[expressions.KindHex] = (*Generator).hexSQL
 	dispatch[expressions.KindLowerHex] = (*Generator).lowerHexSQL
 	dispatch[expressions.KindDateAdd] = (*Generator).dateAddSQL
+	dispatch[expressions.KindTimeSlice] = (*Generator).timesliceSQL
 	dispatch[expressions.KindRand] = (*Generator).randSQL
 	dispatch[expressions.KindPartition] = (*Generator).partitionSQL
 	dispatch[expressions.KindPragma] = (*Generator).pragmaSQL

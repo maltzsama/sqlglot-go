@@ -2,6 +2,7 @@ package parser
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -1703,8 +1704,13 @@ func (p *Parser) parseTableCore(schema bool, joins bool, aliasTokens map[tokens.
 			this.Set("sample", s)
 		}
 	}
+	// Legacy T-SQL syntax can place a table hint before the alias:
+	// `FROM t (NOLOCK) AS t1`. Consume it before parseTableAlias.
+	if p.tsqlLegacyTableHintParenAhead() {
+		this.Set("hints", p.parseTableHints())
+	}
 	mysqlIndexHint := p.dialectIs("mysql") && tableIndexHintTokens[p.curr.TokenType]
-	if p.curr.TokenType == tokens.ALIAS || (!mysqlIndexHint && !joinKinds[p.curr.TokenType] && !joinMethods[p.curr.TokenType] && !joinSides[p.curr.TokenType]) {
+	if p.curr.TokenType == tokens.ALIAS || (!mysqlIndexHint && !joinKinds[p.curr.TokenType] && !joinMethods[p.curr.TokenType] && !joinSides[p.curr.TokenType] && !p.tsqlLegacyTableHintParenAhead()) {
 		if alias := p.parseTableAlias(aliasTokens); alias != nil {
 			this.Set("alias", alias)
 		}
@@ -1723,6 +1729,11 @@ func (p *Parser) parseTableCore(schema bool, joins bool, aliasTokens map[tokens.
 	}
 	if hints := p.parseTableHints(); len(hints) > 0 {
 		this.Set("hints", hints)
+	}
+	// parsers/tsql.py:777-786: a bare hint consumed as the alias's single column list
+	// (`FROM t AS s (NOLOCK)`) is promoted to a WITH table hint on the base table.
+	if p.dialectIs("tsql") {
+		p.tsqlConvertAliasHintColumns(this, aliasTokens)
 	}
 	if this.Arg("pivots") == nil {
 		if pivots := p.parsePivots(); pivots != nil {
@@ -1871,6 +1882,11 @@ func (p *Parser) parseTablePartBase(schema bool) exp.Expression {
 	// or `FROM JSON_TABLE(...)`: outside schema position, a function call takes priority over
 	// a plain identifier so the parsed Func node becomes exp.Table's "this" arg.
 	if !schema {
+		// T-SQL permits legacy table hints without WITH, e.g. `FROM t (NOLOCK)`.
+		// Do not consume the table name and hint list as a table-valued function.
+		if p.tsqlLegacyTableHintCallAhead() {
+			goto parseIdentifier
+		}
 		if p.dialectIs("snowflake") && stringsUpper(p.curr.Text) == "DIRECTORY" && p.next.TokenType == tokens.L_PAREN {
 			p.advance(2)
 			table := p.parseTableParts(false, false, false, false)
@@ -1893,6 +1909,7 @@ func (p *Parser) parseTablePartBase(schema bool) exp.Expression {
 			return expression
 		}
 	}
+parseIdentifier:
 	if expression := p.parseIdVar(false, nil); expression != nil {
 		return expression
 	}
@@ -1904,6 +1921,40 @@ func (p *Parser) parseTablePartBase(schema bool) exp.Expression {
 		}
 	}
 	return p.parsePlaceholder()
+}
+
+func (p *Parser) tsqlLegacyTableHintParenAhead() bool {
+	if !p.dialectIs("tsql") {
+		return false
+	}
+	return p.tsqlLegacyTableHintListAt(p.index)
+}
+
+func (p *Parser) tsqlLegacyTableHintCallAhead() bool {
+	if !p.dialectIs("tsql") || p.next.TokenType != tokens.L_PAREN || p.index+2 >= len(p.tokens) {
+		return false
+	}
+	// parsers/tsql.py:746-755 only accepts a bare hint token here: a STRING payload
+	// (`dbo.FN('NOLOCK')`) or a quoted identifier (`t ("NOLOCK")`) must keep parsing as
+	// a function call, because the tokenizer decodes both to the bare text NOLOCK.
+	arg := p.tokens[p.index+2]
+	if arg.TokenType == tokens.STRING || arg.TokenType == tokens.IDENTIFIER {
+		return false
+	}
+	return p.tsqlLegacyTableHintListAt(p.index + 1)
+}
+
+// tsqlLegacyTableHintListAt reports whether the token at index i opens a paren holding
+// exactly one bare hint name followed by `)` — the complete form upstream's
+// `_parse_table_part` guard accepts (`_match_texts(BARE_TABLE_HINTS) and _match(R_PAREN)`,
+// parsers/tsql.py:746-755). Anything else — a multi-hint list (`t (NOLOCK, ROWLOCK)`) or a
+// hint-shaped function argument (`dbo.fn(rowlock + 1)`) — keeps parsing as a function call,
+// as upstream does.
+func (p *Parser) tsqlLegacyTableHintListAt(i int) bool {
+	return i+2 < len(p.tokens) &&
+		p.tokens[i].TokenType == tokens.L_PAREN &&
+		tsqlTableHintNames[stringsUpper(p.tokens[i+1].Text)] &&
+		p.tokens[i+2].TokenType == tokens.R_PAREN
 }
 
 // versionPhrases ports VERSION_PHRASES (parser.py:1738-1745); each phrase maps to Version.this.
@@ -3954,6 +4005,7 @@ func (p *Parser) parseFunctionCall(functions map[string]func([]exp.Expression) e
 			// DuckDB generator renders as UNNEST in a projection (never for a table source).
 			if result != nil && p.dialectFamily("postgres") && result.Kind() == exp.KindGenerateSeries {
 				result.Set("exploding", true)
+				pgNormalizeGenerateSeriesStep(result)
 			}
 		} else {
 			var name any = this
@@ -5021,4 +5073,26 @@ func snowflakeRankingWindowFunc(e exp.Expression) bool {
 		}
 	}
 	return false
+}
+
+// pgSimpleIntervalRE is SIMPLE_INTERVAL_RE (parsers/postgres.py:22): a number and a unit word, with
+// optional sign, whitespace and a fraction, e.g. "+1 day", ".5 seconds" or "1. hours".
+var pgSimpleIntervalRE = regexp.MustCompile(`^\s*(?:[+-]?\s*[0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*[a-zA-Z]+\s*$`)
+
+// pgNormalizeGenerateSeriesStep ports _build_generate_series (parsers/postgres.py:47-55): a simple
+// interval string step becomes an INTERVAL node, flagged when its text carries a fraction.
+func pgNormalizeGenerateSeriesStep(series exp.Expression) {
+	step := asExpr(series.Arg("step"))
+	if step == nil || step.Kind() != exp.KindLiteral || !step.IsString() || !pgSimpleIntervalRE.MatchString(step.Name()) {
+		return
+	}
+	interval := exp.MaybeParse("INTERVAL "+step.Name(), nil, false)
+	if interval == nil || interval.Kind() != exp.KindInterval {
+		return
+	}
+	fraction := strings.Contains(asExpr(interval.Arg("this")).Name(), ".")
+	if fraction {
+		interval.Set("fraction_in_string", true)
+	}
+	series.Set("step", interval)
 }

@@ -459,7 +459,7 @@ func prestoBuildDateTrunc(args []exp.Expression) exp.Expression {
 	if this != nil && (this.Kind() == exp.KindCast || this.Kind() == exp.KindTryCast) && exp.DataTypeIsType(this, false, exp.DTypeDate) {
 		return exp.DateTrunc(exp.Args{"unit": unit, "this": this})
 	}
-	return exp.New(exp.KindTimestampTrunc, exp.Args{"this": this, "unit": exp.TimeUnitVar(unit)})
+	return exp.New(exp.KindTimestampTrunc, exp.Args{"this": this, "unit": unit})
 }
 
 func prestoBuildRegexpExtract(kind exp.Kind) func([]exp.Expression) exp.Expression {
