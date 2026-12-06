@@ -26,7 +26,6 @@
 {"read":"","write":"redshift","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"redshift","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM (VALUES (1), (2)) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN UPDATE * WHEN NOT MATCHED THEN INSERT *"}
-{"read":"","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SUM(x) FILTER(WHERE c = 'US'), COUNT(*) FILTER(WHERE c > 1), COUNT(DISTINCT x) FILTER(WHERE c > 1) FROM t"}
 {"read":"","write":"snowflake","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"snowflake","category":"parse: Invalid expression / Unexpected token","sql":"SELECT * FROM (VALUES (1), (2)) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
 {"read":"","write":"spark","category":"parse: Expecting )","sql":"SELECT * FROM VALUES (1), (2) AS t(x) PIVOT(SUM(x) FOR x IN (1))"}
@@ -59,9 +58,6 @@
 {"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM (SELECT a FROM x UNION ALL SELECT a FROM y OFFSET 1) AS u LIMIT 1"}
 {"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM a UNION SELECT * FROM b OFFSET 1"}
 {"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM a UNION SELECT * FROM b ORDER BY x LIMIT 1 OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT COUNT_IF(col % 2 = 0) FILTER(WHERE col < 1000) FROM foo"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT COUNT_IF(col % 2 = 0) FROM foo"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT SUM(x) FILTER(WHERE c = 'US'), COUNT(*) FILTER(WHERE c > 1), COUNT(DISTINCT x) FILTER(WHERE c > 1) FROM t"}
 {"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x EXCEPT SELECT a FROM y LIMIT 2 OFFSET 1"}
 {"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x EXCEPT SELECT a FROM y OFFSET 1"}
 {"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x INTERSECT SELECT a FROM y LIMIT 2 OFFSET 1"}

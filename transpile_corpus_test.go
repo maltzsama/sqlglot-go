@@ -286,14 +286,14 @@ const (
 	minPassTranspilePresto      = 628
 	minPassTranspileRedshift    = 204
 	minPassTranspileRisingWave  = 6
-	minPassTranspileSnowflake   = 1089
+	minPassTranspileSnowflake   = 1090
 	minPassTranspileSpark       = 907
 	minPassTranspileSpark2      = 114
 	minPassTranspileSQLite      = 315
 	minPassTranspileStarrocks   = 102
 	minPassTranspileTeradata    = 136
 	minPassTranspileTrino       = 195
-	minPassTranspileTSQL        = 407
+	minPassTranspileTSQL        = 410
 )
 
 // Total floors catch dropped failing records that pass floors cannot detect.
