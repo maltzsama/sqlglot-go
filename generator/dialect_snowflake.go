@@ -1533,8 +1533,11 @@ func snowflakeTableFromRowsSQL(g *Generator, e expressions.Expression) string {
 	return sql
 }
 
-// snowflakeFilterSQL ports filter_sql (generators/snowflake.py:1178-1248): rewrite
-// FILTER into IFF inside the aggregate's argument, or COUNT_IF for star counts.
+// snowflakeFilterSQL rewrites FILTER into IFF inside the aggregate's argument. Upstream
+// v30.35.0 routes Snowflake through the shared no_filter_sql (generators/snowflake.py:491);
+// this port keeps the bespoke rewrite per DEVIATIONS.md §1.33: star counts stay
+// COUNT(IFF(cond, 1, NULL)) (real Snowflake's COUNT_IF returns NULL rather than 0 on empty
+// input) and ordered DISTINCT aggregates rewrite the matching order keys.
 func snowflakeFilterSQL(g *Generator, e expressions.Expression) string {
 	agg := asExpression(e.This())
 	if agg == nil {
