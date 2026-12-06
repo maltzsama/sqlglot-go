@@ -155,6 +155,8 @@ func init() {
 		exp.KindIs:                           (*Generator).tsqlIsSQL,
 		exp.KindInto:                         (*Generator).tsqlIntoSQL,
 		exp.KindCount:                        (*Generator).tsqlCountSQL,
+		exp.KindCountIf:                      tsqlCountIfSQL,
+		exp.KindFilter:                       noFilterSQL,
 		exp.KindDateDiff:                     (*Generator).tsqlDateDiffSQL,
 		exp.KindOffset:                       (*Generator).tsqlOffsetSQL,
 		exp.KindVersion:                      (*Generator).tsqlVersionSQL,
@@ -933,6 +935,16 @@ func (g *Generator) tsqlCountSQL(e exp.Expression) string {
 		name = "COUNT_BIG"
 	}
 	return g.funcCall(name, g.fallbackArgs(e), "(", ")", true)
+}
+
+// tsqlCountIfSQL ports countif_sql (generators/tsql.py:594-597): T-SQL has no COUNT_IF, so it
+// counts the rows where the predicate holds instead. The IIF is rendered directly rather than
+// dispatched as an exp.If node: upstream's ENSURE_BOOLS walk runs once over the original tree
+// (generator.py:1058-1061), so this synthetic condition keeps the bare predicate, while a
+// parsed IF(c, ...) gets the <> 0 wrap (see ensureBoolOperand).
+func tsqlCountIfSQL(g *Generator, e exp.Expression) string {
+	iff := g.funcCall("IIF", []any{e.This(), exp.LiteralNumber("1"), exp.Null()}, "(", ")", true)
+	return g.funcCall("COUNT", []any{iff}, "(", ")", true)
 }
 
 func (g *Generator) tsqlDateDiffSQL(e exp.Expression) string {
