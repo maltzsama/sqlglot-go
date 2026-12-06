@@ -49,20 +49,26 @@ func SHA2Digest(args Args) Expression { return newNode(KindSHA2Digest, args) }
 // DateTrunc ports exp.DateTrunc (expressions/temporal.py:165-186), including the constructor's
 // unit unabbreviation to an uppercase string literal.
 func DateTrunc(args Args) Expression {
-	// temporal.py:174-187 DateTrunc.__init__: unabbreviate is popped (default True) and only
-	// expands the unit name when it is set.
+	// temporal.py:174-187 DateTrunc.__init__: unabbreviate is popped (default True); the unit
+	// name is always uppercased into a string literal, while the abbreviation expansion
+	// (e.g. Q -> QUARTER) only runs when unabbreviate is set.
 	unabbreviate := true
 	if v, ok := args["unabbreviate"]; ok {
 		unabbreviate = truthyFlag(v)
 		delete(args, "unabbreviate")
 	}
-	if unit, ok := args["unit"].(Expression); ok && unit != nil && unabbreviate {
+	if unit, ok := args["unit"].(Expression); ok && unit != nil {
 		switch unit.Kind() {
 		case KindColumn, KindLiteral, KindVar:
-			if unit.Kind() != KindColumn || len(unit.Parts()) == 1 {
+			// Qualified columns are expressions, not date-format tokens. Teradata also
+			// passes column-valued formats with unabbreviate=false; preserve those
+			// expressions instead of turning them into constants.
+			if unit.Kind() != KindColumn || (len(unit.Parts()) == 1 && unabbreviate) {
 				name := strings.ToUpper(unit.Name())
-				if expanded := UnabbreviatedUnitName[name]; expanded != "" {
-					name = expanded
+				if unabbreviate {
+					if expanded := UnabbreviatedUnitName[name]; expanded != "" {
+						name = expanded
+					}
 				}
 				args["unit"] = LiteralString(name)
 			}

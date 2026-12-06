@@ -60,8 +60,8 @@ func TSQL() *Dialect {
 	d.CteRecursiveKeywordRequired = false
 	// generators/tsql.py:131 RETURNING_END = False (OUTPUT after the target).
 	d.ReturningEnd = false
-	// parsers/tsql.py:460 SET_OP_MODIFIERS = {"offset"}.
-	d.SetOpModifiers = map[string]bool{"offset": true}
+	// parsers/tsql.py:480 SET_OP_MODIFIERS.
+	d.SetOpModifiers = map[string]bool{"order": true, "limit": true, "offset": true, "options": true, "for_": true}
 	d.JSONPathBracketedKeySupported = false
 	d.AlterTableIncludeColumnKeyword = false
 	d.ComputedColumnWithType = false

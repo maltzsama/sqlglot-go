@@ -26,8 +26,8 @@ func noFilterSQL(g *Generator, e expressions.Expression) string {
 
 	if agg != nil && agg.Kind() == expressions.KindWithinGroup {
 		// Ordered-set aggregates take their input from the ORDER BY key, so the condition wraps
-		// that key (dialect.py:1594-1600). Mode has no node in this port.
-		if aggArg != nil && (aggArg.Kind() == expressions.KindPercentileCont || aggArg.Kind() == expressions.KindPercentileDisc) {
+		// that key (dialect.py:1594-1600).
+		if aggArg != nil && (aggArg.Kind() == expressions.KindMode || aggArg.Kind() == expressions.KindPercentileCont || aggArg.Kind() == expressions.KindPercentileDisc) {
 			for _, ordered := range asExpression(agg.Arg("expression")).Expressions() {
 				key := asExpression(ordered.This())
 				key.Replace(expressions.If(expressions.Args{

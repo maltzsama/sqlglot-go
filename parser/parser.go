@@ -916,7 +916,15 @@ func (p *Parser) parseSetOperations(this exp.Expression) exp.Expression {
 		}
 		if expression != nil {
 			for arg := range p.dialect.SetOpModifiers {
+				if values, ok := expression.Arg(arg).([]exp.Expression); ok && len(values) > 0 {
+					expression.Set(arg, nil)
+					this.Set(arg, values)
+					continue
+				}
 				if e := asExpr(expression.Arg(arg)); e != nil {
+					if arg == "limit" && e.MetaGet("top") == true {
+						continue
+					}
 					this.Set(arg, e.Pop())
 				}
 			}
@@ -1259,6 +1267,11 @@ func (p *Parser) parseQueryModifiers(this exp.Expression) exp.Expression {
 					}
 				}
 				break
+			}
+			if p.curr.TokenType == tokens.LIMIT || p.curr.TokenType == tokens.FETCH {
+				if limit := asExpr(this.Arg("limit")); limit != nil && limit.MetaGet("top") == true {
+					break
+				}
 			}
 			parse := p.queryModifierFor(p.curr.TokenType)
 			modTok := p.curr
@@ -4432,7 +4445,11 @@ func (p *Parser) parseLimit(this exp.Expression, top bool, skipLimitToken bool) 
 			offset = expression
 			expression = p.parseTerm()
 		}
-		return p.expression(exp.Limit(exp.Args{"this": this, "expression": expression, "offset": offset, "limit_options": limitOptions, "expressions": p.parseLimitBy()}), nil, comments)
+		limit := p.expression(exp.Limit(exp.Args{"this": this, "expression": expression, "offset": offset, "limit_options": limitOptions, "expressions": p.parseLimitBy()}), nil, comments)
+		if top {
+			limit.Meta()["top"] = true
+		}
+		return limit
 	}
 	if p.match(tokens.FETCH) {
 		direction := "FIRST"

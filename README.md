@@ -160,7 +160,7 @@ pair.
 | Trino | `trino` | 155/187 |
 | T-SQL | `tsql` | 709/864 |
 
-The transpile corpus passes **9,287 of 11,017** pairs against upstream v30.35.0, with **1,730** remaining gaps
+The transpile corpus passes **10,179 of 11,017** pairs against upstream v30.35.0, with **838** remaining gaps
 (**8,467** of the recorded pairs cross dialects; see [transpile gaps](./testdata/transpile_gaps.txt)).
 The identity corpus passes **8,404 of 9,403** cases, with **999** open rows in
 [parity_gaps.txt](./testdata/parity_gaps.txt). Base, MySQL and PostgreSQL are complete, and so is DuckDB

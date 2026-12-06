@@ -132,6 +132,14 @@ func init() {
 		expressions.KindWeek:         mysqlStripDateCast("WEEK"),
 		expressions.KindWeekOfYear:   mysqlStripDateCast("WEEKOFYEAR"),
 		expressions.KindYear:         mysqlStripDateCast("YEAR"),
+		// trunc_sql (generators/mysql.py:230-232): TRUNCATE(this, decimals or 0).
+		expressions.KindTrunc: func(g *Generator, e expressions.Expression) string {
+			decimals := e.Arg("decimals")
+			if decimals == nil {
+				decimals = expressions.LiteralNumber(0)
+			}
+			return g.funcCall("TRUNCATE", []any{e.This(), decimals}, "(", ")", true)
+		},
 		expressions.KindAnonymous: func(g *Generator, e expressions.Expression) string {
 			switch strings.ToUpper(e.Text("this")) {
 			case "TRUNC":

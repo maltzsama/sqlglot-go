@@ -104,6 +104,7 @@ func init() {
 			}
 			return g.funcCall("DATETRUNC", []any{unit, e.This()}, "(", ")", true)
 		},
+		exp.KindDateTrunc: (*Generator).tsqlDateTruncSQL,
 		exp.KindTrunc: func(g *Generator, e exp.Expression) string {
 			decimals := e.Arg("decimals")
 			if decimals == nil {
@@ -117,9 +118,9 @@ func init() {
 		exp.KindTsOrDsToDate:  (*Generator).tsqlTsOrDsToDateSQL,
 		exp.KindCreate:        (*Generator).tsqlCreateSQL,
 		exp.KindSelect:        (*Generator).tsqlSelectSQL,
-		exp.KindUnion:         (*Generator).setOperationsWithWrappedModifiers,
-		exp.KindExcept:        (*Generator).setOperationsWithWrappedModifiers,
-		exp.KindIntersect:     (*Generator).setOperationsWithWrappedModifiers,
+		exp.KindUnion:         (*Generator).tsqlSetOperations,
+		exp.KindExcept:        (*Generator).tsqlSetOperations,
+		exp.KindIntersect:     (*Generator).tsqlSetOperations,
 		exp.KindOrdered: func(g *Generator, e exp.Expression) string {
 			if value := e.This(); value != nil && value.Kind() == exp.KindRand {
 				e.Set("nulls_first", nil)
@@ -155,6 +156,8 @@ func init() {
 		exp.KindIs:                           (*Generator).tsqlIsSQL,
 		exp.KindInto:                         (*Generator).tsqlIntoSQL,
 		exp.KindCount:                        (*Generator).tsqlCountSQL,
+		exp.KindCountIf:                      tsqlCountIfSQL,
+		exp.KindFilter:                       noFilterSQL,
 		exp.KindDateDiff:                     (*Generator).tsqlDateDiffSQL,
 		exp.KindOffset:                       (*Generator).tsqlOffsetSQL,
 		exp.KindVersion:                      (*Generator).tsqlVersionSQL,
@@ -935,6 +938,61 @@ func (g *Generator) tsqlCountSQL(e exp.Expression) string {
 	return g.funcCall(name, g.fallbackArgs(e), "(", ")", true)
 }
 
+// tsqlCountIfSQL ports countif_sql (generators/tsql.py:594-597): T-SQL has no COUNT_IF, so it
+// counts the rows where the predicate holds instead. The IIF is rendered directly rather than
+// dispatched as an exp.If node: upstream's ENSURE_BOOLS walk runs once over the original tree
+// (generator.py:1058-1061), so this synthetic condition keeps the bare predicate, while a
+// parsed IF(c, ...) gets the <> 0 wrap (see ensureBoolOperand).
+func tsqlCountIfSQL(g *Generator, e exp.Expression) string {
+	iff := g.funcCall("IIF", []any{e.This(), exp.LiteralNumber("1"), exp.Null()}, "(", ")", true)
+	return g.funcCall("COUNT", []any{iff}, "(", ")", true)
+}
+
+// tsqlDateTruncSQL ports datetrunc_sql (generators/tsql.py:295-309): DATETRUNC(unit, this).
+// The zone and century_from_zero args are dropped (upstream only warns about them), and
+// WEEK_OF_MONTH/WEEK_OF_YEAR have no T-SQL form.
+func (g *Generator) tsqlDateTruncSQL(e exp.Expression) string {
+	unit := asExpression(e.Arg("unit"))
+	var unitExpr exp.Expression
+	if unit != nil && unit.Kind() == exp.KindWeekStart {
+		// WEEK(<day>) degrades to a plain unit: MONDAY is T-SQL's ISO week start and any
+		// other day falls back to WEEK (generators/tsql.py:300-302, weekstart_name).
+		if strings.EqualFold(unit.Name(), "MONDAY") {
+			unitExpr = exp.Var(exp.Args{"this": "ISO_WEEK"})
+		} else {
+			unitExpr = exp.Var(exp.Args{"this": "WEEK"})
+		}
+	} else {
+		if unit != nil && unit.IsString() {
+			name := unit.Name()
+			if upper := strings.ToUpper(name); upper == "WEEK_OF_MONTH" || upper == "WEEK_OF_YEAR" {
+				g.unsupported("Unexpected interval unit: " + name)
+			}
+		}
+		unitExpr = tsqlUnitToVar(unit)
+		if unitExpr != nil && unitExpr.Kind() == exp.KindVar && strings.EqualFold(unitExpr.Name(), "ISOWEEK") {
+			unitExpr = exp.Var(exp.Args{"this": "ISO_WEEK"})
+		}
+	}
+	return g.funcCall("DATETRUNC", []any{unitExpr, e.This()}, "(", ")", true)
+}
+
+// tsqlUnitToVar ports unit_to_var (dialects/dialect.py:2547-2554): a non-literal unit passes
+// through, a literal becomes a Var of its name, and a missing unit defaults to DAY.
+func tsqlUnitToVar(unit exp.Expression) exp.Expression {
+	if unit != nil && unit.Kind() != exp.KindLiteral {
+		return unit
+	}
+	value := "DAY"
+	if unit != nil {
+		value = unit.Name()
+	}
+	if value == "" {
+		return nil
+	}
+	return exp.Var(exp.Args{"this": value})
+}
+
 func (g *Generator) tsqlDateDiffSQL(e exp.Expression) string {
 	name := "DATEDIFF"
 	if boolValue(e.Arg("big_int")) {
@@ -1051,12 +1109,8 @@ func (g *Generator) tsqlPartitionSQL(e exp.Expression) string {
 	return "WITH (PARTITIONS(" + g.expressions(exprsOptions{expression: e, flat: true}) + "))"
 }
 
-// tsqlSelectSQL ports T-SQL's select_sql OFFSET/FETCH requirements.
-func (g *Generator) tsqlSelectSQL(e exp.Expression) string {
-	if asExpression(e.Arg("qualify")) != nil {
-		e = eliminateQualify(e)
-	}
-	starRocksUnnestGenerateDateArray(g, e)
+// tsqlPrepareLimitOffset ports generators/tsql.py's _prepare_limit_offset.
+func (g *Generator) tsqlPrepareLimitOffset(e exp.Expression) {
 	limit := asExpression(e.Arg("limit"))
 	offset := asExpression(e.Arg("offset"))
 	if limit != nil && limit.Kind() == exp.KindFetch && offset == nil {
@@ -1079,6 +1133,67 @@ func (g *Generator) tsqlSelectSQL(e exp.Expression) string {
 		if limit != nil && limit.Kind() == exp.KindLimit {
 			fetch := exp.Fetch(exp.Args{"direction": "FIRST", "count": limit.Arg("expression")})
 			e.Set("limit", fetch)
+		}
+	}
+}
+
+// tsqlSetOperations ports generators/tsql.py's set_operations.
+func (g *Generator) tsqlSetOperations(e exp.Expression) string {
+	limit := asExpression(e.Arg("limit"))
+	offset := asExpression(e.Arg("offset"))
+	order := asExpression(e.Arg("order"))
+	wrapOrder := false
+	if order != nil {
+		for _, ordered := range order.Expressions() {
+			this := ordered.This()
+			if this == nil {
+				continue
+			}
+			this = this.Unnest()
+			if this.IsInt() {
+				continue
+			}
+			desc, nullsFirst := boolValue(ordered.Arg("desc")), boolValue(ordered.Arg("nulls_first"))
+			found := false
+			for _, selection := range e.Selects() {
+				if selection.Unalias().Unnest().Equal(this) {
+					found = true
+					break
+				}
+			}
+			if desc == nullsFirst || (this.Kind() != exp.KindColumn && !found) {
+				wrapOrder = true
+				break
+			}
+		}
+	}
+	if wrapOrder || (limit != nil && limit.Kind() == exp.KindLimit && offset == nil) ||
+		(order == nil && (offset != nil || (limit != nil && limit.Kind() == exp.KindFetch))) {
+		source := exp.Subquery(exp.Args{"this": e, "alias": exp.TableAlias(exp.Args{"this": exp.ToIdentifier("_l_0")})})
+		outer := exp.Select(exp.Args{"expressions": []exp.Expression{exp.Star(nil)}, "from_": exp.From(exp.Args{"this": source})})
+		for _, key := range []string{"limit", "offset", "order", "for_", "options"} {
+			if value := e.Arg(key); truthy(value) {
+				e.Set(key, nil)
+				outer.Set(key, value)
+			}
+		}
+		return g.gen(g.preprocess(outer))
+	}
+	g.tsqlPrepareLimitOffset(e)
+	return g.setOperationsSQL(e)
+}
+
+// tsqlSelectSQL ports T-SQL's select_sql OFFSET/FETCH requirements.
+func (g *Generator) tsqlSelectSQL(e exp.Expression) string {
+	if asExpression(e.Arg("qualify")) != nil {
+		e = eliminateQualify(e)
+	}
+	starRocksUnnestGenerateDateArray(g, e)
+	g.tsqlPrepareLimitOffset(e)
+	if parent := e.Parent(); parent != nil && parent.Is(exp.TraitSetOperation) {
+		if limit := asExpression(e.Arg("limit")); limit != nil && limit.Kind() == exp.KindFetch {
+			source := exp.Subquery(exp.Args{"this": e, "alias": exp.TableAlias(exp.Args{"this": exp.ToIdentifier("_l_0")})})
+			return g.gen(exp.Select(exp.Args{"expressions": []exp.Expression{exp.Star(nil)}, "from_": exp.From(exp.Args{"this": source})}))
 		}
 	}
 	return g.selectSQL(e)

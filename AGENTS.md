@@ -57,7 +57,7 @@ MySQL and Postgres (base 980/980, MySQL 428/428, Postgres 468/468), and DuckDB i
 Across the per-dialect identity corpus (`testdata/dialect_identity.jsonl`) **8,404 of 9,403** cases pass;
 the **999** open rows are tracked in `testdata/parity_gaps.txt`. Cross-dialect transpilation is verified
 the same way against upstream's `validate_all` read/write pairs (`testdata/transpile_corpus.jsonl`,
-`TestTranspileCorpus`): **9,287 of 11,017** pairs pass against v30.35.0 (**1,730** open), tracked in
+`TestTranspileCorpus`): **10,179 of 11,017** pairs pass against v30.35.0 (**838** open), tracked in
 `testdata/transpile_gaps.txt`.
 AST fidelity is enforced too: no statement fakes a round-trip via a raw-text
 `exp.Command` where upstream builds a structured node (`fidelity_test.go` +
