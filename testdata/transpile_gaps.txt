@@ -54,20 +54,6 @@
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"(SELECT 1 UNION SELECT 2) INTERSECT SELECT 3"}
 {"read":"","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 1 UNION (SELECT 2 INTERSECT SELECT 3)"}
 {"read":"","write":"trino","category":"gen: transpile mismatch","sql":"SELECT ADD_MONTHS(d, 1)"}
-{"read":"","write":"tsql","category":"gen: cast/type","sql":"SELECT CAST('<a/>' AS XML) AS x UNION ALL SELECT CAST('<b/>' AS XML) AS x OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM (SELECT a FROM x UNION ALL SELECT a FROM y OFFSET 1) AS u LIMIT 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM a UNION SELECT * FROM b OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT * FROM a UNION SELECT * FROM b ORDER BY x LIMIT 1 OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x EXCEPT SELECT a FROM y LIMIT 2 OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x EXCEPT SELECT a FROM y OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x INTERSECT SELECT a FROM y LIMIT 2 OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x INTERSECT SELECT a FROM y OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL (SELECT a FROM y LIMIT 1) OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT a FROM y LIMIT 2 OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT a FROM y OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y LIMIT 2 OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y OFFSET 1"}
-{"read":"","write":"tsql","category":"gen: transpile mismatch","sql":"WITH t AS (SELECT 1 AS a) SELECT a FROM t UNION ALL SELECT a FROM t OFFSET 1"}
 {"read":"bigquery","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT INT64(JSON_QUERY(JSON '{\"key\": 2000}', '$.key'))"}
 {"read":"bigquery","write":"clickhouse","category":"gen: transpile mismatch","sql":"FROM_HEX('CAFE')"}
 {"read":"bigquery","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT CONTAINS_SUBSTR(s, 'a')"}
@@ -178,9 +164,6 @@
 {"read":"clickhouse","write":"snowflake","category":"gen: transpile mismatch","sql":"toISOYear(x)"}
 {"read":"clickhouse","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 1 AS x ORDER BY x NULLS FIRST FETCH FIRST 1 ROWS ONLY UNION ALL SELECT 2 AS x"}
 {"read":"clickhouse","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT 2 AS x UNION ALL SELECT 1 AS x ORDER BY x NULLS FIRST FETCH FIRST 1 ROWS ONLY"}
-{"read":"clickhouse","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT 1 AS x ORDER BY x NULLS FIRST FETCH FIRST 1 ROWS ONLY UNION ALL SELECT 2 AS x"}
-{"read":"clickhouse","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT 1 AS x ORDER BY x NULLS FIRST LIMIT 1 OFFSET 1 UNION ALL SELECT 2 AS x"}
-{"read":"clickhouse","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT 2 AS x UNION ALL SELECT 1 AS x ORDER BY x NULLS FIRST FETCH FIRST 1 ROWS ONLY"}
 {"read":"databricks","write":"databricks","category":"gen: cast/type","sql":"CAST(x AS TIMESTAMP(6) WITHOUT TIME ZONE)"}
 {"read":"databricks","write":"databricks","category":"gen: ddl/properties","sql":"CREATE TABLE t (ts TIMESTAMP(9))"}
 {"read":"databricks","write":"duckdb","category":"gen: cast/type","sql":"CAST(x AS TIMESTAMP(6) WITHOUT TIME ZONE)"}
@@ -528,7 +511,6 @@
 {"read":"postgres","write":"tsql","category":"gen: cast/type","sql":"SELECT DATE_PART('day', '2017-01-02'::DATE)"}
 {"read":"postgres","write":"tsql","category":"gen: cast/type","sql":"SELECT DATE_PART('month', '2017-03-01'::DATE)"}
 {"read":"postgres","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT MAKE_DATE(2024, 1, 31)"}
-{"read":"postgres","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT a FROM y ORDER BY a DESC LIMIT 2 OFFSET 1"}
 {"read":"presto","write":"bigquery","category":"gen: cast/type","sql":"SELECT CAST('2012-10-31 00:00:00' AS TIMESTAMP) AT TIME ZONE 'America/Sao_Paulo'"}
 {"read":"presto","write":"bigquery","category":"gen: transpile mismatch","sql":"JSON '\"foo\"'"}
 {"read":"presto","write":"bigquery","category":"gen: transpile mismatch","sql":"JSON_FORMAT(JSON '\"x\"')"}
@@ -644,10 +626,6 @@
 {"read":"snowflake","write":"starrocks","category":"gen: transpile mismatch","sql":"SELECT TIME_SLICE(dt, 5, 'MINUTE', 'END')"}
 {"read":"snowflake","write":"teradata","category":"gen: transpile mismatch","sql":"SELECT * FROM t TABLESAMPLE (25)"}
 {"read":"snowflake","write":"tsql","category":"gen: cast/type","sql":"TRY_TO_NUMBER(x)"}
-{"read":"snowflake","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x EXCEPT SELECT TOP 1 2 AS x"}
-{"read":"snowflake","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x INTERSECT SELECT TOP 1 2 AS x"}
-{"read":"snowflake","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION ALL SELECT TOP 1 2 AS x"}
-{"read":"snowflake","write":"tsql","category":"gen: transpile mismatch","sql":"SELECT TOP 1 1 AS x UNION SELECT TOP 1 2 AS x"}
 {"read":"spark","write":"athena","category":"gen: transpile mismatch","sql":"SELECT a FROM x LATERAL VIEW EXPLODE_OUTER(y) t AS a"}
 {"read":"spark","write":"athena","category":"gen: transpile mismatch","sql":"SELECT a FROM x LATERAL VIEW OUTER EXPLODE(y) t AS a"}
 {"read":"spark","write":"bigquery","category":"gen: transpile mismatch","sql":"SELECT EXPLODE(x) AS a, (SELECT MAX(b) FROM (SELECT EXPLODE(ARRAY(1, 2)) AS b)) AS m FROM tbl"}
@@ -830,40 +808,35 @@
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT COUNT(*) OVER (ORDER BY d) FROM t"}
 {"read":"teradata","write":"snowflake","category":"gen: transpile mismatch","sql":"SELECT SUM(x) OVER (PARTITION BY p ORDER BY d) FROM t"}
 {"read":"teradata","write":"snowflake","category":"generate: error","sql":"LOCKING ROW FOR ACCESS SELECT * FROM t"}
-{"read":"tsql","write":"","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT TOP 1 a FROM y ORDER BY a OFFSET 1 ROWS"}
 {"read":"tsql","write":"clickhouse","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION SELECT a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA1', x)"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_256', x)"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"JSON_VALUE(x, '$.a')"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT 1 AS x UNION ALL SELECT TOP 1 x FROM (VALUES (2), (3)) AS t(x) ORDER BY x"}
+{"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x UNION SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT TOP 1 a FROM y"}
 {"read":"tsql","write":"duckdb","category":"gen: transpile mismatch","sql":"SELECT a FROM x UNION ALL SELECT TOP 1 a FROM y UNION ALL SELECT a FROM z"}
-{"read":"tsql","write":"duckdb","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"duckdb","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"duckdb","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"duckdb","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"mysql","category":"gen: transpile mismatch","sql":"EOMONTH(GETDATE(), -1)"}
 {"read":"tsql","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT FORMAT(a, 'ffffff')"}
 {"read":"tsql","write":"mysql","category":"gen: transpile mismatch","sql":"SELECT IIF(a, 1, 2)"}
 {"read":"tsql","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT DATEFROMPARTS(2024, 1, 31)"}
-{"read":"tsql","write":"postgres","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"postgres","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"postgres","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"postgres","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"postgres","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x UNION SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"snowflake","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA1', x)"}
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA1', x)"}
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_256', x)"}
 {"read":"tsql","write":"spark","category":"gen: transpile mismatch","sql":"HASHBYTES('SHA2_512', x)"}
-{"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"sqlite","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
+{"read":"tsql","write":"sqlite","category":"gen: transpile mismatch","sql":"SELECT TOP 1 a FROM x UNION SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
 {"read":"tsql","write":"trino","category":"gen: transpile mismatch","sql":"JSON_QUERY(x, '$.a')"}
 {"read":"tsql","write":"tsql","category":"gen: transpile mismatch","sql":"JSON_QUERY(r.JSON, '$.Attr_INT')"}
 {"read":"tsql","write":"tsql","category":"gen: transpile mismatch","sql":"JSON_QUERY(x, '$.a')"}
 {"read":"tsql","write":"tsql","category":"gen: transpile mismatch","sql":"JSON_VALUE(r.JSON, '$.Attr_INT')"}
-{"read":"tsql","write":"tsql","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x EXCEPT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"tsql","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x INTERSECT SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"tsql","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION ALL SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}
-{"read":"tsql","write":"tsql","category":"parse: Found multiple 'FETCH' clauses","sql":"SELECT TOP 1 a FROM x UNION SELECT TOP 2 a FROM y ORDER BY a OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY"}

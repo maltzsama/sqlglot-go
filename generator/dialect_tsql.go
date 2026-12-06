@@ -118,9 +118,9 @@ func init() {
 		exp.KindTsOrDsToDate:  (*Generator).tsqlTsOrDsToDateSQL,
 		exp.KindCreate:        (*Generator).tsqlCreateSQL,
 		exp.KindSelect:        (*Generator).tsqlSelectSQL,
-		exp.KindUnion:         (*Generator).setOperationsWithWrappedModifiers,
-		exp.KindExcept:        (*Generator).setOperationsWithWrappedModifiers,
-		exp.KindIntersect:     (*Generator).setOperationsWithWrappedModifiers,
+		exp.KindUnion:         (*Generator).tsqlSetOperations,
+		exp.KindExcept:        (*Generator).tsqlSetOperations,
+		exp.KindIntersect:     (*Generator).tsqlSetOperations,
 		exp.KindOrdered: func(g *Generator, e exp.Expression) string {
 			if value := e.This(); value != nil && value.Kind() == exp.KindRand {
 				e.Set("nulls_first", nil)
@@ -1109,12 +1109,8 @@ func (g *Generator) tsqlPartitionSQL(e exp.Expression) string {
 	return "WITH (PARTITIONS(" + g.expressions(exprsOptions{expression: e, flat: true}) + "))"
 }
 
-// tsqlSelectSQL ports T-SQL's select_sql OFFSET/FETCH requirements.
-func (g *Generator) tsqlSelectSQL(e exp.Expression) string {
-	if asExpression(e.Arg("qualify")) != nil {
-		e = eliminateQualify(e)
-	}
-	starRocksUnnestGenerateDateArray(g, e)
+// tsqlPrepareLimitOffset ports generators/tsql.py's _prepare_limit_offset.
+func (g *Generator) tsqlPrepareLimitOffset(e exp.Expression) {
 	limit := asExpression(e.Arg("limit"))
 	offset := asExpression(e.Arg("offset"))
 	if limit != nil && limit.Kind() == exp.KindFetch && offset == nil {
@@ -1137,6 +1133,67 @@ func (g *Generator) tsqlSelectSQL(e exp.Expression) string {
 		if limit != nil && limit.Kind() == exp.KindLimit {
 			fetch := exp.Fetch(exp.Args{"direction": "FIRST", "count": limit.Arg("expression")})
 			e.Set("limit", fetch)
+		}
+	}
+}
+
+// tsqlSetOperations ports generators/tsql.py's set_operations.
+func (g *Generator) tsqlSetOperations(e exp.Expression) string {
+	limit := asExpression(e.Arg("limit"))
+	offset := asExpression(e.Arg("offset"))
+	order := asExpression(e.Arg("order"))
+	wrapOrder := false
+	if order != nil {
+		for _, ordered := range order.Expressions() {
+			this := ordered.This()
+			if this == nil {
+				continue
+			}
+			this = this.Unnest()
+			if this.IsInt() {
+				continue
+			}
+			desc, nullsFirst := boolValue(ordered.Arg("desc")), boolValue(ordered.Arg("nulls_first"))
+			found := false
+			for _, selection := range e.Selects() {
+				if selection.Unalias().Unnest().Equal(this) {
+					found = true
+					break
+				}
+			}
+			if desc == nullsFirst || (this.Kind() != exp.KindColumn && !found) {
+				wrapOrder = true
+				break
+			}
+		}
+	}
+	if wrapOrder || (limit != nil && limit.Kind() == exp.KindLimit && offset == nil) ||
+		(order == nil && (offset != nil || (limit != nil && limit.Kind() == exp.KindFetch))) {
+		source := exp.Subquery(exp.Args{"this": e, "alias": exp.TableAlias(exp.Args{"this": exp.ToIdentifier("_l_0")})})
+		outer := exp.Select(exp.Args{"expressions": []exp.Expression{exp.Star(nil)}, "from_": exp.From(exp.Args{"this": source})})
+		for _, key := range []string{"limit", "offset", "order", "for_", "options"} {
+			if value := e.Arg(key); truthy(value) {
+				e.Set(key, nil)
+				outer.Set(key, value)
+			}
+		}
+		return g.gen(g.preprocess(outer))
+	}
+	g.tsqlPrepareLimitOffset(e)
+	return g.setOperationsSQL(e)
+}
+
+// tsqlSelectSQL ports T-SQL's select_sql OFFSET/FETCH requirements.
+func (g *Generator) tsqlSelectSQL(e exp.Expression) string {
+	if asExpression(e.Arg("qualify")) != nil {
+		e = eliminateQualify(e)
+	}
+	starRocksUnnestGenerateDateArray(g, e)
+	g.tsqlPrepareLimitOffset(e)
+	if parent := e.Parent(); parent != nil && parent.Is(exp.TraitSetOperation) {
+		if limit := asExpression(e.Arg("limit")); limit != nil && limit.Kind() == exp.KindFetch {
+			source := exp.Subquery(exp.Args{"this": e, "alias": exp.TableAlias(exp.Args{"this": exp.ToIdentifier("_l_0")})})
+			return g.gen(exp.Select(exp.Args{"expressions": []exp.Expression{exp.Star(nil)}, "from_": exp.From(exp.Args{"this": source})}))
 		}
 	}
 	return g.selectSQL(e)
