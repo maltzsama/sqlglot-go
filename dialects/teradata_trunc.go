@@ -97,9 +97,23 @@ func teradataBuildTrunc(args []exp.Expression) exp.Expression {
 	return exp.Anonymous(exp.Args{"this": "TRUNC", "expressions": args})
 }
 
-// teradataBuildFormattedTrunc ports build_formatted_trunc (dialects/dialect.py:2317-2329).
+// teradataBuildFormattedTrunc ports build_formatted_trunc (dialects/dialect.py:2317-2329)
+// for Teradata (WEEK_OFFSET = -1, dialects/teradata.py:12).
 func teradataBuildFormattedTrunc(args []exp.Expression) exp.Expression {
-	trunc := teradataBuildTrunc(args)
+	return applyTruncFormatMapping(teradataBuildTrunc(args), teradataWeekOffset)
+}
+
+// oracleBuildFormattedTrunc ports build_formatted_trunc for Oracle (parsers/oracle.py:76),
+// whose WEEK_OFFSET is also -1 (dialects/oracle.py:18).
+func oracleBuildFormattedTrunc(args []exp.Expression) exp.Expression {
+	return applyTruncFormatMapping(oracleBuildTrunc(args), -1)
+}
+
+// applyTruncFormatMapping ports the post-step of build_formatted_trunc
+// (dialects/dialect.py:2321-2328): a DateTrunc whose unit is a raw date-format token is
+// mapped through TRUNC_FORMAT_TO_UNIT; ISOWEEK (or WEEK, when the dialect's week does not
+// start on Monday) becomes a WeekStart anchored at the dialect's first day of week.
+func applyTruncFormatMapping(trunc exp.Expression, weekOffset int) exp.Expression {
 	if trunc.Kind() != exp.KindDateTrunc {
 		return trunc
 	}
@@ -108,10 +122,10 @@ func teradataBuildFormattedTrunc(args []exp.Expression) exp.Expression {
 		return trunc
 	}
 	mapped := truncFormatToUnit[strings.ToUpper(unit.Name())]
-	if mapped == "ISOWEEK" || (mapped == "WEEK" && teradataWeekOffset != 0) {
+	if mapped == "ISOWEEK" || (mapped == "WEEK" && weekOffset != 0) {
 		start := 1
 		if mapped != "ISOWEEK" {
-			start = pyMod(teradataWeekOffset, 7) + 1
+			start = pyMod(weekOffset, 7) + 1
 		}
 		for day, dow := range weekStartDayToDow {
 			if dow == start {

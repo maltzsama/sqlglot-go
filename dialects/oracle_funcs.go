@@ -96,7 +96,9 @@ func oracleBuildTrunc(args []exp.Expression) exp.Expression {
 	}
 	if second != nil {
 		if second.Kind() == exp.KindLiteral && second.IsString() {
-			return exp.New(exp.KindDateTrunc, exp.Args{"this": this, "unit": second})
+			// build_trunc (dialect.py:2260-2265) always uppercases the unit; unabbreviate is
+			// False here so the format tokens survive for build_formatted_trunc to map.
+			return exp.DateTrunc(exp.Args{"this": this, "unit": second, "unabbreviate": false})
 		}
 		if second.Kind() == exp.KindLiteral {
 			return exp.New(exp.KindTrunc, exp.Args{"this": this, "decimals": second})
@@ -140,6 +142,6 @@ func oracleFunctions() map[string]func([]exp.Expression) exp.Expression {
 				"format": oracleFormatLiteral(oracleSeqGet(args, 1)),
 			})
 		},
-		"TRUNC": oracleBuildTrunc,
+		"TRUNC": oracleBuildFormattedTrunc,
 	}
 }
