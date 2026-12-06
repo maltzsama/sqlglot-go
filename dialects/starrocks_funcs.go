@@ -1,6 +1,9 @@
 package dialects
 
 import (
+	"fmt"
+
+	sqlerrors "github.com/maltzsama/sqlglot-go/errors"
 	exp "github.com/maltzsama/sqlglot-go/expressions"
 )
 
@@ -12,12 +15,26 @@ import (
 func starRocksBuildDateDeltaWithInterval(kind exp.Kind, defaultUnit string) func([]exp.Expression) exp.Expression {
 	return func(args []exp.Expression) exp.Expression {
 		if len(args) < 2 {
-			return nil
+			// Upstream builds the partial node (expression_class(this=args[0])) and lets
+			// validate_expression raise the required-keyword error for the missing
+			// "expression" arg — returning nil here would dereference inside
+			// Parser.validateExpression instead.
+			return exp.New(kind, exp.Args{"this": seqGet(args, 0)})
 		}
 		interval := args[1]
 		if interval == nil || interval.Kind() != exp.KindInterval {
 			if defaultUnit == "" {
-				return nil
+				// Upstream raises ParseError directly from the builder (dialect.py:1993);
+				// panic with the same message so Parser.Parse reports it as a parse failure.
+				got := "None"
+				if interval != nil {
+					if sql, sqlErr := interval.SQL(exp.GenerateOptions{}); sqlErr == nil {
+						got = sql
+					} else {
+						got = interval.ToS()
+					}
+				}
+				panic(sqlerrors.NewParseError(fmt.Sprintf("INTERVAL expression expected but got '%s'", got)))
 			}
 			return exp.New(kind, exp.Args{
 				"this":       args[0],
