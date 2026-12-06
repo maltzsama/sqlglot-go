@@ -60,7 +60,10 @@ func DateTrunc(args Args) Expression {
 	if unit, ok := args["unit"].(Expression); ok && unit != nil {
 		switch unit.Kind() {
 		case KindColumn, KindLiteral, KindVar:
-			if unit.Kind() != KindColumn || len(unit.Parts()) == 1 {
+			// Qualified columns are expressions, not date-format tokens. Teradata also
+			// passes column-valued formats with unabbreviate=false; preserve those
+			// expressions instead of turning them into constants.
+			if unit.Kind() != KindColumn || (len(unit.Parts()) == 1 && unabbreviate) {
 				name := strings.ToUpper(unit.Name())
 				if unabbreviate {
 					if expanded := UnabbreviatedUnitName[name]; expanded != "" {

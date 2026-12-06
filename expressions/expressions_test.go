@@ -37,6 +37,19 @@ func TestToS(t *testing.T) {
 	}
 }
 
+func TestDateTruncPreservesColumnValuedFormat(t *testing.T) {
+	unit := exp.ToIdentifier("fmt")
+	trunc := exp.DateTrunc(exp.Args{
+		"this":         exp.ToIdentifier("d"),
+		"unit":         exp.Column(exp.Args{"this": unit}),
+		"unabbreviate": false,
+	})
+	got, _ := trunc.Arg("unit").(exp.Expression)
+	if got == nil || got.Kind() != exp.KindColumn {
+		t.Fatalf("unit = %v, want a column expression", got)
+	}
+}
+
 func TestEqOnSameInstanceShortCircuits(t *testing.T) {
 	expression := exp.LiteralNumber(1)
 	if !expression.Equal(expression) {
