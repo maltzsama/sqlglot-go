@@ -272,17 +272,17 @@ func writeTranspileGaps(fails map[transpileGapKey]string) error {
 const (
 	minPassTranspileBase        = 1092
 	minPassTranspileAthena      = 12
-	minPassTranspileBigQuery    = 807
+	minPassTranspileBigQuery    = 810
 	minPassTranspileClickhouse  = 262
 	minPassTranspileDatabricks  = 337
 	minPassTranspileDoris       = 104
 	minPassTranspileDremio      = 31
-	minPassTranspileDuckDB      = 1672
+	minPassTranspileDuckDB      = 1677
 	minPassTranspileHive        = 549
 	minPassTranspileMaterialize = 32
-	minPassTranspileMySQL       = 398
-	minPassTranspileOracle      = 203
-	minPassTranspilePostgres    = 509
+	minPassTranspileMySQL       = 399
+	minPassTranspileOracle      = 204
+	minPassTranspilePostgres    = 513
 	minPassTranspilePresto      = 628
 	minPassTranspileRedshift    = 204
 	minPassTranspileRisingWave  = 6
@@ -291,9 +291,9 @@ const (
 	minPassTranspileSpark2      = 114
 	minPassTranspileSQLite      = 315
 	minPassTranspileStarrocks   = 102
-	minPassTranspileTeradata    = 136
+	minPassTranspileTeradata    = 138
 	minPassTranspileTrino       = 195
-	minPassTranspileTSQL        = 410
+	minPassTranspileTSQL        = 425
 )
 
 // Total floors catch dropped failing records that pass floors cannot detect.
